@@ -9,12 +9,12 @@ int main()
     vec2 vect3;
 
     /* Les deux prochaines lignes de code :
- *     (1) peuvent tout à fait s'écrire très différement si vous avez
- *         fait d'autres choix d'implémentation (tout aussi licites !)
+ *     (1) peuvent tout  fait s'crire trs diffrement si vous avez
+ *         fait d'autres choix d'implmentation (tout aussi licites !)
  *
- *    (2) pourraient être écrites avec des manipulateurs (set)
+ *    (2) pourraient tre crites avec des manipulateurs (set)
  *
- *    (3) seront de toutes façons revue la semaine prochaine (constructeurs)
+ *    (3) seront de toutes faons revue la semaine prochaine (constructeurs)
  */
     vect1.x = 1.0; vect1.y = 2.0;  // v1 = (1.0, 2.0)
     vect2.x = 2.6; vect2.y = 3.5;  // v2 = (2.6, 3.5)
@@ -25,21 +25,19 @@ int main()
     cout << vect1;
     cout << endl;
 
-    cout << "Vecteur 2 : ";
-    cout << vect2;
-    cout << endl;
+    cout << "Vecteur 2 : " << vect2 << endl;
 
     cout << "Le vecteur 1 est ";
     if (vect1 == vect2) {
-        cout << "égal au";
+        cout << "gal au";
     } else {
-        cout << "différent du";
+        cout << "diffrent du";
     }
     cout << " vecteur 2," << endl << "et est ";
     if (vect1 != vect3) {
-        cout << "différent du";
+        cout << "diffrent du";
     } else {
-        cout << "égal au";
+        cout << "gal au";
     }
     cout << " vecteur 3." << endl;
 }

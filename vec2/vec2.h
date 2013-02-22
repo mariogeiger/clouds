@@ -6,7 +6,7 @@
 class vec2
 {
 public:
-    // attributs publics (aucune raison de les avoir privés)
+    // attributs publics (aucune raison de les avoir prives)
     double x, y;
 
     // constructeurs
@@ -20,7 +20,7 @@ public:
     // addition et soustraction
     vec2 &operator +=(const vec2 &v);
     vec2 &operator -=(const vec2 &v);
-    vec2 operator +(const vec2 &v) const;
+    vec2 operator +(const vec2 &v) const; // a + b   <=>  a.operator +(b)
     vec2 operator -(const vec2 &v) const;
     vec2 operator -() const;
 
@@ -37,9 +37,9 @@ public:
 };
 
 vec2 operator *(double k, const vec2 &v);
-std::ostream &operator <<(std::ostream &out, const vec2 &v);
+std::ostream &operator <<(std::ostream &out, const vec2 &v); // cout << "a" << "b"   <=>    cout.operator <<("a").operator <<("b")
 
-// implémentation inline
+// implementation inline
 vec2::vec2()
     : x(0.0), y(0.0)
 {

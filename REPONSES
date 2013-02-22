@@ -1,2 +1,16 @@
 [Question P1.1] Comment représentez-vous ces vecteurs ? Comment sont-ils organisés : quels attributs ? quelles méthodes ? quels droits d'accès ?
 	Avec une classe (x,y) surcharges des opérateurs public
+	
+[Question P3.1] Avez-vous ajouté un constructeur de copie ? Pourquoi (justifiez votre choix) ?
+	Non il n'y a pas de pointeurs dans les attributs
+	
+[Question P3.2] Pourquoi, contrairement à ce qui est trop souvent fait, l'écriture des deux premiers constructeurs avec une seule méthode en utilisant des valeurs par défaut aux arguments n'est-elle pas une très bonne idée ?
+	Je sais pas
+
+[Question P3.3] Si l'on souhaitait ajouter un constructeur par coordonnées sphériques (deux angles et une longueur),
+	On est en 2D
+	a] rien
+	b] je sais pas
+	
+[Question P3.4] Quels opérateurs avez vous introduits ?
+	voir vec2.h
