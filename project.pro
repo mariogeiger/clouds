@@ -2,4 +2,5 @@ TEMPLATE = subdirs
 
 SUBDIRS += \
     vec2 \
-    app
+    app \
+    topo
