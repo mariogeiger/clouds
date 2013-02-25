@@ -3,4 +3,6 @@ TEMPLATE = subdirs
 SUBDIRS += \
     vec2 \
     app \
-    topo
+    topo \
+    clouds \
+    test3D

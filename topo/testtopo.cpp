@@ -17,6 +17,7 @@ TestTopo::TestTopo(QWidget *parent) :
     up = QVector3D(0.0, 0.0, 1.0);
     right = QVector3D(0.0, -1.0, 0.0);
     forward = QVector3D(1.0, 0.0, 0.0);
+    keys = 0;
     time.start();
     startTimer(0);
 }
@@ -36,8 +37,7 @@ void TestTopo::initializeGL()
     img.setPixel(0, 2, 0xFFFF0000);
     img.setPixel(1, 2, 0xFF00FF00);
     img.setPixel(2, 2, 0xFFFFFFFF);
-    img.load("test.jpeg");
-    _textureId = bindTexture(img);
+    _textureId2D = bindTexture(img);
 }
 
 void TestTopo::resizeGL(int w, int h)
@@ -51,13 +51,11 @@ void TestTopo::resizeGL(int w, int h)
 void TestTopo::paintGL()
 {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     QMatrix4x4 v;
     v.lookAt(camera, camera + forward, up);
     _t.setView(v);
-    _t.drawGL(_textureId);
+    _t.drawGL(_textureId2D);
 }
 
 void TestTopo::keyPressEvent(QKeyEvent *e)

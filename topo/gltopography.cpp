@@ -10,6 +10,7 @@ GLTopography::GLTopography(QObject *parent)
 #define GLSL(version, shader)  "#version " #version "\n" #shader
 #define PROGRAM_VERTEX_ATTRIBUTE 0
 #define PROGRAM_TEXCOO_ATTRIBUTE 1
+#define BUFFER_OFFSET(a) ((char*)NULL + (a))
 
 static const char *vertsrc = GLSL(130,
    in vec3 vertex;
@@ -31,13 +32,13 @@ static const char *vertsrc = GLSL(130,
 static const char *fragsrc = GLSL(130,
     in vec2 t;
 
-    uniform sampler2D texture;
+    uniform sampler2D texname;
 
     out vec4 color;
 
     void main(void)
     {
-        color = texture2D(texture, t);
+        color = texture(texname, t);
     }
 );
 
@@ -59,7 +60,7 @@ void GLTopography::initializeGL(const QGLContext *context)
     setModel(QMatrix4x4());
 
     _program->bind();
-    _program->setUniformValue("texture", 0);
+    _program->setUniformValue("texname", 0);
     _program->release();
 }
 
@@ -103,18 +104,20 @@ void GLTopography::initializeBuffer(const Topography &topo, double lambda, int n
     _ny = ny;
 }
 
-#define BUFFER_OFFSET(a) ((char*)NULL + (a))
 void GLTopography::drawGL(GLuint textureId)
 {
     glEnable(GL_TEXTURE_2D); // texture
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
 //    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    glDisable(GL_BLEND);
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, textureId);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     _program->bind();
 

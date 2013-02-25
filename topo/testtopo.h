@@ -5,6 +5,7 @@
 #include <QTime>
 #include "gltopography.h"
 #include "mountain.h"
+#include "clouds/glvolumic.h"
 
 class TestTopo : public QGLWidget
 {
@@ -25,7 +26,7 @@ private:
 
     Mountain _m;
     GLTopography _t;
-    GLuint _textureId;
+    GLuint _textureId2D;
 
     QVector3D up, right, forward;
     QVector3D camera;

@@ -11,14 +11,17 @@ TARGET = topo
 TEMPLATE = app
 
 
-SOURCES += main.cpp \
+SOURCES += \
     topography.cpp \
     mountain.cpp \
     gltopography.cpp \
-    testtopo.cpp
+    testtopo.cpp \
+    testMontage.cc
 
 HEADERS += \
     topography.h \
     mountain.h \
     gltopography.h \
     testtopo.h
+
+INCLUDEPATH += ..
