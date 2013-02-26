@@ -1,0 +1,24 @@
+#ifndef _VECTEUR2D_
+#define _VECTEUR2D_
+
+class Vecteur2D {
+	private:
+		//attributs : les 2 composantes x et y
+		double _x;
+		double _y;
+		
+	public:
+		//méthodes
+		void affiche() const;
+		bool compare(const Vecteur2D&) const;
+		
+		//méthodes "get"
+		double x() const;
+		double y() const;
+		
+		//méthodes "set"
+		void x(double);
+		void y(double);
+};
+
+#endif
