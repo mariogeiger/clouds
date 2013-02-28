@@ -274,16 +274,14 @@ void Vue_OpenGL::deplace(GLdouble dr)
 const GLchar *VertexShaderSource = 
 "void main(void)"
 "{"
-"   vec4 a = gl_Vertex;"
-"   a.x = a.x * 0.5;"
-"   a.y = a.y * 0.5;"
-"   gl_Position = gl_ModelViewProjectionMatrix * a;"
+"   gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;"
+"   gl_FrontColor = gl_Color;"
 "}";
 
 const GLchar *FragmentShaderSource =
 "void main (void)"
 "{"
-"   gl_FragColor = vec4(0.0, 1.0, 0.0, 1.0);"
+"   gl_FragColor = gl_Color * pow(sin(gl_FragCoord.x * 0.1), 2.0);"
 "}"; 
 
 // ======================================================================
@@ -383,12 +381,18 @@ Fenetre::Fenetre( wxString const& titre
    =================================================================== */
 
 // ======================================================================
+#include <iostream>
+using namespace std;
 bool GUI::OnInit()
 {
   // Crée la fenêtre principale
   Fenetre* f = new Fenetre(wxT("Simulation temps reel"),
                            wxSize(800, 600));
   SetTopWindow(f);
+
+	cout << "version opengl : " << glGetString(GL_VERSION) << endl;
+	cout << "version glsl : " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
+  
   return (f != 0);
 }
 
