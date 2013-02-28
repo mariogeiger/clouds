@@ -303,7 +303,7 @@ void Vue_OpenGL::OnTimer(wxTimerEvent& event)
 {
   // mise à jour de la position à partir du pas de temps (via une
   // vitesse, arbitraire ici)
-  alpha += event.GetInterval() / 15.0;
+  alpha += event.GetInterval() / 30.0;
   while (alpha > 360.0) alpha -= 360.0;
 
   // demande l'affichage

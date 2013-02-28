@@ -1,6 +1,6 @@
 CXX=g++-4.7
 CXXFLAGS = `wx-config --cxxflags`
-LDLIBS   = `wx-config --libs gl,core,base` -lGLU
+LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
  
 TARGETS=exemple_wxw_01  exemple_wxw_02  exemple_wxw_03  \
 exemple_wxw_04  exemple_wxw_05 exemple_wxw_06 test
