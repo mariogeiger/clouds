@@ -25,3 +25,16 @@ void Vecteur2D::x(double nb) {
 void Vecteur2D::y(double nb) {
 	_y = nb;
 }
+
+Vecteur2D addition(const Vecteur2D& autre) const {
+	Vecteur2D reponse;
+	reponse._x = _x + autre._x;
+	reponse._y = _y + autre._y;
+	return reponse;
+}
+Vecteur2D soustraction(const Vecteur2D& autre) const {
+	Vecteur2D reponse;
+	reponse._x = _x - autre._x;
+	reponse._y = _y - autre._y;
+	return reponse;
+}

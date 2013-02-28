@@ -19,6 +19,10 @@ class Vecteur2D {
 		//méthodes "set"
 		void x(double);
 		void y(double);
+		
+		//Méthodes arithmétiques
+		Vecteur2D addition(const Vecteur2D& autre) const;
+		Vecteur2D soustraction(const Vecteur2D& autre) const;
 };
 
 #endif
