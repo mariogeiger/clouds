@@ -14,3 +14,9 @@ mrproper: clean
  
 clean:
 	@-/bin/rm -f *.o
+
+shadertest: shader.o shadertest.o cloud.o
+	$(CXX) -g $(CXXFLAGS) $^ $(LDLIBS) -o $@
+
+.cc.o:
+	$(CXX) -g $(CXXFLAGS) -c $*.cc

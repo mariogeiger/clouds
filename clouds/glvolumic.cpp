@@ -64,7 +64,14 @@ void GLVolumic::initializeGL(const QGLContext *context)
     _program->release();
 }
 
-void GLVolumic::drawGL(GLuint textureId)
+void GLVolumic::loadTexture(GLvoid *data)
+{
+    glGenTextures(1, &textureId);
+    glBindTexture(GL_TEXTURE_3D, textureId);
+    glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA, 32, 32, 32, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+}
+
+void GLVolumic::drawGL(GLuint textureId_)
 {
     GLfloat vertices[] = {
         -1.0, -1.0,

@@ -12,6 +12,7 @@ public:
     explicit GLVolumic(QObject *parent = 0);
     
     void initializeGL(const QGLContext *context = 0);
+    void loadTexture(GLvoid *data);
     void drawGL(GLuint textureId);
 
     void setView(const QMatrix4x4 &v);
@@ -20,6 +21,7 @@ public:
 private:
     QGLShaderProgram *_program;
 
+    GLuint textureId;
     int _projectionLocation;
     int _viewLocation;
     int _zLocation;

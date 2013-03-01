@@ -51,11 +51,8 @@ void Widget::initializeGL()
                     pixels[x][y][z] += 0x01000000 * (rand() % 80);
             }
         }
-//        pixels[x][x][x] = 0xFFFFFFFF;
     }
-    glGenTextures(1, &_textureId3D);
-    glBindTexture(GL_TEXTURE_3D, _textureId3D);
-    glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA, 32, 32, 32, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    _v.loadTexture(pixels);
 }
 
 void Widget::resizeGL(int w, int h)
