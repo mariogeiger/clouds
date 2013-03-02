@@ -124,45 +124,54 @@ void GLView::Paint(wxPaintEvent&)
 			, u.x, u.y, u.z);
 	
 
-glDisable(GL_DEPTH_TEST);
+
+
+
+
+	glEnable(GL_DEPTH_TEST);
+	glDisable(GL_CULL_FACE);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	prog->bind();
+	glBegin(GL_QUADS);
+	glColor4d(0.0, 1.0, 1.0, 0.95); // turquoise (cyan=bleu+vert)
+	glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5, 0.5,-0.5);
+	glVertex3d( 0.5, 0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
+
+	glColor4d(1.0, 0.0, 1.0, 0.95); // violet (magenta=rouge+bleu)
+	glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5, 0.5,-0.5);
+	glVertex3d(-0.5, 0.5,-0.5); glVertex3d(-0.5, 0.5, 0.5);
+
+	glColor4d(1.0, 0.0, 0.0, 0.95); // rouge
+	glVertex3d(-0.5,-0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
+	glVertex3d( 0.5,-0.5, 0.5); glVertex3d(-0.5,-0.5, 0.5);
+
+	glColor4d(1.0, 1.0, 0.0, 0.95); // jaune (=rouge+vert)
+	glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
+	glVertex3d( 0.5,-0.5,-0.5); glVertex3d( 0.5, 0.5,-0.5);
+
+	glColor4d(0.5, 0.5, 0.5, 0.95); // blanc (=rouge+vert+bleu)
+	glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5,-0.5, 0.5);
+	glVertex3d(-0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5,-0.5);
+
+	glColor4d(0.0, 0.0, 1.0, 0.95); // bleu
+	glVertex3d( 0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5, 0.5);
+	glVertex3d(-0.5,-0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
+	glEnd();
+	prog->release();
+	
+
+
+
+
 	cloud->draw();
 
 
 
 
-//	glEnable(GL_DEPTH_TEST);
-	glDisable(GL_CULL_FACE);
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-	//prog->bind();
-	glBegin(GL_QUADS);
-	glColor4d(0.0, 0.0, 1.0, 1.0); // bleu
-	glVertex3d( 0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5, 0.5);
-	glVertex3d(-0.5,-0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
 
-	glColor4d(0.0, 1.0, 1.0, 1.0); // turquoise (cyan=bleu+vert)
-	glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5, 0.5,-0.5);
-	glVertex3d( 0.5, 0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
-
-	glColor4d(1.0, 0.0, 1.0, 1.0); // violet (magenta=rouge+bleu)
-	glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5, 0.5,-0.5);
-	glVertex3d(-0.5, 0.5,-0.5); glVertex3d(-0.5, 0.5, 0.5);
-
-	glColor4d(1.0, 0.0, 0.0, 1.0); // rouge
-	glVertex3d(-0.5,-0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
-	glVertex3d( 0.5,-0.5, 0.5); glVertex3d(-0.5,-0.5, 0.5);
-
-	glColor4d(1.0, 1.0, 0.0, 1.0); // jaune (=rouge+vert)
-	glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
-	glVertex3d( 0.5,-0.5,-0.5); glVertex3d( 0.5, 0.5,-0.5);
-
-	glColor4d(0.5, 0.5, 0.5, 1.0); // blanc (=rouge+vert+bleu)
-	glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5,-0.5, 0.5);
-	glVertex3d(-0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5,-0.5);
-	glEnd();
-	//prog->release();
-	
 	glFlush();
 	SwapBuffers();
 }
@@ -313,7 +322,6 @@ void GLView::InitOpenGL()
 	SetCurrent();
 	glewInit();
 
-	glEnable(GL_DEPTH_TEST);
 	glClearColor(0.0, 0.0, 0.0, 1.0);
 
 	prog = new Shader();
@@ -321,7 +329,7 @@ void GLView::InitOpenGL()
 	prog->addFragmentSourceCode(fsrc);
 	prog->link();
 	
-	cloud = new Cloud(100, 10.0);
+	cloud = new Cloud(200, 5.0);
 	GLuint pixels[10][10][10];
 	for (int x = 0; x < 10; ++x) {
 		for (int y = 0; y < 10; ++y) {
@@ -334,8 +342,8 @@ void GLView::InitOpenGL()
 	}
 	cloud->loadTexture(10, 10, 10, 0.1, pixels);
 
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
 	gluPerspective(75.0, 4.0/3.0, 0.01, 1000);
 
 	timer->Start(20);
