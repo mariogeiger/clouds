@@ -61,18 +61,19 @@ void Cloud::draw()
 	glBindTexture(GL_TEXTURE_3D, _textureId);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER);
 
 	_program->bind();
 	glBegin(GL_QUADS);
 	GLfloat z = - _maxVision;
 	for (int i = 0; i < _layerCount; ++i) {
-		glVertex3f(-_maxVision, -_maxVision, z); //! Si l'ouverture de la vision est de plus de 90° il faut agrandir les carres
-		glVertex3f(+_maxVision, -_maxVision, z);
-		glVertex3f(+_maxVision, +_maxVision, z);
-		glVertex3f(-_maxVision, +_maxVision, z);
+		const float big = 1000.0;
+		glVertex3f(-big, -big, z);
+		glVertex3f(+big, -big, z);
+		glVertex3f(+big, +big, z);
+		glVertex3f(-big, +big, z);
 		z += _maxVision / _layerCount;
 	}
 	glEnd();

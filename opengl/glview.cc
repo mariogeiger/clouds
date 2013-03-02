@@ -1,0 +1,296 @@
+#include "glview.hh"
+#include <iostream>
+using namespace std;
+
+int GLView::TIMER_ID(12);
+
+BEGIN_EVENT_TABLE(GLView, wxGLCanvas)
+EVT_TIMER(TIMER_ID, GLView::timerElapsed)
+EVT_MOTION(GLView::mouseMoved)
+EVT_SIZE(GLView::resized)
+EVT_KEY_DOWN(GLView::keyPressed)
+EVT_KEY_UP(GLView::keyReleased)
+EVT_PAINT(GLView::render)
+END_EVENT_TABLE()
+
+GLView::GLView(wxFrame* parent, int* args) :
+	  wxGLCanvas(parent, wxID_ANY, args, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE)
+	, _timer(new wxTimer(this, TIMER_ID))
+	, _prog(0)
+	, _cloud(0)
+	, _pressed(0x0)
+	, _origin(2.0, 0.0, 0.0), _right(0.0, 1.0, 0.0), _forward(-1.0, 0.0, 0.0), _up(0.0, 0.0, 1.0)
+{
+}
+
+GLView::~GLView()
+{
+	delete _prog;
+	delete _cloud;
+	delete _context;
+}
+
+// ------------------------- GLSL shaders ------------------------------
+static const GLchar *vsrc = GLSL(120,
+varying vec3 pos;
+void main(void)
+{
+	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
+	gl_FrontColor = gl_Color;
+	pos = gl_Vertex.xyz;
+}
+);
+
+static const GLchar *fsrc = GLSL(120,
+varying vec3 pos;
+void main (void)
+{
+	float t = 10.0;
+	gl_FragColor = vec4(gl_Color.rgb * abs(sin(pos.x * t) * sin(pos.y * t) * sin(pos.z * t)), gl_Color.a);
+}
+); 
+
+void GLView::initGL()
+{
+	_context = new wxGLContext(this);
+	SetCurrent(*_context);
+	glewInit();
+
+	glClearColor(0.0, 0.0, 0.0, 1.0);
+
+	_prog = new Shader();
+	_prog->addVertexSourceCode(vsrc);
+	_prog->addFragmentSourceCode(fsrc);
+	_prog->link();
+	
+	_cloud = new Cloud(25, 2.0);
+	GLuint pixels[10][10][10];
+	for (int x = 0; x < 10; ++x) {
+		for (int y = 0; y < 10; ++y) {
+			for (int z = 0; z < 10; ++z) {
+				pixels[x][y][z] = 0x00FFFFFF;
+				if ((x-5)*(x-5) + (y-5)*(y-5) + (z-5)*(z-5) < 20)
+					pixels[x][y][z] += 0x01000000 * (rand() % 80);
+			}
+		}
+	}
+	_cloud->loadTexture(10, 10, 10, 0.25, pixels);
+	
+	wxSizeEvent evt;
+	resized(evt);
+	_timer->Start(20);
+}
+	
+void GLView::resized(wxSizeEvent& evt)
+{
+	wxGLCanvas::OnSize(evt);
+	if (_context) {
+		int w, h;
+		GetClientSize(&w, &h);
+		SetCurrent();
+		glViewport(0, 0, (GLint)w, (GLint)h);
+
+		glMatrixMode(GL_PROJECTION);
+		glLoadIdentity();
+		gluPerspective(75.0, float(w) / float(h?h:1), 0.01, 1000);
+	}
+}
+
+void GLView::render(wxPaintEvent& evt)
+{
+	if (!_context) return;
+	if (!_prog || !_cloud) return;
+
+	SetCurrent(*_context);
+
+
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+
+	gluLookAt(_origin.x, _origin.y, _origin.z
+			, _origin.x + _forward.x
+			, _origin.y + _forward.y
+			, _origin.z + _forward.z
+			, _up.x, _up.y, _up.z);
+
+
+
+
+
+	glEnable(GL_DEPTH_TEST);
+	glDisable(GL_CULL_FACE);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	_prog->bind();
+	glBegin(GL_QUADS);
+	glColor4d(0.0, 1.0, 1.0, 0.80); // turquoise (cyan=bleu+vert)
+	glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5, 0.5,-0.5);
+	glVertex3d( 0.5, 0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
+
+	glColor4d(1.0, 0.0, 1.0, 0.80); // violet (magenta=rouge+bleu)
+	glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5, 0.5,-0.5);
+	glVertex3d(-0.5, 0.5,-0.5); glVertex3d(-0.5, 0.5, 0.5);
+
+	glColor4d(1.0, 0.0, 0.0, 0.80); // rouge
+	glVertex3d(-0.5,-0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
+	glVertex3d( 0.5,-0.5, 0.5); glVertex3d(-0.5,-0.5, 0.5);
+
+	glColor4d(1.0, 1.0, 0.0, 0.80); // jaune (=rouge+vert)
+	glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
+	glVertex3d( 0.5,-0.5,-0.5); glVertex3d( 0.5, 0.5,-0.5);
+
+	glColor4d(0.5, 0.5, 0.5, 0.80); // blanc (=rouge+vert+bleu)
+	glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5,-0.5, 0.5);
+	glVertex3d(-0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5,-0.5);
+
+	glColor4d(0.0, 0.0, 1.0, 0.80); // bleu
+	glVertex3d( 0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5, 0.5);
+	glVertex3d(-0.5,-0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
+	glEnd();
+	_prog->release();
+	
+	_cloud->draw();
+
+	glFlush();
+	SwapBuffers();
+}
+
+// EVENTS
+void GLView::timerElapsed(wxTimerEvent& event)
+{
+	double speed = 0.05;
+	double s = 0.017452406;
+	double c = 0.999847695;
+
+	if (_pressed & (uint)Key::A) {
+		_origin -= speed * _right;
+	}
+	if (_pressed & (uint)Key::D) {
+		_origin += speed * _right;
+	}
+	if (_pressed & (uint)Key::W) {
+		_origin += speed * _forward;
+	}
+	if (_pressed & (uint)Key::S) {
+		_origin -= speed * _forward;
+	}
+	if (_pressed & (uint)Key::R) {
+		_origin += speed * _up;
+	}
+	if (_pressed & (uint)Key::F) {
+		_origin -= speed * _up;
+	}
+	if (_pressed & (uint)Key::Q) {
+		vec3 tmp = c * _right + s * _up;
+		_up = c * _up - s * _right;
+		_right = tmp;
+	}
+	if (_pressed & (uint)Key::E) {
+		vec3 tmp = c * _right - s * _up;
+		_up = c * _up + s * _right;
+		_right = tmp;
+	}
+
+	if (_pressed)
+		Refresh(false);
+}
+
+void GLView::mouseMoved(wxMouseEvent& event)
+{
+	int dx, dy;
+		
+	long x, y;
+	event.GetPosition(&x, &y);
+	
+	dx = x - _mouseLastX; 
+	_mouseLastX = x;
+	dy = y - _mouseLastY; 
+	_mouseLastY = y;
+
+	if (event.LeftIsDown()) {
+			vec3 rot = - dx * _up - dy * _right;
+		Matrix4 m;
+		m.rotate(rot.length() * 0.1, rot.x, rot.y, rot.z);
+		_up = m * _up;
+		_right = m * _right;
+		_forward = m * _forward;
+		Refresh(false);
+	}
+	if (event.RightIsDown()) {
+		float s = sinf(0.01 * dx);
+		float c = cosf(0.01 * dx);
+		vec3 tmp = c * _up + s * _right;
+		_right = c * _right - s * _up;
+		_up = tmp;
+		Refresh(false);
+	}
+	event.Skip();
+}
+
+void GLView::keyPressed(wxKeyEvent& event)
+{
+	switch(event.GetKeyCode()) {
+	case 'A':
+		_pressed |= (uint)Key::A;
+		break;
+	case 'D':
+		_pressed |= (uint)Key::D;
+		break;
+	case 'W':
+		_pressed |= (uint)Key::W;
+		break;
+	case 'S':
+		_pressed |= (uint)Key::S;
+		break;
+	case 'Q':
+		_pressed |= (uint)Key::Q;
+		break;
+	case 'E':
+		_pressed |= (uint)Key::E;
+		break;
+	case 'R':
+		_pressed |= (uint)Key::R;
+		break;
+	case 'F':
+		_pressed |= (uint)Key::F;
+		break;
+	}
+
+	event.Skip();
+}
+
+void GLView::keyReleased(wxKeyEvent& event)
+{
+	switch(event.GetKeyCode()) {
+	case 'A':
+		_pressed &= ~(uint)Key::A;
+		break;
+	case 'D':
+		_pressed &= ~(uint)Key::D;
+		break;
+	case 'W':
+		_pressed &= ~(uint)Key::W;
+		break;
+	case 'S':
+		_pressed &= ~(uint)Key::S;
+		break;
+	case 'Q':
+		_pressed &= ~(uint)Key::Q;
+		break;
+	case 'E':
+		_pressed &= ~(uint)Key::E;
+		break;
+	case 'R':
+		_pressed &= ~(uint)Key::R;
+		break;
+	case 'F':
+		_pressed &= ~(uint)Key::F;
+		break;
+	}
+
+	event.Skip();
+}
+

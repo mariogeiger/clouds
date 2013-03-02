@@ -1,0 +1,54 @@
+#ifndef __GLVIEW__
+#define __GLVIEW__
+
+#include <GL/glew.h>
+#include <GL/glu.h>
+#include <GL/gl.h>
+#include "wx/wx.h"
+#include "wx/glcanvas.h"
+
+#include "shader.hh"
+#include "cloud.hh"
+#include "matrix4.hh"
+
+class GLView : public wxGLCanvas
+{
+public:
+	GLView(wxFrame* parent, int* args);
+	~GLView();
+
+	void initGL();
+	void resized(wxSizeEvent& evt);
+	void render(wxPaintEvent& evt);
+
+	// EVENTS
+	void timerElapsed(wxTimerEvent& event);
+	void mouseMoved(wxMouseEvent& event);
+	void keyPressed(wxKeyEvent& event);
+	void keyReleased(wxKeyEvent& event);
+	
+private:
+	wxGLContext *_context;
+	Shader *_prog;
+	Cloud *_cloud;
+	wxTimer* _timer;
+	static int TIMER_ID;
+	
+	// view control
+	vec3 _origin;
+	vec3 _right, _forward, _up;
+	enum class Key : uint { W=0x01
+	                      , S=0x02
+	                      , A=0x04
+	                      , D=0x08
+	                      , Q=0x10
+	                      , E=0x20
+	                      , R=0x40
+	                      , F=0x80 };
+	uint _pressed;
+	long _mouseLastX, _mouseLastY;
+
+DECLARE_EVENT_TABLE()
+};
+
+#endif
