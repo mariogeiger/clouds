@@ -52,6 +52,7 @@ void Cloud::loadTexture(int sizex, int sizey, int sizez, double lambda, void *da
 
 void Cloud::draw()
 {
+	//glEnable(GL_DEPTH_TEST);   
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glEnable(GL_TEXTURE_3D);

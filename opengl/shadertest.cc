@@ -37,6 +37,7 @@ protected:
 	void OnKeyUp(wxKeyEvent& evenement);
 	void OnEnterWindow(wxMouseEvent& evenement) { SetFocus(); }
 	void OnTimer(wxTimerEvent& event);
+	void OnMouseMove(wxMouseEvent &event);
   
 private:
 	Shader *prog;
@@ -48,8 +49,11 @@ private:
 	float alpha;
 	vec3 origin;
 	vec3 r, f, u;
-	enum class Key : uint { W=0x01, S=0x02, A=0x04, D=0x08, Q=0x10, E=0x20, R=0x40, F=0x80 };
+	enum class Key : uint { W=0x01, S=0x02, A=0x04, D=0x08
+	                      , Q=0x10, E=0x20, R=0x40, F=0x80
+	                      , UP=0x100, DWN=0x200, LEFT=0x400, RIGHT=0x800 };
 	uint k;
+	long lastx, lasty;
 
 DECLARE_EVENT_TABLE()
 };
@@ -82,6 +86,7 @@ BEGIN_EVENT_TABLE(GLView, wxGLCanvas)
     EVT_KEY_UP(         GLView::OnKeyUp       )
     EVT_ENTER_WINDOW(   GLView::OnEnterWindow )
     EVT_TIMER(TIMER_ID, GLView::OnTimer       )
+    EVT_MOTION(         GLView::OnMouseMove   )
 END_EVENT_TABLE()
 
 GLView::GLView( wxWindow*      parent
@@ -93,10 +98,12 @@ GLView::GLView( wxWindow*      parent
 , timer(new wxTimer(this, TIMER_ID))
 , prog(0)
 , cloud(0)
-, origin(1.0, 0.0, 0.0)
+, origin(5.0, 0.0, 0.0)
 , r(0.0, 1.0, 0.0), f(-1.0, 0.0, 0.0), u(0.0, 0.0, 1.0)
 , k(0)
-{}
+{
+	SetCursor(wxCursor(wxCURSOR_BLANK));
+}
 
 void GLView::Paint(wxPaintEvent&)
 {
@@ -104,6 +111,8 @@ void GLView::Paint(wxPaintEvent&)
 	if (!prog || !cloud) return;
 
 	SetCurrent();
+
+
 
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -114,36 +123,46 @@ void GLView::Paint(wxPaintEvent&)
 			, origin.x + f.x, origin.y + f.y, origin.z + f.z
 			, u.x, u.y, u.z);
 	
-	prog->bind();
+
+glDisable(GL_DEPTH_TEST);
+	cloud->draw();
+
+
+
+
+//	glEnable(GL_DEPTH_TEST);
+	glDisable(GL_CULL_FACE);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	//prog->bind();
 	glBegin(GL_QUADS);
-	glColor4d(0.0, 0.0, 1.0, 0.5); // bleu
+	glColor4d(0.0, 0.0, 1.0, 1.0); // bleu
 	glVertex3d( 0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5, 0.5);
 	glVertex3d(-0.5,-0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
 
-	glColor4d(0.0, 1.0, 1.0, 0.5); // turquoise (cyan=bleu+vert)
+	glColor4d(0.0, 1.0, 1.0, 1.0); // turquoise (cyan=bleu+vert)
 	glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5, 0.5,-0.5);
 	glVertex3d( 0.5, 0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
 
-	glColor4d(1.0, 0.0, 1.0, 0.5); // violet (magenta=rouge+bleu)
+	glColor4d(1.0, 0.0, 1.0, 1.0); // violet (magenta=rouge+bleu)
 	glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5, 0.5,-0.5);
 	glVertex3d(-0.5, 0.5,-0.5); glVertex3d(-0.5, 0.5, 0.5);
 
-	glColor4d(1.0, 0.0, 0.0, 0.5); // rouge
+	glColor4d(1.0, 0.0, 0.0, 1.0); // rouge
 	glVertex3d(-0.5,-0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
 	glVertex3d( 0.5,-0.5, 0.5); glVertex3d(-0.5,-0.5, 0.5);
 
-	glColor4d(1.0, 1.0, 0.0, 0.5); // jaune (=rouge+vert)
+	glColor4d(1.0, 1.0, 0.0, 1.0); // jaune (=rouge+vert)
 	glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
 	glVertex3d( 0.5,-0.5,-0.5); glVertex3d( 0.5, 0.5,-0.5);
 
-	glColor4d(1.0, 1.0, 1.0, 0.5); // blanc (=rouge+vert+bleu)
+	glColor4d(0.5, 0.5, 0.5, 1.0); // blanc (=rouge+vert+bleu)
 	glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5,-0.5, 0.5);
 	glVertex3d(-0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5,-0.5);
 	glEnd();
-	prog->release();
+	//prog->release();
 	
-	cloud->draw();
-
 	glFlush();
 	SwapBuffers();
 }
@@ -160,7 +179,7 @@ void GLView::OnSize(wxSizeEvent& event)
 
 		glMatrixMode(GL_PROJECTION);
 		glLoadIdentity();
-		gluPerspective(75.0, 1.0*w/h, 0.1, 1000);
+		gluPerspective(75.0, 1.0*w/h, 0.01, 1000);
 	} 
 }
 
@@ -168,19 +187,16 @@ void GLView::OnKeyDown( wxKeyEvent& event )
 {
 	switch( event.GetKeyCode() ) {
 	case WXK_LEFT: 
-	Refresh(false);
+	k |= (uint)Key::LEFT;
 	break;
-
 	case WXK_RIGHT: 
-	Refresh(false);
+	k |= (uint)Key::RIGHT;
 	break;
-
 	case WXK_UP: 
-	Refresh(false);
+	k |= (uint)Key::UP;
 	break;
-
 	case WXK_DOWN: 
-	Refresh(false);
+	k |= (uint)Key::DWN;
 	break;
 
 	case WXK_HOME:
@@ -235,6 +251,18 @@ void GLView::OnKeyDown( wxKeyEvent& event )
 void GLView::OnKeyUp(wxKeyEvent& event)
 {
 	switch( event.GetKeyCode() ) {
+	case WXK_LEFT: 
+	k &= ~(uint)Key::LEFT;
+	break;
+	case WXK_RIGHT: 
+	k &= ~(uint)Key::RIGHT;
+	break;
+	case WXK_UP: 
+	k &= ~(uint)Key::UP;
+	break;
+	case WXK_DOWN: 
+	k &= ~(uint)Key::DWN;
+	break;
 	case 'A':
 	k &= ~(uint)Key::A;
 	break;
@@ -276,7 +304,7 @@ void main(void)
 static const GLchar *fsrc = GLSL(120,
 void main (void)
 {
-	gl_FragColor = gl_Color * clamp(abs(sin(gl_FragCoord.x * 0.1) * sin(gl_FragCoord.y * 0.1)), 0.0, 1.0);
+	gl_FragColor = gl_Color; // * clamp(abs(sin(gl_FragCoord.x * 0.1) * sin(gl_FragCoord.y * 0.1)), 0.0, 1.0);
 }
 ); 
 
@@ -285,10 +313,7 @@ void GLView::InitOpenGL()
 	SetCurrent();
 	glewInit();
 
-	glEnable(GL_DEPTH_TEST);   
-	glEnable (GL_BLEND);
-	glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
+	glEnable(GL_DEPTH_TEST);
 	glClearColor(0.0, 0.0, 0.0, 1.0);
 
 	prog = new Shader();
@@ -311,14 +336,14 @@ void GLView::InitOpenGL()
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(75.0, 4.0/3.0, 0.1, 100);
+	gluPerspective(75.0, 4.0/3.0, 0.01, 1000);
 
 	timer->Start(20);
 }
 
 void GLView::OnTimer(wxTimerEvent& event)
 {
-	double speed = 0.01;
+	double speed = 0.05;
 	double s = 0.017452406;
 	double c = 0.999847695;
 
@@ -350,10 +375,55 @@ void GLView::OnTimer(wxTimerEvent& event)
 		u = c * u + s * r;
 		r = t;
 	}
-
+	if (k & (uint)Key::LEFT) {
+		vec3 t = c * f - s * r;
+		r = c * r + s * f;
+		f = t;
+	}
+	if (k & (uint)Key::RIGHT) {
+		vec3 t = c * f + s * r;
+		r = c * r - s * f;
+		f = t;
+	}
+	if (k & (uint)Key::UP) {
+		vec3 t = c * f + s * u;
+		u = c * u - s * f;
+		f = t;
+	}
+	if (k & (uint)Key::DWN) {
+		vec3 t = c * f - s * u;
+		u = c * u + s * f;
+		f = t;
+	}
 	
 	if (k)
 		Refresh(false);
+}
+
+void GLView::OnMouseMove(wxMouseEvent &event)
+{	
+	int dx, dy;
+		
+	long x, y;
+	event.GetPosition(&x, &y);
+	
+	dx = x - lastx; lastx = x;
+	dy = y - lasty; lasty = y;
+
+	cout << dx << ", " << dy << endl;
+	
+	event.Skip();
+	if (dx == 0 && dy == 0)
+		return;
+	
+	vec3 rot = - dx * u - dy * r;
+	
+	
+	{
+		int w, h;
+		GetSize(&w, &h);
+		WarpPointer(w / 2, h / 2);
+	}
 }
 
 BEGIN_EVENT_TABLE(Fenetre, wxFrame)

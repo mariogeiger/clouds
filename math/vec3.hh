@@ -1,5 +1,6 @@
-#ifndef VEC3_H
-#define VEC3_H
+#ifndef __VEC3__
+#define __VEC3__
+
 #include <iostream>
 #include <cmath>
 
@@ -137,4 +138,4 @@ std::ostream &operator <<(std::ostream &out, const vec3 &v)
     return out << '(' << v.x << ", " << v.y << ", " << v.z << ')';
 }
 
-#endif // VEC3_H
+#endif

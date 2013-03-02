@@ -136,31 +136,37 @@ void Vue_OpenGL::dessine(wxPaintEvent&)
   glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
   glPushMatrix();
   
+      glClearDepth(1.0f);	// Depth Buffer Setup
+    glEnable(GL_DEPTH_TEST); // Enables Depth Testing
+    glDepthFunc(GL_LEQUAL); // The Type Of Depth Testing To Do
+    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+
+  glEnable(GL_DEPTH_TEST);
   glRotated(alpha, 0.0, 0.0, 1.0);
   glTranslated(2.0, 0.0, 0.0);
   glRotated(2*alpha, 0., 0., 1.);
   glBegin(GL_QUADS);
-  glColor4d(0.0, 0.0, 1.0, 0.5); // bleu
+  glColor4d(0.0, 0.0, 1.0, 1.0); // bleu
   glVertex3d( 0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5, 0.5);
   glVertex3d(-0.5,-0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
 
-  glColor4d(0.0, 1.0, 1.0, 0.5); // turquoise (cyan=bleu+vert)
+  glColor4d(0.0, 1.0, 1.0, 1.0); // turquoise (cyan=bleu+vert)
   glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5, 0.5,-0.5);
   glVertex3d( 0.5, 0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
 
-  glColor4d(1.0, 0.0, 1.0, 0.5); // violet (magenta=rouge+bleu)
+  glColor4d(1.0, 0.0, 1.0, 1.0); // violet (magenta=rouge+bleu)
   glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5, 0.5,-0.5);
   glVertex3d(-0.5, 0.5,-0.5); glVertex3d(-0.5, 0.5, 0.5);
 
-  glColor4d(1.0, 0.0, 0.0, 0.5); // rouge
+  glColor4d(1.0, 0.0, 0.0, 1.0); // rouge
   glVertex3d(-0.5,-0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
   glVertex3d( 0.5,-0.5, 0.5); glVertex3d(-0.5,-0.5, 0.5);
 
-  glColor4d(1.0, 1.0, 0.0, 0.5); // jaune (=rouge+vert)
+  glColor4d(1.0, 1.0, 0.0, 1.0); // jaune (=rouge+vert)
   glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
   glVertex3d( 0.5,-0.5,-0.5); glVertex3d( 0.5, 0.5,-0.5);
 
-  glColor4d(1.0, 1.0, 1.0, 0.5); // blanc (=rouge+vert+bleu)
+  glColor4d(1.0, 1.0, 1.0, 1.0); // blanc (=rouge+vert+bleu)
   glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5,-0.5, 0.5);
   glVertex3d(-0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5,-0.5);
   glEnd();
@@ -276,7 +282,8 @@ void Vue_OpenGL::InitOpenGL()
   SetCurrent();
 
   // active la gestion de la profondeur
-  glEnable(GL_DEPTH_TEST);   
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);  
   //glEnable(GL_CULL_FACE); 
 
   // active la transparence
