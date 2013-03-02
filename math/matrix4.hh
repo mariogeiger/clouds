@@ -15,7 +15,7 @@ private:
 	float m[4][4];
 };
 
-Matrix4::Matrix4() 
+inline Matrix4::Matrix4() 
 {
 	m[0][0] = 1.0; m[1][0] = 0.0; m[2][0] = 0.0; m[3][0] = 0.0;
 	m[0][1] = 0.0; m[1][1] = 1.0; m[2][1] = 0.0; m[3][1] = 0.0;
@@ -23,12 +23,12 @@ Matrix4::Matrix4()
 	m[0][3] = 0.0; m[1][3] = 0.0; m[2][3] = 0.0; m[3][3] = 1.0;
 }
 
-float &Matrix4::operator ()(int i, int j)
+inline float &Matrix4::operator ()(int i, int j)
 {
 	return m[j][i];
 }
 
-vec3 Matrix4::operator *(const vec3 &v) const
+inline vec3 Matrix4::operator *(const vec3 &v) const
 {
 	return vec3(m[0][0] * v.x + m[1][0] * v.y + m[2][0] * v.z + m[3][1]
 	          , m[0][1] * v.x + m[1][1] * v.y + m[2][1] * v.z + m[3][2]

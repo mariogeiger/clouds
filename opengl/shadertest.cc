@@ -10,7 +10,7 @@ using namespace std;
 
 #include "shader.hh"
 #include "cloud.hh"
-#include "../math/vec3.hh"
+#include "matrix4.hh"
 
 class GUI : public wxApp
 {
