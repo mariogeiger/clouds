@@ -54,6 +54,7 @@ private:
 	                      , UP=0x100, DWN=0x200, LEFT=0x400, RIGHT=0x800 };
 	uint k;
 	long lastx, lasty;
+	int ignoreNextEvent;
 
 DECLARE_EVENT_TABLE()
 };
@@ -102,7 +103,8 @@ GLView::GLView( wxWindow*      parent
 , r(0.0, 1.0, 0.0), f(-1.0, 0.0, 0.0), u(0.0, 0.0, 1.0)
 , k(0)
 {
-	SetCursor(wxCursor(wxCURSOR_BLANK));
+	ignoreNextEvent = 0;
+	//SetCursor(wxCursor(wxCURSOR_BLANK));
 }
 
 void GLView::Paint(wxPaintEvent&)
@@ -165,8 +167,8 @@ void GLView::Paint(wxPaintEvent&)
 
 
 
-	cloud->draw();
 
+	cloud->draw();
 
 
 
@@ -409,7 +411,9 @@ void GLView::OnTimer(wxTimerEvent& event)
 }
 
 void GLView::OnMouseMove(wxMouseEvent &event)
-{	
+{
+	event.Skip();
+
 	int dx, dy;
 		
 	long x, y;
@@ -418,20 +422,31 @@ void GLView::OnMouseMove(wxMouseEvent &event)
 	dx = x - lastx; lastx = x;
 	dy = y - lasty; lasty = y;
 
-	cout << dx << ", " << dy << endl;
-	
-	event.Skip();
-	if (dx == 0 && dy == 0)
-		return;
-	
-	vec3 rot = - dx * u - dy * r;
-	
-	
-	{
+	if (event.LeftIsDown()) {
+		cout << dx << ", " << dy << endl;
+			
+		vec3 rot = - dx * u - dy * r;
+		Matrix4 m;
+		m.rotate(rot.length() * 0.1, rot.x, rot.y, rot.z);
+		u = m * u;
+		r = m * r;
+		f = m * f;
+		Refresh(false);
+	}
+	if (event.RightIsDown()) {
+		float s = sinf(0.01 * dx);
+		float c = cosf(0.01 * dx);
+		vec3 tmp = c * u + s * r;
+		r = c * r - s * u;
+		u = tmp;
+		Refresh(false);
+	}
+/*	{
 		int w, h;
 		GetSize(&w, &h);
 		WarpPointer(w / 2, h / 2);
-	}
+		ignoreNextEvent += 5;
+	}*/
 }
 
 BEGIN_EVENT_TABLE(Fenetre, wxFrame)
