@@ -52,7 +52,7 @@ void Cloud::loadTexture(int sizex, int sizey, int sizez, double lambda, void *da
 
 void Cloud::draw()
 {
-	//glEnable(GL_DEPTH_TEST);   
+	glEnable(GL_DEPTH_TEST);   
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glEnable(GL_TEXTURE_3D);
@@ -64,6 +64,7 @@ void Cloud::draw()
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+
 	_program->bind();
 	glBegin(GL_QUADS);
 	GLfloat z = - _maxVision;
