@@ -5,7 +5,7 @@
 #include <QTime>
 #include "topo/gltopography.h"
 #include "topo/mountain.h"
-#include "clouds/glvolumic.h"
+#include "glvolumic.h"
 
 class Widget : public QGLWidget
 {

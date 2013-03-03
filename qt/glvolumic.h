@@ -13,7 +13,7 @@ public:
     
     void initializeGL(const QGLContext *context = 0);
     void loadTexture(GLvoid *data);
-    void drawGL(GLuint textureId);
+    void drawGL();
 
     void setView(const QMatrix4x4 &v);
     void setProjection(const QMatrix4x4 &p);

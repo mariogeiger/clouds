@@ -75,7 +75,7 @@ void Widget::paintGL()
     _t.drawGL(_textureId2D);
 
     _v.setView(v);
-    _v.drawGL(_textureId3D);
+    _v.drawGL();
 }
 
 void Widget::keyPressEvent(QKeyEvent *e)

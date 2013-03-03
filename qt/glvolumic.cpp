@@ -71,7 +71,7 @@ void GLVolumic::loadTexture(GLvoid *data)
     glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA, 32, 32, 32, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
 }
 
-void GLVolumic::drawGL(GLuint textureId_)
+void GLVolumic::drawGL()
 {
     GLfloat vertices[] = {
         -1.0, -1.0,

@@ -1,8 +1,8 @@
 CXX = g++
 CC = g++
 
-CXXFLAGS= `wx-config --cxxflags` -std=c++11 -g -I math -I opengl
-LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW -g
+CXXFLAGS= `wx-config --cxxflags` -std=c++11 -I math -I opengl
+LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
 
 VPATH=opengl math
 
@@ -12,4 +12,4 @@ clean:
 
 shadertest: shader.o shadertest.o cloud.o matrix4.o
 
-main: main.o glview.o cloud.o shader.o matrix4.o
+app: app.o glview.o cloud.o shader.o matrix4.o

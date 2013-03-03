@@ -13,4 +13,5 @@
 	b] je sais pas
 	
 [Question P3.4] Quels opérateurs avez vous introduits ?
-	voir vec2.h
+	amplification par un scalaire, addition usuelle, soustraction, affectation, comparaison (== et !=)
+
