@@ -1,5 +1,6 @@
 #include "glview.hh"
 #include <iostream>
+#include "nalovardo.h"
 using namespace std;
 
 int GLView::TIMER_ID(12);
@@ -27,6 +28,7 @@ GLView::~GLView()
 {
 	delete _prog;
 	delete _cloud;
+	delete _skybox;
 	delete _context;
 }
 
@@ -80,6 +82,13 @@ void GLView::initGL()
 	}
 	_cloud->loadTexture(10, 10, 10, 0.25, pixels);
 	
+	_skybox = new Skybox();
+	_skybox->loadTexture(0, 1024, 1024, posxjpg);
+	_skybox->loadTexture(1, 1024, 1024, negxjpg);
+	_skybox->loadTexture(2, 1024, 1024, posyjpg);
+	_skybox->loadTexture(3, 1024, 1024, negyjpg);
+	_skybox->loadTexture(4, 1024, 1024, poszjpg);
+	_skybox->loadTexture(5, 1024, 1024, negzjpg);
 	wxSizeEvent evt;
 	resized(evt);
 	_timer->Start(20);

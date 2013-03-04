@@ -9,6 +9,7 @@
 
 #include "shader.hh"
 #include "cloud.hh"
+#include "skybox.hh"
 #include "matrix4.hh"
 
 class GLView : public wxGLCanvas
@@ -31,6 +32,7 @@ private:
 	wxGLContext *_context;
 	Shader *_prog;
 	Cloud *_cloud;
+	Skybox* _skybox;
 	wxTimer* _timer;
 	static int TIMER_ID;
 	
