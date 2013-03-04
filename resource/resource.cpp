@@ -51,7 +51,7 @@ void showHelp()
 
 QByteArray convertImageToRaw(const QImage &img)
 {
-    QImage converted = img.convertToFormat(QImage::Format_ARGB32);
+    QImage converted = img.convertToFormat(QImage::Format_RGB888);
     QByteArray data((const char *)converted.bits(), converted.byteCount());
     return data;
 }
@@ -62,8 +62,8 @@ void writeData(const QByteArray &data, const QString &fileName)
     name.replace(QRegExp("\\W"), "");
     string define = name.toUpper().toStdString();
     string table = name.toStdString();
-    cout << "#ifndef __" << define << "__" << endl;
-    cout << "#define __" << define << "__" << endl;
+//    cout << "#ifndef __" << define << "__" << endl;
+//    cout << "#define __" << define << "__" << endl;
     cout << "const unsigned char " << table << "[] = {" << endl;
     for (int i = 0; i < data.size(); ++i) {
         QString n = QString::number((unsigned char)data[i], 16);
@@ -74,5 +74,5 @@ void writeData(const QByteArray &data, const QString &fileName)
             cout << endl;
     }
     cout << "};" << endl;
-    cout << "#endif" << endl;
+//    cout << "#endif" << endl;
 }
