@@ -39,10 +39,10 @@ Cloud::~Cloud()
 
 void Cloud::loadTexture(int sizex, int sizey, int sizez, double lambda, void *data)
 {
+	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_3D, _textureId);
 	glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA, sizex, sizey, sizez, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
 
-	glActiveTexture(GL_TEXTURE0);
 	glMatrixMode(GL_TEXTURE);
 	glLoadIdentity();
 	glTranslatef(0.0, 0.5, 0.0);
@@ -57,7 +57,7 @@ void Cloud::draw()
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glEnable(GL_TEXTURE_3D);
 	glEnable(GL_CULL_FACE);
-	glActiveTexture(GL_TEXTURE0);
+	glActiveTexture(GL_TEXTURE0); // active la texture 0
 	glBindTexture(GL_TEXTURE_3D, _textureId);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

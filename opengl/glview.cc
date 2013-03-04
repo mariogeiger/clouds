@@ -55,6 +55,10 @@ void GLView::initGL()
 	_context = new wxGLContext(this);
 	SetCurrent(*_context);
 	glewInit();
+	
+	cout << "opengl : " << glGetString(GL_VERSION) << endl;
+	cout << "glsl : " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
+	cout << "exts : " << glGetString(GL_EXTENSIONS) << endl;
 
 	glClearColor(0.0, 0.0, 0.0, 1.0);
 
