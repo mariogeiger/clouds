@@ -10,19 +10,24 @@ class Vecteur2D {
 	public:
 		//méthodes
 		void affiche() const;
-		bool compare(const Vecteur2D&) const;
+		bool compare(const Vecteur2D& autre) const;
 		
 		//méthodes "get"
 		double x() const;
 		double y() const;
 		
 		//méthodes "set"
-		void x(double);
-		void y(double);
+		void x(const double& nb);
+		void y(const double& nb);
 		
 		//Méthodes arithmétiques
 		Vecteur2D addition(const Vecteur2D& autre) const;
 		Vecteur2D soustraction(const Vecteur2D& autre) const;
+		Vecteur2D oppose() const;
+		Vecteur2D mult(const double&) const;
+		double prod_scal(const Vecteur2D& autre) const;
+		double norme() const;
+		double normecarre() const;
 };
 
 #endif
