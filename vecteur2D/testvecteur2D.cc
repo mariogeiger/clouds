@@ -9,7 +9,7 @@ int main() {
 	Vecteur2D vect3;
 	
 	vect1.x(1.5); vect1.y(2.0);
-	vect2.x(3.8); vect2.y(4.5);
+	vect2.x(0.); vect2.y(0.);
 	
 	vect3 = vect1;
 	
@@ -34,6 +34,8 @@ int main() {
 		cout << "égal au";
 	}
 	cout << " vecteur 3." << endl;
+	
+	vect1.soustraction(vect2).affiche();
 
 	return 0;
 }
