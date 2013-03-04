@@ -4,6 +4,11 @@
 #endif
 #include "wx/glcanvas.h" // Pour combiner wxWidgets et OpenGL
 
+//-----------------------------------------------------------------------
+			/**Fichier de l'exercice optionnel [P2] sur opengl**/
+//-----------------------------------------------------------------------
+
+
 // ----------------------------------------------------------------------
 // Nouvelle application
 class GUI : public wxApp

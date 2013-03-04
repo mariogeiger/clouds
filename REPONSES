@@ -1,5 +1,5 @@
 [Question P1.1] Comment représentez-vous ces vecteurs ? Comment sont-ils organisés : quels attributs ? quelles méthodes ? quels droits d'accès ?
-	Avec une classe contenant deux attributs (privés : x,y) pour les 2 composantes. Surcharges des méthodes publiques pour "set" et "get" ces deux attributs.
+	L'ensemble des vecteurs en deux dimensions sont représentés par une classe contenant deux attributs (privés) : les deux composantes _x et _y. On fournit les méthodes setter et getter pour ces deux attributs (surchargées afin de faciliter leur utilisation). On définit aussi des méthodes pour l'affichage et la comparaison de deux instances, ainsi que les méthodes mathématiques. Toutes ces méthodes sont publiques car elles sont utiles à l'execution du projet par la suite.
 	
 [Question P3.1] Avez-vous ajouté un constructeur de copie ? Pourquoi (justifiez votre choix) ?
 	Non il n'y a pas de pointeurs dans les attributs

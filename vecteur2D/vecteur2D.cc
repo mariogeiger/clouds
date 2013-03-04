@@ -2,7 +2,7 @@
 #include <cmath>
 using namespace std;
 
-#include "vecteur2D.h"
+#include "vecteur2D.hh"
 
 	//Définition des méthodes de la class Vecteur2D
 
