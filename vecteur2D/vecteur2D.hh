@@ -8,19 +8,19 @@ class Vecteur2D {
 		double _y;
 		
 	public:
-		//méthodes
+		//Méthodes
 		void affiche() const;
 		bool compare(const Vecteur2D& autre) const;
 		
-		//méthodes "get"
+		//Méthodes "get"
 		double x() const;
 		double y() const;
 		
-		//méthodes "set"
+		//Méthodes "set"
 		void x(const double& nb);
 		void y(const double& nb);
 		
-		//Méthodes arithmétiques
+		//Méthodes mathématiques
 		Vecteur2D addition(const Vecteur2D& autre) const;
 		Vecteur2D soustraction(const Vecteur2D& autre) const;
 		Vecteur2D oppose() const;
