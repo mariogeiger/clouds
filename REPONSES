@@ -5,7 +5,7 @@
 	Non, celui par défaut suffit, car il n'y a pas de pointeurs dans les attributs.
 	
 [Question P3.2] Pourquoi, contrairement à ce qui est trop souvent fait, l'écriture des deux premiers constructeurs avec une seule méthode en utilisant des valeurs par défaut aux arguments n'est-elle pas une très bonne idée ?
-	Il est préférable de définir un autre constructeur (par défaut), qui apelle le premier avec les valeurs (0.0 0.0).
+	Il est préférable de définir un autre constructeur (par défaut), qui apelle le premier avec les valeurs (0.0 0.0). De sorte d'empecher a l'utilisateur d'utiliser le constructeur Vecteur2D(double x) qui n'a pas de sens.
 
 [Question P3.3] Si l'on souhaitait ajouter un constructeur par coordonnées polaires (un angle et une longueur), 
 	a] que cela impliquerait-il au niveau des attributs de la classe ?
