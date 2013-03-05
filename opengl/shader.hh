@@ -17,7 +17,10 @@ public:
 	void release();
 	
 	GLint uniformLocation(const GLchar *name) const;
+	
+	void setUniformValue(const GLchar *name, GLfloat value);
 	void setUniformValue(GLint location, GLfloat value);
+	void setUniformValue(const GLchar *name, GLint value);
 	void setUniformValue(GLint location, GLint value);
 	
 private:

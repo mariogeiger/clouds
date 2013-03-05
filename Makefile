@@ -12,4 +12,4 @@ clean:
 
 shadertest: shader.o shadertest.o cloud.o matrix4.o
 
-app: app.o glview.o cloud.o shader.o matrix4.o skybox.o
+app: app.o glview.o cloud.o shader.o matrix4.o skybox.o nalovardo.o

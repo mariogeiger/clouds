@@ -101,9 +101,19 @@ GLint Shader::uniformLocation(const GLchar *name) const
 	return glGetUniformLocation(program, name);
 }
 
+void Shader::setUniformValue(const GLchar *name, GLfloat value)
+{
+	setUniformValue(uniformLocation(name), value);
+}
+
 void Shader::setUniformValue(GLint location, GLfloat value)
 {
 	glUniform1fv(location, 1, &value);
+}
+
+void Shader::setUniformValue(const GLchar *name, GLint value)
+{
+	setUniformValue(uniformLocation(name), value);
 }
 
 void Shader::setUniformValue(GLint location, GLint value)

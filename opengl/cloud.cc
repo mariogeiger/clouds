@@ -26,7 +26,7 @@ Cloud::Cloud(int layerCount, float maxVision)
 	_program->addFragmentSourceCode(fsrc);
 	_program->link();
 	_program->bind();
-	_program->setUniformValue(_program->uniformLocation("tex"), 0);
+	_program->setUniformValue("tex", 0);
 	_program->release();
 	glGenTextures(1, &_textureId);
 }
@@ -37,17 +37,19 @@ Cloud::~Cloud()
 	delete _program;
 }
 
-void Cloud::loadTexture(int sizex, int sizey, int sizez, double lambda, void *data)
+void Cloud::setLambda(float lambda)
+{
+	_lambda = lambda;
+}
+	
+void Cloud::loadTexture(int sizex, int sizey, int sizez, void *data)
 {
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_3D, _textureId);
-	glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA, sizex, sizey, sizez, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-
-	glMatrixMode(GL_TEXTURE);
-	glLoadIdentity();
-	glTranslatef(0.0, 0.5, 0.0);
-	glScalef(1.0 / sizex, 1.0 / sizey, 1.0 / sizez);
-	glScalef(1.0 / lambda, 1.0 / lambda, 1.0 / lambda);
+	glTexImage3D(GL_TEXTURE_3D, 0, 4, sizex, sizey, sizez, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+	_sizex = sizex;
+	_sizey = sizey;
+	_sizez = sizez;
 }
 
 void Cloud::draw()
@@ -65,6 +67,13 @@ void Cloud::draw()
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER);
 
+	glMatrixMode(GL_TEXTURE);
+	glPushMatrix();
+	glLoadIdentity();
+	glTranslatef(0.0, 0.5, 0.0);
+	glScalef(1.0 / _sizex, 1.0 / _sizey, 1.0 / _sizez);
+	glScalef(1.0 / _lambda, 1.0 / _lambda, 1.0 / _lambda);
+
 	_program->bind();
 	glBegin(GL_QUADS);
 	GLfloat z = - _maxVision;
@@ -78,4 +87,7 @@ void Cloud::draw()
 	}
 	glEnd();
 	_program->release();
+
+	glPopMatrix();
+	glDisable(GL_TEXTURE_3D);
 }

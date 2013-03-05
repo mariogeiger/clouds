@@ -44,11 +44,12 @@ void main(void)
 );
 
 static const GLchar *fsrc = GLSL(120,
+uniform sampler2D tex;
 varying vec3 pos;
 void main (void)
 {
-	float t = 10.0;
-	gl_FragColor = vec4(gl_Color.rgb * abs(sin(pos.x * t) * sin(pos.y * t) * sin(pos.z * t)), gl_Color.a);
+	vec2 t = vec2(pos.x + 0.5, pos.y + 0.5);
+	gl_FragColor = texture2D(tex, vec2(0.0, 0.0)) + 0.1 * gl_Color;
 }
 ); 
 
@@ -58,37 +59,63 @@ void GLView::initGL()
 	SetCurrent(*_context);
 	glewInit();
 	
-	cout << "opengl : " << glGetString(GL_VERSION) << endl;
-	cout << "glsl : " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
-	cout << "exts : " << glGetString(GL_EXTENSIONS) << endl;
+	//cout << "opengl : " << glGetString(GL_VERSION) << endl;
+	//cout << "glsl : " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
+	//cout << "exts : " << glGetString(GL_EXTENSIONS) << endl;
 
 	glClearColor(0.0, 0.0, 0.0, 1.0);
-
+	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+	glEnable(GL_COLOR_MATERIAL);
+	
 	_prog = new Shader();
 	_prog->addVertexSourceCode(vsrc);
 	_prog->addFragmentSourceCode(fsrc);
 	_prog->link();
+	
+	glActiveTexture(GL_TEXTURE0);
+	glGenTextures(1, &_tex2);
+	glBindTexture(GL_TEXTURE_2D, _tex2);
+	GLubyte data[8][8][4];
+	for (int x = 0; x < 8; ++x)
+		for (int y = 0; y < 8; ++y) {
+			data[x][y][0] = rand() % 256;
+			data[x][y][1] = rand() % 256;
+			data[x][y][2] = 255;
+			data[x][y][3] = 255;
+		}
+	glTexImage2D(GL_TEXTURE_2D, 0, 3, 1024, 1024, 0, GL_RGB, GL_UNSIGNED_BYTE, posxjpg);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); // GL_LINEAR
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); // GL_LINEAR
+	
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);	
+	
+	_prog->bind();
+	_prog->setUniformValue("tex", 0);
+	_prog->release();
 	
 	_cloud = new Cloud(25, 2.0);
 	GLuint pixels[10][10][10];
 	for (int x = 0; x < 10; ++x) {
 		for (int y = 0; y < 10; ++y) {
 			for (int z = 0; z < 10; ++z) {
-				pixels[x][y][z] = 0x00FFFFFF;
+				pixels[x][y][z] = 0x00FF00FF;
 				if ((x-5)*(x-5) + (y-5)*(y-5) + (z-5)*(z-5) < 20)
 					pixels[x][y][z] += 0x01000000 * (rand() % 80);
 			}
 		}
 	}
-	_cloud->loadTexture(10, 10, 10, 0.25, pixels);
+	_cloud->setLambda(0.2);
+	_cloud->loadTexture(10, 10, 10, pixels);
 	
-	_skybox = new Skybox();
-	_skybox->loadTexture(0, 1024, 1024, posxjpg);
+	//_skybox = new Skybox();
+/*	_skybox->loadTexture(0, 1024, 1024, posxjpg);
 	_skybox->loadTexture(1, 1024, 1024, negxjpg);
 	_skybox->loadTexture(2, 1024, 1024, posyjpg);
 	_skybox->loadTexture(3, 1024, 1024, negyjpg);
 	_skybox->loadTexture(4, 1024, 1024, poszjpg);
-	_skybox->loadTexture(5, 1024, 1024, negzjpg);
+	_skybox->loadTexture(5, 1024, 1024, negzjpg);*/
 	wxSizeEvent evt;
 	resized(evt);
 	_timer->Start(20);
@@ -100,7 +127,7 @@ void GLView::resized(wxSizeEvent& evt)
 	if (_context) {
 		int w, h;
 		GetClientSize(&w, &h);
-		SetCurrent();
+		SetCurrent(*_context);
 		glViewport(0, 0, (GLint)w, (GLint)h);
 
 		glMatrixMode(GL_PROJECTION);
@@ -112,7 +139,7 @@ void GLView::resized(wxSizeEvent& evt)
 void GLView::render(wxPaintEvent& evt)
 {
 	if (!_context) return;
-	if (!_prog || !_cloud) return;
+	//if (!_prog || !_cloud) return;
 
 	SetCurrent(*_context);
 
@@ -129,42 +156,59 @@ void GLView::render(wxPaintEvent& evt)
 			, _up.x, _up.y, _up.z);
 
 
-
+	//_skybox->draw();
 
 
 	glEnable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-	_prog->bind();
-	glBegin(GL_QUADS);
-	glColor4d(0.0, 1.0, 1.0, 0.80); // turquoise (cyan=bleu+vert)
-	glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5, 0.5,-0.5);
-	glVertex3d( 0.5, 0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
-
-	glColor4d(1.0, 0.0, 1.0, 0.80); // violet (magenta=rouge+bleu)
-	glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5, 0.5,-0.5);
-	glVertex3d(-0.5, 0.5,-0.5); glVertex3d(-0.5, 0.5, 0.5);
-
-	glColor4d(1.0, 0.0, 0.0, 0.80); // rouge
-	glVertex3d(-0.5,-0.5,-0.5); glVertex3d( 0.5,-0.5,-0.5);
-	glVertex3d( 0.5,-0.5, 0.5); glVertex3d(-0.5,-0.5, 0.5);
-
-	glColor4d(1.0, 1.0, 0.0, 0.80); // jaune (=rouge+vert)
-	glVertex3d( 0.5, 0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
-	glVertex3d( 0.5,-0.5,-0.5); glVertex3d( 0.5, 0.5,-0.5);
-
-	glColor4d(0.5, 0.5, 0.5, 0.80); // blanc (=rouge+vert+bleu)
-	glVertex3d(-0.5,-0.5,-0.5); glVertex3d(-0.5,-0.5, 0.5);
-	glVertex3d(-0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5,-0.5);
-
-	glColor4d(0.0, 0.0, 1.0, 0.80); // bleu
-	glVertex3d( 0.5, 0.5, 0.5); glVertex3d(-0.5, 0.5, 0.5);
-	glVertex3d(-0.5,-0.5, 0.5); glVertex3d( 0.5,-0.5, 0.5);
-	glEnd();
-	_prog->release();
+	//glEnable(GL_BLEND);
+	//glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	
+	glEnable(GL_TEXTURE_2D);
+	//glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, _tex2);
+
+	//_prog->bind();
+	glBegin(GL_QUADS);
+
+	glTexCoord2i(0,0);glVertex3i(-1,-1,-1);
+	glTexCoord2i(1,0);glVertex3i(+1,-1,-1);
+	glTexCoord2i(1,1);glVertex3i(+1,+1,-1); 
+	glTexCoord2i(0,1);glVertex3i(-1,+1,-1);
+
+	//1 face
+	glTexCoord2i(0,0);glVertex3i(-1,-1,+1);
+	glTexCoord2i(1,0);glVertex3i(+1,-1,+1); 
+	glTexCoord2i(1,1);glVertex3i(+1,+1,+1); 
+	glTexCoord2i(0,1);glVertex3i(-1,+1,+1);
+
+	//2 faces
+	glTexCoord2i(0,0);glVertex3i(+1,-1,-1); 
+	glTexCoord2i(1,0);glVertex3i(+1,-1,+1);
+	glTexCoord2i(1,1);glVertex3i(+1,+1,+1);
+	glTexCoord2i(0,1);glVertex3i(+1,+1,-1);
+
+	//3 faces
+	glTexCoord2i(0,0);glVertex3i(-1,-1,-1); 
+	glTexCoord2i(1,0);glVertex3i(-1,-1,+1); 
+	glTexCoord2i(1,1);glVertex3i(-1,+1,+1);
+	glTexCoord2i(0,1);glVertex3i(-1,+1,-1);
+
+	//4 faces
+	glTexCoord2i(1,0);glVertex3i(-1,+1,-1); 
+	glTexCoord2i(1,1);glVertex3i(+1,+1,-1); 
+	glTexCoord2i(0,1);glVertex3i(+1,+1,+1);
+	glTexCoord2i(0,0);glVertex3i(-1,+1,+1);
+
+	//5 faces
+	glTexCoord2i(1,0);glVertex3i(-1,-1,+1); 
+	glTexCoord2i(1,1);glVertex3i(+1,-1,+1);
+	glTexCoord2i(0,1);glVertex3i(+1,-1,-1);
+	glTexCoord2i(0,0);glVertex3i(-1,-1,-1);
+	glEnd();
+	//_prog->release();
+	glDisable(GL_TEXTURE_2D);
+
 	_cloud->draw();
 
 	glFlush();
