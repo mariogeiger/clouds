@@ -31,7 +31,7 @@ public:
 private:
 	wxGLContext *_context;
 	Shader *_prog;
-	GLuint _tex2;
+	GLuint _tex1, _tex2;
 	Cloud *_cloud;
 	Skybox* _skybox;
 	wxTimer* _timer;

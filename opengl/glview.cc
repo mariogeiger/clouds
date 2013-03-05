@@ -34,22 +34,20 @@ GLView::~GLView()
 
 // ------------------------- GLSL shaders ------------------------------
 static const GLchar *vsrc = GLSL(120,
-varying vec3 pos;
 void main(void)
 {
 	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
 	gl_FrontColor = gl_Color;
-	pos = gl_Vertex.xyz;
+	gl_TexCoord[0] = gl_MultiTexCoord0;
 }
 );
 
 static const GLchar *fsrc = GLSL(120,
-uniform sampler2D tex;
-varying vec3 pos;
+uniform sampler2D tex0;
+uniform sampler2D tex1;
 void main (void)
 {
-	vec2 t = vec2(pos.x + 0.5, pos.y + 0.5);
-	gl_FragColor = texture2D(tex, vec2(0.0, 0.0)) + 0.1 * gl_Color;
+	gl_FragColor = 0.4 * gl_Color + 0.3 * texture2D(tex0, gl_TexCoord[0].st) + 0.3 * texture2D(tex1, gl_TexCoord[0].st);
 }
 ); 
 
@@ -72,9 +70,9 @@ void GLView::initGL()
 	_prog->addFragmentSourceCode(fsrc);
 	_prog->link();
 	
-	glActiveTexture(GL_TEXTURE0);
-	glGenTextures(1, &_tex2);
-	glBindTexture(GL_TEXTURE_2D, _tex2);
+	// Texture 1
+	glGenTextures(1, &_tex1);
+	glBindTexture(GL_TEXTURE_2D, _tex1);
 	GLubyte data[8][8][4];
 	for (int x = 0; x < 8; ++x)
 		for (int y = 0; y < 8; ++y) {
@@ -83,16 +81,26 @@ void GLView::initGL()
 			data[x][y][2] = 255;
 			data[x][y][3] = 255;
 		}
-	glTexImage2D(GL_TEXTURE_2D, 0, 3, 1024, 1024, 0, GL_RGB, GL_UNSIGNED_BYTE, posxjpg);
-
+	glTexImage2D(GL_TEXTURE_2D, 0, 4, 8, 8, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); // GL_LINEAR
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); // GL_LINEAR
-	
-	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);	
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);	
+
+	// Texture 2
+	glGenTextures(1, &_tex2);
+	glBindTexture(GL_TEXTURE_2D, _tex2);
+	glTexImage2D(GL_TEXTURE_2D, 0, 3, 1024, 1024, 0, GL_RGB, GL_UNSIGNED_BYTE, posxjpg);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); // GL_LINEAR
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); // GL_LINEAR
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);	
+
+
 	
 	_prog->bind();
-	_prog->setUniformValue("tex", 0);
+	_prog->setUniformValue("tex0", 0);
+	_prog->setUniformValue("tex1", 1);
 	_prog->release();
 	
 	_cloud = new Cloud(25, 2.0);
@@ -163,20 +171,25 @@ void GLView::render(wxPaintEvent& evt)
 	glDisable(GL_CULL_FACE);
 	//glEnable(GL_BLEND);
 	//glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	
+		
 	glEnable(GL_TEXTURE_2D);
-	//glActiveTexture(GL_TEXTURE0);
+
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, _tex1);
+	glActiveTexture(GL_TEXTURE1);
 	glBindTexture(GL_TEXTURE_2D, _tex2);
 
-	//_prog->bind();
+	_prog->bind();
 	glBegin(GL_QUADS);
 
+	glColor3f(1.0, 0.0, 0.0);
 	glTexCoord2i(0,0);glVertex3i(-1,-1,-1);
 	glTexCoord2i(1,0);glVertex3i(+1,-1,-1);
 	glTexCoord2i(1,1);glVertex3i(+1,+1,-1); 
 	glTexCoord2i(0,1);glVertex3i(-1,+1,-1);
 
 	//1 face
+	glColor3f(0.0, 1.0, 0.0);
 	glTexCoord2i(0,0);glVertex3i(-1,-1,+1);
 	glTexCoord2i(1,0);glVertex3i(+1,-1,+1); 
 	glTexCoord2i(1,1);glVertex3i(+1,+1,+1); 
@@ -206,7 +219,7 @@ void GLView::render(wxPaintEvent& evt)
 	glTexCoord2i(0,1);glVertex3i(+1,-1,-1);
 	glTexCoord2i(0,0);glVertex3i(-1,-1,-1);
 	glEnd();
-	//_prog->release();
+	_prog->release();
 	glDisable(GL_TEXTURE_2D);
 
 	_cloud->draw();
