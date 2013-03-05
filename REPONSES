@@ -2,15 +2,16 @@
 	L'ensemble des vecteurs en deux dimensions sont représentés par une classe contenant deux attributs (privés) : les deux composantes _x et _y. On fournit les méthodes setter et getter pour ces deux attributs (surchargées afin de faciliter leur utilisation). On définit aussi des méthodes pour l'affichage et la comparaison de deux instances, ainsi que les méthodes mathématiques. Toutes ces méthodes sont publiques car elles sont utiles à l'execution du projet par la suite.
 	
 [Question P3.1] Avez-vous ajouté un constructeur de copie ? Pourquoi (justifiez votre choix) ?
-	Non il n'y a pas de pointeurs dans les attributs
+	Non, celui par défaut suffit, car il n'y a pas de pointeurs dans les attributs.
 	
 [Question P3.2] Pourquoi, contrairement à ce qui est trop souvent fait, l'écriture des deux premiers constructeurs avec une seule méthode en utilisant des valeurs par défaut aux arguments n'est-elle pas une très bonne idée ?
-	Je sais pas
+	Il est préférable de définir un autre constructeur (par défaut), qui apelle le premier avec les valeurs (0.0 0.0).
 
-[Question P3.3] Si l'on souhaitait ajouter un constructeur par coordonnées sphériques (deux angles et une longueur),
-	On est en 2D
-	a] rien
-	b] je sais pas
+[Question P3.3] Si l'on souhaitait ajouter un constructeur par coordonnées polaires (un angle et une longueur), 
+	a] que cela impliquerait-il au niveau des attributs de la classe ?
+		On ne les modifierait pas (on garde _x et _y), mais on calculerait les composantes cartésiennes à partir des coordonnées polaires dans le constructeur.
+	b] quelle serait la difficulté majeure (voire l'impossibilité) de sa réalisation en C++ ?
+		On aurait alors un second constructeur de même prototype ( Vec2(double, double) ) et on ne pourrait pas les différentier -> erreur signalée par le compilateur.
 	
 [Question P3.4] Quels opérateurs avez vous introduits ?
 	amplification par un scalaire, addition usuelle, soustraction, affectation, comparaison (== et !=)
