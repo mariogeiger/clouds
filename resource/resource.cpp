@@ -59,11 +59,14 @@ QByteArray convertImageToRaw(const QImage &img)
 void writeData(const QByteArray &data, const QString &fileName)
 {
     QString name = fileName;
-    name.replace(QRegExp("\\W"), "");
+    name.replace(QRegExp("\\W"), "_");
     string define = name.toUpper().toStdString();
     string table = name.toStdString();
 //    cout << "#ifndef __" << define << "__" << endl;
 //    cout << "#define __" << define << "__" << endl;
+
+    cout << "const unsigned int " << table << "_size = " << data.size() << ";" << endl;
+
     cout << "const unsigned char " << table << "[] = {" << endl;
     for (int i = 0; i < data.size(); ++i) {
         QString n = QString::number((unsigned char)data[i], 16);

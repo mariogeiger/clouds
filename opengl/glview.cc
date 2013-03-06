@@ -1,6 +1,8 @@
 #include "glview.hh"
+#include "texture.hh"
+#include "rsc.hh"
+#include <wx/mstream.h>
 #include <iostream>
-#include "nalovardo.h"
 using namespace std;
 
 int GLView::TIMER_ID(12);
@@ -20,7 +22,7 @@ GLView::GLView(wxFrame* parent, int* args) :
 	, _prog(0)
 	, _cloud(0)
 	, _pressed(0x0)
-	, _origin(2.0, 0.0, 0.0), _right(0.0, 1.0, 0.0), _forward(-1.0, 0.0, 0.0), _up(0.0, 0.0, 1.0)
+	, _origin(0.0, -5.0, 0.0), _right(1.0, 0.0, 0.0), _forward(0.0, 1.0, 0.0), _up(0.0, 0.0, 1.0)
 {
 }
 
@@ -47,7 +49,7 @@ uniform sampler2D tex0;
 uniform sampler2D tex1;
 void main (void)
 {
-	gl_FragColor = 0.4 * gl_Color + 0.3 * texture2D(tex0, gl_TexCoord[0].st) + 0.3 * texture2D(tex1, gl_TexCoord[0].st);
+	gl_FragColor = 0.1 * gl_Color + 0.4 * texture2D(tex0, gl_TexCoord[0].st) + 0.5 * texture2D(tex1, gl_TexCoord[0].st);
 }
 ); 
 
@@ -90,20 +92,16 @@ void GLView::initGL()
 	// Texture 2
 	glGenTextures(1, &_tex2);
 	glBindTexture(GL_TEXTURE_2D, _tex2);
-	glTexImage2D(GL_TEXTURE_2D, 0, 3, 1024, 1024, 0, GL_RGB, GL_UNSIGNED_BYTE, posxjpg);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); // GL_LINEAR
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); // GL_LINEAR
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);	
-
-
+//	Texture::loadTexture(wxString("alphatest.png", wxConvLibc), GL_LINEAR, GL_CLAMP_TO_EDGE);
+	wxMemoryInputStream input(alphatest_png, alphatest_png_size);
+	Texture::loadTexture(input, GL_LINEAR, GL_CLAMP_TO_EDGE);
 	
 	_prog->bind();
 	_prog->setUniformValue("tex0", 0);
 	_prog->setUniformValue("tex1", 1);
 	_prog->release();
 	
-	_cloud = new Cloud(25, 2.0);
+	_cloud = new Cloud(25, 5.0);
 	GLuint pixels[10][10][10];
 	for (int x = 0; x < 10; ++x) {
 		for (int y = 0; y < 10; ++y) {
@@ -147,7 +145,7 @@ void GLView::resized(wxSizeEvent& evt)
 void GLView::render(wxPaintEvent& evt)
 {
 	if (!_context) return;
-	//if (!_prog || !_cloud) return;
+	if (!_prog || !_cloud) return;
 
 	SetCurrent(*_context);
 
@@ -169,8 +167,8 @@ void GLView::render(wxPaintEvent& evt)
 
 	glEnable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
-	//glEnable(GL_BLEND);
-	//glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		
 	glEnable(GL_TEXTURE_2D);
 
@@ -231,7 +229,7 @@ void GLView::render(wxPaintEvent& evt)
 // EVENTS
 void GLView::timerElapsed(wxTimerEvent& event)
 {
-	double speed = 0.05;
+	double speed = 0.05 / 20 * event.GetInterval();
 	double s = 0.017452406;
 	double c = 0.999847695;
 

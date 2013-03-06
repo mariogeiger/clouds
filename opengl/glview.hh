@@ -4,8 +4,8 @@
 #include <GL/glew.h>
 #include <GL/glu.h>
 #include <GL/gl.h>
-#include "wx/wx.h"
-#include "wx/glcanvas.h"
+#include <wx/wx.h>
+#include <wx/glcanvas.h>
 
 #include "shader.hh"
 #include "cloud.hh"

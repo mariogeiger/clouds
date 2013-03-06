@@ -6,10 +6,11 @@ LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
 
 VPATH=opengl math
 
+all: app
+
 clean:
 	rm -f *.o
 
-
 shadertest: shader.o shadertest.o cloud.o matrix4.o
 
-app: app.o glview.o cloud.o shader.o matrix4.o skybox.o nalovardo.o
+app: app.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o
