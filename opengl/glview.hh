@@ -40,14 +40,14 @@ private:
 	// view control
 	vec3 _origin;
 	vec3 _right, _forward, _up;
-	enum class Key : uint { W=0x01
-	                      , S=0x02
-	                      , A=0x04
-	                      , D=0x08
-	                      , Q=0x10
-	                      , E=0x20
-	                      , R=0x40
-	                      , F=0x80 };
+	enum class Key : uint { W= (1u << 0)
+	                      , S= (1u << 1)
+	                      , A= (1u << 2)
+	                      , D= (1u << 3)
+	                      , Q= (1u << 4)
+	                      , E= (1u << 5)
+	                      , R= (1u << 6)
+	                      , F= (1u << 7) };
 	uint _pressed;
 	long _mouseLastX, _mouseLastY;
 

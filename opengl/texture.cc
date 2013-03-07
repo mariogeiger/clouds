@@ -6,7 +6,7 @@ using namespace std;
 
 bool Texture::handlersInitialized = false;
 
-void Texture::loadTexture(const wxString &path, GLint filter, GLint wrap)
+void Texture::loadTexture(const wxString &path, GLenum target, GLint filter, GLint wrap)
 {
 	if (!handlersInitialized) {
 		wxInitAllImageHandlers();
@@ -17,10 +17,10 @@ void Texture::loadTexture(const wxString &path, GLint filter, GLint wrap)
 		throw string("loadTexture : file not found");
 	
 	wxImage image(path, wxBITMAP_TYPE_ANY);
-	loadTexture(image, filter, wrap);
+	loadTexture(image, target, filter, wrap);
 }
 
-void Texture::loadTexture(wxInputStream &inputStream, GLint filter, GLint wrap)
+void Texture::loadTexture(wxInputStream &inputStream, GLenum target, GLint filter, GLint wrap)
 {
 	if (!handlersInitialized) {
 		wxInitAllImageHandlers();
@@ -28,10 +28,10 @@ void Texture::loadTexture(wxInputStream &inputStream, GLint filter, GLint wrap)
 	}
 
 	wxImage image(inputStream, wxBITMAP_TYPE_ANY);
-	loadTexture(image, filter, wrap);
+	loadTexture(image, target, filter, wrap);
 }
 
-void Texture::loadTexture(const wxImage &image, GLint filter, GLint wrap)
+void Texture::loadTexture(const wxImage &image, GLenum target, GLint filter, GLint wrap)
 {
 	int width = image.GetWidth();
 	int height = image.GetHeight();
@@ -41,7 +41,7 @@ void Texture::loadTexture(const wxImage &image, GLint filter, GLint wrap)
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
 	if (!image.HasAlpha()) {
-		glTexImage2D(GL_TEXTURE_2D, 0, 3, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, image.GetData());
+		glTexImage2D(target, 0, 3, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, image.GetData());
 	} else {
 		unsigned char *src = image.GetData();
 		GLubyte data[height][width][4];
@@ -54,11 +54,12 @@ void Texture::loadTexture(const wxImage &image, GLint filter, GLint wrap)
 				data[y][x][3] = image.GetAlpha(x, y);
 			}
 		}
-		glTexImage2D(GL_TEXTURE_2D, 0, 4, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		glTexImage2D(target, 0, 4, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
 	}
 
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);	
+	glTexParameteri(target, GL_TEXTURE_MIN_FILTER, filter);
+	glTexParameteri(target, GL_TEXTURE_MAG_FILTER, filter);
+	glTexParameteri(target, GL_TEXTURE_WRAP_S, wrap);
+	glTexParameteri(target, GL_TEXTURE_WRAP_T, wrap);	
+	glTexParameteri(target, GL_TEXTURE_WRAP_R, wrap);	
 }

@@ -2,10 +2,13 @@
 #include <QStringList>
 #include <QByteArray>
 #include <QImage>
+#include <QBuffer>
 #include <QFile>
-#include <iostream>
+#include <QFileInfo>
+#include <QTextStream>
 
-using namespace std;
+QTextStream cout(stdout);
+QTextStream cerr(stderr);
 
 void showHelp();
 QByteArray convertImageToRaw(const QImage &img);
@@ -16,37 +19,49 @@ int main(int argc, char *argv[])
     QCoreApplication a(argc, argv);
     QStringList args = a.arguments();
 
-    if (args.size() != 3)
+    if (args.size() < 2)
         showHelp();
-    
-    if (args[1] == "-image") {
-        QByteArray data = convertImageToRaw(QImage(args[2]));
-        writeData(data, args[2]);
-        return 0;
-    }
 
-    if (args[1] == "-raw") {
-        QFile f(args[2]);
+    int newWidth = -1;
+    int newHeight = -1;
+
+    args.takeFirst();
+    QString nextArgument = args.takeFirst();
+    while (nextArgument.startsWith('-')) {
+        if (nextArgument == "-S") {
+            newWidth = args.takeFirst().toInt();
+            newHeight = args.takeFirst().toInt();
+            cerr << "new size set to " << newWidth << ", " << newHeight << endl;
+        }
+        nextArgument = args.takeFirst();
+    }
+    QFileInfo fileInfo(nextArgument);
+
+    QByteArray data;
+    if (newWidth == -1 || newHeight == -1) {
+        QFile f(fileInfo.filePath());
         if (!f.open(QIODevice::ReadOnly)) {
             cerr << "error while opening the file" << endl;
             return 1;
         }
-        QByteArray data = f.readAll();
-        writeData(data, args[2]);
-        return 0;
+        data = f.readAll();
+    } else {
+        QImage image(fileInfo.filePath());
+        image = image.scaled(newWidth, newHeight, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        QBuffer buffer(&data);
+        buffer.open(QIODevice::WriteOnly);
+        image.save(&buffer, fileInfo.suffix().toAscii());
     }
 
-    showHelp();
-    return 1;
+    writeData(data, fileInfo.fileName());
+    return 0;
 }
 
 void showHelp()
 {
-    cerr << "to convert an image (jpeg, png, ...) to raw and write it in a C header file type" << endl;
-    cerr << "   resource -image example.jpeg > example.h" << endl;
-    cerr << endl;
-    cerr << "to directly write a file to a C header file type" << endl;
-    cerr << "   resource -raw example.txt > example.h" << endl;
+    cerr << "write the file given in argument into the standard output on format C" << endl;
+    cerr << "example : resource -S 300 300 image.jpeg > myfile.c" << endl;
+    cerr << "will resize the image and put it in myfile.c in jpeg format" << endl;
 }
 
 QByteArray convertImageToRaw(const QImage &img)
@@ -58,26 +73,22 @@ QByteArray convertImageToRaw(const QImage &img)
 
 void writeData(const QByteArray &data, const QString &fileName)
 {
-    QString name = fileName;
-    name.replace(QRegExp("\\W"), "_");
-    string define = name.toUpper().toStdString();
-    string variableName = name.toStdString();
-//    cout << "#ifndef __" << define << "__" << endl;
-//    cout << "#define __" << define << "__" << endl;
+    QString variableName = fileName.toLower();
+    variableName.replace(QRegExp("\\W"), "_");
 
-    cerr << "const unsigned int " << variableName << "_size;" << endl;
+    cerr << "Past this into the header : " << endl;
+    cerr << "extern const unsigned int " << variableName << "_size;" << endl;
+    cerr << "extern const unsigned char " << variableName << "[];" << endl;
+
     cout << "const unsigned int " << variableName << "_size = " << data.size() << ";" << endl;
-
-    cerr << "const unsigned char " << variableName << "[];" << endl;
     cout << "const unsigned char " << variableName << "[] = {" << endl;
+
+    QString nStr;
     for (int i = 0; i < data.size(); ++i) {
-        QString n = QString::number((unsigned char)data[i], 16);
-        if (n.size() == 1)
-            n.prepend('0');
-        cout << "0x" << n.toAscii().constData() << ",";
-        if (i % 12 == 11)
+        nStr.setNum((quint8)data[i], 16);
+        cout << "0x" << nStr.rightJustified(2, '0') << ",";
+        if (i % 14 == 13)
             cout << endl;
     }
     cout << "};" << endl;
-//    cout << "#endif" << endl;
 }

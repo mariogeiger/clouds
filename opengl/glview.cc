@@ -1,6 +1,7 @@
 #include "glview.hh"
 #include "texture.hh"
 #include "rsc.hh"
+#include "sky30.hh"
 #include <wx/mstream.h>
 #include <iostream>
 using namespace std;
@@ -16,13 +17,17 @@ EVT_KEY_UP(GLView::keyReleased)
 EVT_PAINT(GLView::render)
 END_EVENT_TABLE()
 
-GLView::GLView(wxFrame* parent, int* args) :
-	  wxGLCanvas(parent, wxID_ANY, args, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE)
+GLView::GLView(wxFrame* parent, int* args)
+	: wxGLCanvas(parent, wxID_ANY, args, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE)
+	, _context(0)
 	, _timer(new wxTimer(this, TIMER_ID))
 	, _prog(new Shader())
 	, _cloud(new Cloud())
 	, _pressed(0x0)
-	, _origin(0.0, -5.0, 0.0), _right(1.0, 0.0, 0.0), _forward(0.0, 1.0, 0.0), _up(0.0, 0.0, 1.0)
+	, _origin(0.0, -5.0, 0.0)
+	, _right(1.0, 0.0, 0.0)
+	, _forward(0.0, 1.0, 0.0)
+	, _up(0.0, 0.0, 1.0)
 {
 }
 
@@ -31,7 +36,8 @@ GLView::~GLView()
 	delete _prog;
 	delete _cloud;
 	delete _skybox;
-	delete _context;
+	if (_context)
+		delete _context;
 }
 
 // ------------------------- GLSL shaders ------------------------------
@@ -65,7 +71,7 @@ void GLView::initGL()
 
 	glClearColor(0.0, 0.0, 0.0, 1.0);
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-	glEnable(GL_COLOR_MATERIAL);
+	//glEnable(GL_COLOR_MATERIAL);
 	
 	_prog->init();
 	_prog->addVertexSourceCode(vsrc);
@@ -92,9 +98,9 @@ void GLView::initGL()
 	// Texture 2
 	glGenTextures(1, &_tex2);
 	glBindTexture(GL_TEXTURE_2D, _tex2);
-	//Texture::loadTexture(wxString("grass.png", wxConvLibc), GL_LINEAR, GL_CLAMP_TO_EDGE);
-	wxMemoryInputStream input(grass_png, grass_png_size);
-	Texture::loadTexture(input, GL_LINEAR, GL_CLAMP_TO_EDGE);
+	//Texture::loadTexture(wxString("grass.png", wxConvLibc), GL_TEXTURE_2D, GL_LINEAR, GL_CLAMP_TO_EDGE);
+	wxMemoryInputStream input(posx_jpg, posx_jpg_size);
+	Texture::loadTexture(input, GL_TEXTURE_2D, GL_LINEAR, GL_CLAMP_TO_EDGE);
 	
 	_prog->bind();
 	_prog->setUniformValue("tex0", 0);
@@ -124,6 +130,7 @@ void GLView::initGL()
 	_skybox->loadTexture(3, 1024, 1024, negyjpg);
 	_skybox->loadTexture(4, 1024, 1024, poszjpg);
 	_skybox->loadTexture(5, 1024, 1024, negzjpg);*/
+
 	wxSizeEvent evt;
 	resized(evt);
 	_timer->Start(20);
@@ -217,7 +224,7 @@ void GLView::render(wxPaintEvent& evt)
 
 	//5 faces
 	glColor3f(1.0, 0.0, 1.0);
-	glTexCoord2i(1,0);glVertex3i(-1,-1,+1); 
+	glTexCoord2i(1,0);glVertex3i(-1,-1,+1);
 	glTexCoord2i(1,1);glVertex3i(+1,-1,+1);
 	glTexCoord2i(0,1);glVertex3i(+1,-1,-1);
 	glTexCoord2i(0,0);glVertex3i(-1,-1,-1);
