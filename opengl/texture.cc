@@ -47,7 +47,10 @@ void Texture::loadTexture(const wxImage &image, GLint filter, GLint wrap)
 		GLubyte data[height][width][4];
 		for (int y = 0; y < height; ++y) {
 			for (int x = 0; x < width; ++x) {
-				memcpy(&data[y][x][0], src, 3);
+				//memcpy(&data[y][x][0], src, 3);
+				data[y][x][0] = image.GetRed(x, y);
+				data[y][x][1] = image.GetGreen(x, y);
+				data[y][x][2] = image.GetBlue(x, y);
 				data[y][x][3] = image.GetAlpha(x, y);
 			}
 		}

@@ -61,19 +61,21 @@ void writeData(const QByteArray &data, const QString &fileName)
     QString name = fileName;
     name.replace(QRegExp("\\W"), "_");
     string define = name.toUpper().toStdString();
-    string table = name.toStdString();
+    string variableName = name.toStdString();
 //    cout << "#ifndef __" << define << "__" << endl;
 //    cout << "#define __" << define << "__" << endl;
 
-    cout << "const unsigned int " << table << "_size = " << data.size() << ";" << endl;
+    cerr << "const unsigned int " << variableName << "_size;" << endl;
+    cout << "const unsigned int " << variableName << "_size = " << data.size() << ";" << endl;
 
-    cout << "const unsigned char " << table << "[] = {" << endl;
+    cerr << "const unsigned char " << variableName << "[];" << endl;
+    cout << "const unsigned char " << variableName << "[] = {" << endl;
     for (int i = 0; i < data.size(); ++i) {
         QString n = QString::number((unsigned char)data[i], 16);
         if (n.size() == 1)
             n.prepend('0');
-        cout << "0x" << n.toAscii().constData() << ", ";
-        if (i % 10 == 9)
+        cout << "0x" << n.toAscii().constData() << ",";
+        if (i % 12 == 11)
             cout << endl;
     }
     cout << "};" << endl;

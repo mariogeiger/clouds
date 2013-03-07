@@ -49,7 +49,7 @@ uniform sampler2D tex0;
 uniform sampler2D tex1;
 void main (void)
 {
-	gl_FragColor = 0.1 * gl_Color + 0.4 * texture2D(tex0, gl_TexCoord[0].st) + 0.5 * texture2D(tex1, gl_TexCoord[0].st);
+	gl_FragColor = 0.2 * gl_Color + 0.4 * texture2D(tex0, gl_TexCoord[0].st) + 0.4 * texture2D(tex1, gl_TexCoord[0].st);
 }
 ); 
 
@@ -92,8 +92,8 @@ void GLView::initGL()
 	// Texture 2
 	glGenTextures(1, &_tex2);
 	glBindTexture(GL_TEXTURE_2D, _tex2);
-//	Texture::loadTexture(wxString("alphatest.png", wxConvLibc), GL_LINEAR, GL_CLAMP_TO_EDGE);
-	wxMemoryInputStream input(alphatest_png, alphatest_png_size);
+	//Texture::loadTexture(wxString("grass.png", wxConvLibc), GL_LINEAR, GL_CLAMP_TO_EDGE);
+	wxMemoryInputStream input(grass_png, grass_png_size);
 	Texture::loadTexture(input, GL_LINEAR, GL_CLAMP_TO_EDGE);
 	
 	_prog->bind();
@@ -194,24 +194,28 @@ void GLView::render(wxPaintEvent& evt)
 	glTexCoord2i(0,1);glVertex3i(-1,+1,+1);
 
 	//2 faces
+	glColor3f(0.0, 0.0, 1.0);
 	glTexCoord2i(0,0);glVertex3i(+1,-1,-1); 
 	glTexCoord2i(1,0);glVertex3i(+1,-1,+1);
 	glTexCoord2i(1,1);glVertex3i(+1,+1,+1);
 	glTexCoord2i(0,1);glVertex3i(+1,+1,-1);
 
 	//3 faces
+	glColor3f(1.0, 1.0, 0.0);
 	glTexCoord2i(0,0);glVertex3i(-1,-1,-1); 
 	glTexCoord2i(1,0);glVertex3i(-1,-1,+1); 
 	glTexCoord2i(1,1);glVertex3i(-1,+1,+1);
 	glTexCoord2i(0,1);glVertex3i(-1,+1,-1);
 
 	//4 faces
+	glColor3f(0.0, 1.0, 1.0);
 	glTexCoord2i(1,0);glVertex3i(-1,+1,-1); 
 	glTexCoord2i(1,1);glVertex3i(+1,+1,-1); 
 	glTexCoord2i(0,1);glVertex3i(+1,+1,+1);
 	glTexCoord2i(0,0);glVertex3i(-1,+1,+1);
 
 	//5 faces
+	glColor3f(1.0, 0.0, 1.0);
 	glTexCoord2i(1,0);glVertex3i(-1,-1,+1); 
 	glTexCoord2i(1,1);glVertex3i(+1,-1,+1);
 	glTexCoord2i(0,1);glVertex3i(+1,-1,-1);
