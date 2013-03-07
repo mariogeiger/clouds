@@ -17,18 +17,13 @@ void main(void)
 }
 );
 
-Cloud::Cloud(int layerCount, float maxVision)
-	: _layerCount(layerCount)
-	, _maxVision(maxVision)
+Cloud::Cloud()
+	: _layerCount(10)
+	, _near(1.0)
+	, _fare(100.0)
+	, _lambda(1.0)
+	, _program(new Shader())
 {
-	_program = new Shader();
-	_program->addVertexSourceCode(vsrc);
-	_program->addFragmentSourceCode(fsrc);
-	_program->link();
-	_program->bind();
-	_program->setUniformValue("tex", 0);
-	_program->release();
-	glGenTextures(1, &_textureId);
 }
 
 Cloud::~Cloud()
@@ -41,12 +36,40 @@ void Cloud::setLambda(float lambda)
 {
 	_lambda = lambda;
 }
-	
+
+void Cloud::setLayerCount(int layerCount)
+{
+	_layerCount = layerCount;
+}
+
+void Cloud::setVision(float near, float fare)
+{
+	_near = near;
+	_fare = fare;
+}
+
+void Cloud::init()
+{
+	_program->init();
+	_program->addVertexSourceCode(vsrc);
+	_program->addFragmentSourceCode(fsrc);
+	_program->link();
+	_program->bind();
+	_program->setUniformValue("tex", 0);
+	_program->release();
+	glGenTextures(1, &_textureId);
+}
+
 void Cloud::loadTexture(int sizex, int sizey, int sizez, void *data)
 {
-	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_3D, _textureId);
 	glTexImage3D(GL_TEXTURE_3D, 0, 4, sizex, sizey, sizez, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER);
+
 	_sizex = sizex;
 	_sizey = sizey;
 	_sizez = sizez;
@@ -59,13 +82,10 @@ void Cloud::draw()
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glEnable(GL_TEXTURE_3D);
 	glEnable(GL_CULL_FACE);
-	glActiveTexture(GL_TEXTURE0); // active la texture 0
+	
+	// bind _textureId sur la texture 0
+	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_3D, _textureId);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER);
 
 	glMatrixMode(GL_TEXTURE);
 	glPushMatrix();
@@ -76,14 +96,14 @@ void Cloud::draw()
 
 	_program->bind();
 	glBegin(GL_QUADS);
-	GLfloat z = - _maxVision;
+	GLfloat z = - _fare;
 	for (int i = 0; i < _layerCount; ++i) {
 		const float big = 1000.0;
 		glVertex3f(-big, -big, z);
 		glVertex3f(+big, -big, z);
 		glVertex3f(+big, +big, z);
 		glVertex3f(-big, +big, z);
-		z += _maxVision / _layerCount;
+		z += (_fare - _near) / (_layerCount - 1.0);
 	}
 	glEnd();
 	_program->release();

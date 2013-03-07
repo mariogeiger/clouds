@@ -6,18 +6,20 @@
 class Cloud
 {
 public:
-	Cloud(int layerCount = 10, float maxVision = 100.0);
+	Cloud();
 	~Cloud();
 	void setLambda(float lambda);
+	void setLayerCount(int layerCount);
+	void setVision(float near, float fare);
+	void init();
 	void loadTexture(int sizex, int sizey, int sizez, void *data); // ARGB 32bit
 	void draw();
 private:
 	GLuint _textureId;
-	int _textureNumber;
 	Shader *_program;
 	
 	int _layerCount;
-	float _maxVision;
+	float _near, _fare;
 	
 	int _sizex, _sizey, _sizez;
 	float _lambda;

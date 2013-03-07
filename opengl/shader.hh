@@ -9,6 +9,9 @@ class Shader
 public:
 	Shader();
 	~Shader();
+	
+	void init();
+	
 	bool addVertexSourceCode(const GLchar *src);
 	bool addFragmentSourceCode(const GLchar *src);
 	bool link();
@@ -24,8 +27,9 @@ public:
 	void setUniformValue(GLint location, GLint value);
 	
 private:
-	GLuint vertex, fragment;
-	GLuint program;
+	GLuint _vertex;
+	GLuint _fragment;
+	GLuint _program;
 };
 
 #endif

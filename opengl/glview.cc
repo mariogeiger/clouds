@@ -19,8 +19,8 @@ END_EVENT_TABLE()
 GLView::GLView(wxFrame* parent, int* args) :
 	  wxGLCanvas(parent, wxID_ANY, args, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE)
 	, _timer(new wxTimer(this, TIMER_ID))
-	, _prog(0)
-	, _cloud(0)
+	, _prog(new Shader())
+	, _cloud(new Cloud())
 	, _pressed(0x0)
 	, _origin(0.0, -5.0, 0.0), _right(1.0, 0.0, 0.0), _forward(0.0, 1.0, 0.0), _up(0.0, 0.0, 1.0)
 {
@@ -67,7 +67,7 @@ void GLView::initGL()
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 	glEnable(GL_COLOR_MATERIAL);
 	
-	_prog = new Shader();
+	_prog->init();
 	_prog->addVertexSourceCode(vsrc);
 	_prog->addFragmentSourceCode(fsrc);
 	_prog->link();
@@ -101,7 +101,6 @@ void GLView::initGL()
 	_prog->setUniformValue("tex1", 1);
 	_prog->release();
 	
-	_cloud = new Cloud(25, 5.0);
 	GLuint pixels[10][10][10];
 	for (int x = 0; x < 10; ++x) {
 		for (int y = 0; y < 10; ++y) {
@@ -112,6 +111,9 @@ void GLView::initGL()
 			}
 		}
 	}
+	_cloud->init();
+	_cloud->setVision(0.5, 10.0);
+	_cloud->setLayerCount(30);
 	_cloud->setLambda(0.2);
 	_cloud->loadTexture(10, 10, 10, pixels);
 	
@@ -145,7 +147,6 @@ void GLView::resized(wxSizeEvent& evt)
 void GLView::render(wxPaintEvent& evt)
 {
 	if (!_context) return;
-	if (!_prog || !_cloud) return;
 
 	SetCurrent(*_context);
 

@@ -4,31 +4,44 @@
 using namespace std;
 
 Shader::Shader()
+	: _vertex(0)
+	, _fragment(0)
+	, _program(0)
 {
-	vertex = glCreateShader(GL_VERTEX_SHADER);
-	fragment = glCreateShader(GL_FRAGMENT_SHADER);
-	program = glCreateProgram();
-	glAttachShader(program, vertex);
-	glAttachShader(program, fragment);
 }
 
 Shader::~Shader()
 {
-	glDetachShader(program, vertex);
-	glDetachShader(program, fragment);
-	glDeleteObjectARB(vertex);
-	glDeleteObjectARB(fragment);
-	glDeleteShader(program);
+	if (!_vertex || !_fragment || !_program)
+		return;
+	glDetachShader(_program, _vertex);
+	glDetachShader(_program, _fragment);
+	glDeleteObjectARB(_vertex);
+	glDeleteObjectARB(_fragment);
+	glDeleteShader(_program);
+}
+
+void Shader::init()
+{
+	if (_vertex || _fragment || _program)
+		return;
+	_vertex = glCreateShader(GL_VERTEX_SHADER);
+	_fragment = glCreateShader(GL_FRAGMENT_SHADER);
+	_program = glCreateProgram();
+	glAttachShader(_program, _vertex);
+	glAttachShader(_program, _fragment);
 }
 
 bool Shader::addVertexSourceCode(const GLchar *src)
 {
+	if (!_vertex || !_fragment || !_program)
+		return false;
 	GLint len = strlen(src);
-	glShaderSourceARB(vertex, 1, &src, &len);
-	glCompileShaderARB(vertex);
+	glShaderSourceARB(_vertex, 1, &src, &len);
+	glCompileShaderARB(_vertex);
 	
 	GLint compiled = 0;
-	glGetShaderiv(vertex, GL_COMPILE_STATUS, &compiled);
+	glGetShaderiv(_vertex, GL_COMPILE_STATUS, &compiled);
 
 	if (compiled == GL_TRUE)
 		return true;
@@ -36,11 +49,11 @@ bool Shader::addVertexSourceCode(const GLchar *src)
 	GLint blen = 0;
 	GLsizei slen = 0;
 
-	glGetShaderiv(vertex, GL_INFO_LOG_LENGTH , &blen);       
+	glGetShaderiv(_vertex, GL_INFO_LOG_LENGTH , &blen);       
 	if (blen > 1)
 	{
 		GLchar* compiler_log = new GLchar[blen];
-		glGetInfoLogARB(vertex, blen, &slen, compiler_log);
+		glGetInfoLogARB(_vertex, blen, &slen, compiler_log);
 		cout << "vertex_compiler_log:\n" << compiler_log << endl;
 		delete[] compiler_log;
 	}
@@ -49,12 +62,14 @@ bool Shader::addVertexSourceCode(const GLchar *src)
 
 bool Shader::addFragmentSourceCode(const GLchar *src)
 {
+	if (!_vertex || !_fragment || !_program)
+		return false;
 	GLint len = strlen(src);
-	glShaderSourceARB(fragment, 1, &src, &len);
-	glCompileShaderARB(fragment);
+	glShaderSourceARB(_fragment, 1, &src, &len);
+	glCompileShaderARB(_fragment);
 	
 	GLint compiled = 0;
-	glGetShaderiv(fragment, GL_COMPILE_STATUS, &compiled);
+	glGetShaderiv(_fragment, GL_COMPILE_STATUS, &compiled);
 
 	if (compiled == GL_TRUE)
 		return true;
@@ -62,12 +77,12 @@ bool Shader::addFragmentSourceCode(const GLchar *src)
 	GLint blen = 0;
 	GLsizei slen = 0;
 
-	glGetShaderiv(fragment, GL_INFO_LOG_LENGTH , &blen);       
+	glGetShaderiv(_fragment, GL_INFO_LOG_LENGTH , &blen);       
 	if (blen > 1)
 	{
 		GLchar* compiler_log = new GLchar[blen];
-		glGetInfoLogARB(fragment, blen, &slen, compiler_log);
-		cerr << "fragment_compiler_log:\n" << compiler_log << endl;
+		glGetInfoLogARB(_fragment, blen, &slen, compiler_log);
+		cerr << "_fragment_compiler_log:\n" << compiler_log << endl;
 		delete[] compiler_log;
 	}
 	return false;
@@ -75,20 +90,23 @@ bool Shader::addFragmentSourceCode(const GLchar *src)
 
 bool Shader::link()
 {
-	glLinkProgram(program);
+	if (!_vertex || !_fragment || !_program)
+		return false;
+	
+	glLinkProgram(_program);
 
 	GLint linked;
-	glGetProgramiv(program, GL_LINK_STATUS, &linked);
+	glGetProgramiv(_program, GL_LINK_STATUS, &linked);
 	
 	if (linked == GL_FALSE)
-		cerr << "program_link_error" << endl;
+		cerr << "_program_link_error" << endl;
 
 	return linked == GL_TRUE;
 }
 
 void Shader::bind()
 {
-	glUseProgram(program);
+	glUseProgram(_program);
 }
 
 void Shader::release()
@@ -98,7 +116,7 @@ void Shader::release()
 
 GLint Shader::uniformLocation(const GLchar *name) const
 {
-	return glGetUniformLocation(program, name);
+	return glGetUniformLocation(_program, name);
 }
 
 void Shader::setUniformValue(const GLchar *name, GLfloat value)
