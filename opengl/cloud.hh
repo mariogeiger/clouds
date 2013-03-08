@@ -7,14 +7,19 @@ class Cloud
 {
 public:
 	Cloud();
+	Cloud(const Cloud &) = delete;
 	~Cloud();
 	void setLambda(float lambda);
 	void setLayerCount(int layerCount);
 	void setVision(float near, float fare);
+	void setSize(int sizex, int sizey, int sizez);
+	void setVoxel(int x, int y, int z, GLuint voxel);
+	
 	void init();
-	void loadTexture(int sizex, int sizey, int sizez, void *data); // ARGB 32bit
 	void draw();
 private:
+	void uploadTexture();
+
 	GLuint _textureId;
 	Shader *_program;
 	
@@ -23,6 +28,9 @@ private:
 	
 	int _sizex, _sizey, _sizez;
 	float _lambda;
+	
+	GLuint *_data;
+	bool _updated;
 };
 
 #endif

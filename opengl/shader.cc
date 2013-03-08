@@ -7,35 +7,40 @@ Shader::Shader()
 	: _vertex(0)
 	, _fragment(0)
 	, _program(0)
+	, _init(false)
 {
 }
 
 Shader::~Shader()
 {
-	if (!_vertex || !_fragment || !_program)
-		return;
-	glDetachShader(_program, _vertex);
-	glDetachShader(_program, _fragment);
-	glDeleteObjectARB(_vertex);
-	glDeleteObjectARB(_fragment);
-	glDeleteShader(_program);
+	if (_init) {
+		glDetachShader(_program, _vertex);
+		glDetachShader(_program, _fragment);
+		glDeleteObjectARB(_vertex);
+		glDeleteObjectARB(_fragment);
+		glDeleteShader(_program);
+	}
 }
 
 void Shader::init()
 {
-	if (_vertex || _fragment || _program)
-		return;
+	if (_init)
+		cerr << "sahder already initialized" << endl;
 	_vertex = glCreateShader(GL_VERTEX_SHADER);
 	_fragment = glCreateShader(GL_FRAGMENT_SHADER);
 	_program = glCreateProgram();
 	glAttachShader(_program, _vertex);
 	glAttachShader(_program, _fragment);
+	_init = true;
 }
 
 bool Shader::addVertexSourceCode(const GLchar *src)
 {
-	if (!_vertex || !_fragment || !_program)
+	if (!_init) {
+		cerr << "shader not initialized" << endl;
 		return false;
+	}
+	
 	GLint len = strlen(src);
 	glShaderSourceARB(_vertex, 1, &src, &len);
 	glCompileShaderARB(_vertex);
@@ -62,8 +67,11 @@ bool Shader::addVertexSourceCode(const GLchar *src)
 
 bool Shader::addFragmentSourceCode(const GLchar *src)
 {
-	if (!_vertex || !_fragment || !_program)
+	if (!_init) {
+		cerr << "shader not initialized" << endl;
 		return false;
+	}
+
 	GLint len = strlen(src);
 	glShaderSourceARB(_fragment, 1, &src, &len);
 	glCompileShaderARB(_fragment);
@@ -82,7 +90,7 @@ bool Shader::addFragmentSourceCode(const GLchar *src)
 	{
 		GLchar* compiler_log = new GLchar[blen];
 		glGetInfoLogARB(_fragment, blen, &slen, compiler_log);
-		cerr << "_fragment_compiler_log:\n" << compiler_log << endl;
+		cerr << "fragment_compiler_log:\n" << compiler_log << endl;
 		delete[] compiler_log;
 	}
 	return false;
@@ -90,8 +98,10 @@ bool Shader::addFragmentSourceCode(const GLchar *src)
 
 bool Shader::link()
 {
-	if (!_vertex || !_fragment || !_program)
+	if (!_init) {
+		cerr << "shader not initialized" << endl;
 		return false;
+	}
 	
 	glLinkProgram(_program);
 
@@ -99,7 +109,7 @@ bool Shader::link()
 	glGetProgramiv(_program, GL_LINK_STATUS, &linked);
 	
 	if (linked == GL_FALSE)
-		cerr << "_program_link_error" << endl;
+		cerr << "program_link_error" << endl;
 
 	return linked == GL_TRUE;
 }

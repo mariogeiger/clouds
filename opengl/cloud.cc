@@ -13,7 +13,8 @@ static const GLchar *fsrc = GLSL(120,
 uniform sampler3D tex;
 void main(void)
 {
-	gl_FragColor = texture3D(tex, gl_TexCoord[0].xyz);
+	vec4 a = texture3D(tex, gl_TexCoord[0].stp);
+	gl_FragColor = a;
 }
 );
 
@@ -23,6 +24,8 @@ Cloud::Cloud()
 	, _fare(100.0)
 	, _lambda(1.0)
 	, _program(new Shader())
+	, _data(0)
+	, _updated(false)
 {
 }
 
@@ -30,6 +33,8 @@ Cloud::~Cloud()
 {
 	glDeleteTextures(1, &_textureId);
 	delete _program;
+	if (_data)
+		delete[] _data;
 }
 
 void Cloud::setLambda(float lambda)
@@ -48,6 +53,24 @@ void Cloud::setVision(float near, float fare)
 	_fare = fare;
 }
 
+void Cloud::setSize(int sizex, int sizey, int sizez)
+{
+	_sizex = sizex;
+	_sizey = sizey;
+	_sizez = sizez;
+
+	if (_data)
+		delete[] _data;
+	_data = new GLuint[_sizez * _sizey * _sizex];
+	_updated = false;
+}
+
+void Cloud::setVoxel(int x, int y, int z, GLuint voxel)
+{
+	_data[_sizex * _sizey * z + _sizex * y + x] = voxel;
+	_updated = false;
+}
+
 void Cloud::init()
 {
 	_program->init();
@@ -60,23 +83,9 @@ void Cloud::init()
 	glGenTextures(1, &_textureId);
 }
 
-void Cloud::loadTexture(int sizex, int sizey, int sizez, void *data)
-{
-	glBindTexture(GL_TEXTURE_3D, _textureId);
-	glTexImage3D(GL_TEXTURE_3D, 0, 4, sizex, sizey, sizez, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER);
-
-	_sizex = sizex;
-	_sizey = sizey;
-	_sizez = sizez;
-}
-
 void Cloud::draw()
 {
+	glPushAttrib(GL_ENABLE_BIT);
 	glEnable(GL_DEPTH_TEST);   
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -86,6 +95,8 @@ void Cloud::draw()
 	// bind _textureId sur la texture 0
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_3D, _textureId);
+	if (!_updated)
+		uploadTexture();
 
 	glMatrixMode(GL_TEXTURE);
 	glPushMatrix();
@@ -109,5 +120,16 @@ void Cloud::draw()
 	_program->release();
 
 	glPopMatrix();
-	glDisable(GL_TEXTURE_3D);
+	glPopAttrib();
+}
+
+void Cloud::uploadTexture()
+{
+	glTexImage3D(GL_TEXTURE_3D, 0, 4, _sizex, _sizey, _sizez, 0, GL_RGBA, GL_UNSIGNED_BYTE, _data);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER);
+	_updated = true;
 }

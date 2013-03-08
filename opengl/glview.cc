@@ -107,21 +107,24 @@ void GLView::initGL()
 	_prog->setUniformValue("tex1", 1);
 	_prog->release();
 	
-	GLuint pixels[10][10][10];
-	for (int x = 0; x < 10; ++x) {
-		for (int y = 0; y < 10; ++y) {
-			for (int z = 0; z < 10; ++z) {
-				pixels[x][y][z] = 0x00FF00FF;
-				if ((x-5)*(x-5) + (y-5)*(y-5) + (z-5)*(z-5) < 20)
-					pixels[x][y][z] += 0x01000000 * (rand() % 80);
+	_cloud->setSize(16, 16, 16);
+	for (int x = 0; x < 16; ++x) {
+		for (int y = 0; y < 16; ++y) {
+			for (int z = 0; z < 16; ++z) {
+				GLuint voxel = 0x000000FF;
+				if ((x-5)*(x-5) + (y-5)*(y-5) + (z-5)*(z-5) < 20) {
+					voxel += (rand() % 0x10) * 0x01000000;
+					voxel += (rand() % 0x100) * 0x00010000;
+					voxel += (rand() % 0x100) * 0x00000100;
+				}
+				_cloud->setVoxel(x, y, z, voxel);
 			}
 		}
 	}
 	_cloud->init();
 	_cloud->setVision(0.5, 10.0);
-	_cloud->setLayerCount(30);
+	_cloud->setLayerCount(50);
 	_cloud->setLambda(0.2);
-	_cloud->loadTexture(10, 10, 10, pixels);
 	
 	//_skybox = new Skybox();
 /*	_skybox->loadTexture(0, 1024, 1024, posxjpg);

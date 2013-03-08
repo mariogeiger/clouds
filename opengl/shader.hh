@@ -8,6 +8,7 @@ class Shader
 {
 public:
 	Shader();
+	Shader(const Shader &) = delete;
 	~Shader();
 	
 	void init();
@@ -30,6 +31,7 @@ private:
 	GLuint _vertex;
 	GLuint _fragment;
 	GLuint _program;
+	bool _init;
 };
 
 #endif
