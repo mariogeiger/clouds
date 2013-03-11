@@ -1,21 +1,21 @@
 #include "matrix4.hh"
 #include <cmath>
 
-void Matrix4::rotate(float angle, float x, float y, float z)
+void Matrix4::rotate(GLfloat angle, GLfloat x, GLfloat y, GLfloat z)
 {
-	float a = angle * M_PI / 180.0;
-	float c = cosf(a);
-	float s = sinf(a);
+	GLfloat a = angle * M_PI / 180.0;
+	GLfloat c = cosf(a);
+	GLfloat s = sinf(a);
 	double len = double(x) * double(x) +
 	             double(y) * double(y) +
 	             double(z) * double(z);
     if (len != 1.0 && len != 0.0) {
 		len = sqrt(len);
-		x = float(double(x) / len);
-		y = float(double(y) / len);
-		z = float(double(z) / len);
+		x = GLfloat(double(x) / len);
+		y = GLfloat(double(y) / len);
+		z = GLfloat(double(z) / len);
 	}
-	float ic = 1.0f - c;
+	GLfloat ic = 1.0f - c;
 	Matrix4 rot;
 	rot.m[0][0] = x * x * ic + c;
 	rot.m[1][0] = x * y * ic - z * s;
@@ -38,7 +38,7 @@ void Matrix4::rotate(float angle, float x, float y, float z)
 
 Matrix4 &Matrix4::operator *=(const Matrix4 &other)
 {
-	float m0, m1, m2;
+	GLfloat m0, m1, m2;
 	m0 = m[0][0] * other.m[0][0]
 	   + m[1][0] * other.m[0][1]
 	   + m[2][0] * other.m[0][2]

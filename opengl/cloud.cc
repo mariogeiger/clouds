@@ -89,7 +89,7 @@ void Cloud::draw()
 	glEnable(GL_DEPTH_TEST);   
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	glEnable(GL_TEXTURE_3D);
+	//glEnable(GL_TEXTURE_3D);
 	glEnable(GL_CULL_FACE);
 	
 	// bind _textureId sur la texture 0
@@ -109,7 +109,7 @@ void Cloud::draw()
 	glBegin(GL_QUADS);
 	GLfloat z = - _fare;
 	for (int i = 0; i < _layerCount; ++i) {
-		const float big = 1000.0;
+		const float big = 5.0;
 		glVertex3f(-big, -big, z);
 		glVertex3f(+big, -big, z);
 		glVertex3f(+big, +big, z);

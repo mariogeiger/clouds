@@ -99,8 +99,10 @@ void GLView::initGL()
 	glGenTextures(1, &_tex2);
 	glBindTexture(GL_TEXTURE_2D, _tex2);
 	//Texture::loadTexture(wxString("grass.png", wxConvLibc), GL_TEXTURE_2D, GL_LINEAR, GL_CLAMP_TO_EDGE);
-	wxMemoryInputStream input(posx_jpg, posx_jpg_size);
-	Texture::loadTexture(input, GL_TEXTURE_2D, GL_LINEAR, GL_CLAMP_TO_EDGE);
+	wxMemoryInputStream input(posy_jpg, posy_jpg_size);
+	Texture::loadTexture(input, GL_TEXTURE_2D, Texture::InvertedY | Texture::LinearFiltering | Texture::Mipmap);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);	
 	
 	_prog->bind();
 	_prog->setUniformValue("tex0", 0);
@@ -113,7 +115,7 @@ void GLView::initGL()
 			for (int z = 0; z < 16; ++z) {
 				GLuint voxel = 0x000000FF;
 				if ((x-5)*(x-5) + (y-5)*(y-5) + (z-5)*(z-5) < 20) {
-					voxel += (rand() % 0x10) * 0x01000000;
+					voxel += (rand() % 0x100) * 0x01000000;
 					voxel += (rand() % 0x100) * 0x00010000;
 					voxel += (rand() % 0x100) * 0x00000100;
 				}
@@ -122,8 +124,8 @@ void GLView::initGL()
 		}
 	}
 	_cloud->init();
-	_cloud->setVision(0.5, 10.0);
-	_cloud->setLayerCount(50);
+	_cloud->setVision(1.0, 10.0);
+	_cloud->setLayerCount(40);
 	_cloud->setLambda(0.2);
 	
 	//_skybox = new Skybox();
@@ -180,8 +182,8 @@ void GLView::render(wxPaintEvent& evt)
 	glDisable(GL_CULL_FACE);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		
-	glEnable(GL_TEXTURE_2D);
+	
+	//glDisable(GL_TEXTURE_2D);
 
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, _tex1);
