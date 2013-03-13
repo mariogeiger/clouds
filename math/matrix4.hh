@@ -6,13 +6,13 @@
 class Matrix4 {
 public:
 	Matrix4();
-	void rotate(float angle, float x, float y, float z);
-	float &operator ()(int i, int j);
+	void rotate(GLfloat angle, GLfloat x, GLfloat y, GLfloat z);
+	GLfloat &operator ()(int i, int j);
 	vec3 operator *(const vec3 &v) const;
 	Matrix4 &operator *=(const Matrix4 &b);
 
 private:
-	float m[4][4];
+	GLfloat m[4][4];
 };
 
 inline Matrix4::Matrix4() 
@@ -23,7 +23,7 @@ inline Matrix4::Matrix4()
 	m[0][3] = 0.0; m[1][3] = 0.0; m[2][3] = 0.0; m[3][3] = 1.0;
 }
 
-inline float &Matrix4::operator ()(int i, int j)
+inline GLfloat &Matrix4::operator ()(int i, int j)
 {
 	return m[j][i];
 }

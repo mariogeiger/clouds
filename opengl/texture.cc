@@ -1,12 +1,13 @@
 #include "texture.hh"
 #include <wx/image.h>
 #include <string>
+#include <iostream>
 
 using namespace std;
 
 bool Texture::handlersInitialized = false;
 
-void Texture::loadTexture(const wxString &path, GLenum target, GLint filter, GLint wrap)
+void Texture::loadTexture(const wxString &path, GLenum target, int option)
 {
 	if (!handlersInitialized) {
 		wxInitAllImageHandlers();
@@ -17,10 +18,10 @@ void Texture::loadTexture(const wxString &path, GLenum target, GLint filter, GLi
 		throw string("loadTexture : file not found");
 	
 	wxImage image(path, wxBITMAP_TYPE_ANY);
-	loadTexture(image, target, filter, wrap);
+	loadTexture(image, target, option);
 }
 
-void Texture::loadTexture(wxInputStream &inputStream, GLenum target, GLint filter, GLint wrap)
+void Texture::loadTexture(wxInputStream &inputStream, GLenum target, int option)
 {
 	if (!handlersInitialized) {
 		wxInitAllImageHandlers();
@@ -28,10 +29,10 @@ void Texture::loadTexture(wxInputStream &inputStream, GLenum target, GLint filte
 	}
 
 	wxImage image(inputStream, wxBITMAP_TYPE_ANY);
-	loadTexture(image, target, filter, wrap);
+	loadTexture(image, target, option);
 }
 
-void Texture::loadTexture(const wxImage &image, GLenum target, GLint filter, GLint wrap)
+void Texture::loadTexture(const wxImage &image, GLenum target, int option)
 {
 	int width = image.GetWidth();
 	int height = image.GetHeight();
@@ -40,26 +41,47 @@ void Texture::loadTexture(const wxImage &image, GLenum target, GLint filter, GLi
 	// 1 (byte-alignment)
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-	if (!image.HasAlpha()) {
-		glTexImage2D(target, 0, 3, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, image.GetData());
+	if (option & Mipmap) {
+	    glHint(GL_GENERATE_MIPMAP_HINT_SGIS, GL_NICEST);
+		glTexParameteri(target, GL_GENERATE_MIPMAP_SGIS, GL_TRUE);
+		glTexParameteri(target, GL_TEXTURE_MIN_FILTER, (option & LinearFiltering) ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR);
 	} else {
-		unsigned char *src = image.GetData();
+		glTexParameteri(target, GL_TEXTURE_MIN_FILTER, (option & LinearFiltering) ? GL_LINEAR : GL_NEAREST);
+	}
+	glTexParameteri(target, GL_TEXTURE_MAG_FILTER, (option & LinearFiltering) ? GL_LINEAR : GL_NEAREST);
+
+	if (!image.HasAlpha()) {
+		if (option & InvertedY) {
+			cout << "no alpha inv" << endl;
+			wxImage mirrored = image.Mirror();
+			glTexImage2D(target, 0, 3, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, mirrored.GetData());
+		} else {
+			cout << "no alpha not inv" << endl;
+			glTexImage2D(target, 0, 3, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, image.GetData());
+		}
+	} else {
 		GLubyte data[height][width][4];
-		for (int y = 0; y < height; ++y) {
-			for (int x = 0; x < width; ++x) {
-				//memcpy(&data[y][x][0], src, 3);
-				data[y][x][0] = image.GetRed(x, y);
-				data[y][x][1] = image.GetGreen(x, y);
-				data[y][x][2] = image.GetBlue(x, y);
-				data[y][x][3] = image.GetAlpha(x, y);
+		if (option & InvertedY) {
+			cout << "alpha inv" << endl;
+			for (int y = 0; y < height; ++y) {
+				for (int x = 0; x < width; ++x) {
+					data[height - y - 1][x][0] = image.GetRed(x, y);
+					data[height - y - 1][x][1] = image.GetGreen(x, y);
+					data[height - y - 1][x][2] = image.GetBlue(x, y);
+					data[height - y - 1][x][3] = image.GetAlpha(x, y);
+				}
+			}
+		} else {
+			cout << "alpha not inv" << endl;
+			for (int y = 0; y < height; ++y) {
+				for (int x = 0; x < width; ++x) {
+					data[y][x][0] = image.GetRed(x, y);
+					data[y][x][1] = image.GetGreen(x, y);
+					data[y][x][2] = image.GetBlue(x, y);
+					data[y][x][3] = image.GetAlpha(x, y);
+				}
 			}
 		}
 		glTexImage2D(target, 0, 4, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
 	}
-
-	glTexParameteri(target, GL_TEXTURE_MIN_FILTER, filter);
-	glTexParameteri(target, GL_TEXTURE_MAG_FILTER, filter);
-	glTexParameteri(target, GL_TEXTURE_WRAP_S, wrap);
-	glTexParameteri(target, GL_TEXTURE_WRAP_T, wrap);	
-	glTexParameteri(target, GL_TEXTURE_WRAP_R, wrap);	
 }
