@@ -3,12 +3,11 @@
 	
 [Question P3.1] Avez-vous ajouté un constructeur de copie ? Pourquoi (justifiez votre choix) ?
 	Non, celui par défaut suffit, car il n'y a pas de pointeurs dans les attributs.
-	//EDIT : Oui, il peut servir lorsqu'on aura de nombreux vecteurs à manipuler.
+	//EDIT : Oui, il peut servir lorsqu'on aura de nombreux vecteurs à manipuler. <= Comment ?
 	
 [Question P3.2] Pourquoi, contrairement à ce qui est trop souvent fait, l'écriture des deux premiers constructeurs avec une seule méthode en utilisant des valeurs par défaut aux arguments n'est-elle pas une très bonne idée ?
 	Il est préférable de définir un autre constructeur (par défaut), 
-	qui apelle le premieravec les valeurs (0.0 0.0).
-	//EDIT : qui initialise les attributs aux valeurs (0.0 0.0).
+	qui initialise les attributs aux valeurs (0.0 0.0).
 	De sorte d'empecher a l'utilisateur d'utiliser le constructeur Vecteur2D(double x) qui n'a pas de sens.
 
 [Question P3.3] Si l'on souhaitait ajouter un constructeur par coordonnées polaires (un angle et une longueur), 
@@ -22,4 +21,4 @@
 
 
 
-//Question à vérifier : 3.1, 3.2
+//Question à vérifier : 3.1
