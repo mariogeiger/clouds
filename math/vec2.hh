@@ -6,12 +6,15 @@
 class vec2
 {
 public:
-    // attributs publics (aucune raison de les avoir prives)
-    double x, y;
-
     // constructeurs
     vec2();
-    vec2(double _x, double _y);
+    vec2(double __x, double __y);
+	
+	// getters & setters
+	double x() const;
+	double y() const;
+	double x(double __x);
+	double y(double __y);
 
     // comparaison
     bool operator ==(const vec2 &v) const;
@@ -20,107 +23,130 @@ public:
     // addition et soustraction
     vec2 &operator +=(const vec2 &v);
     vec2 &operator -=(const vec2 &v);
-    vec2 operator +(const vec2 &v) const; // a + b   <=>  a.operator +(b)
-    vec2 operator -(const vec2 &v) const;
     vec2 operator -() const;
 
     // produit scalaire
-    double operator *(const vec2 &v) const;
+    double dot(const vec2 &v) const;
 
-    // emplification
+    // amplification
     vec2 operator *=(double k);
-    vec2 operator *(double k) const;
 
     // norme
     double lengthSquared() const;
     double length() const;
+    
+private:
+	double _x, _y;
 };
 
-vec2 operator *(double k, const vec2 &v);
-std::ostream &operator <<(std::ostream &out, const vec2 &v); // cout << "a" << "b"   <=>    cout.operator <<("a").operator <<("b")
+vec2 operator +(vec2 u, const vec2 &v);
+vec2 operator -(vec2 u, const vec2 &v);
+vec2 operator *(vec2 u, double k);
+vec2 operator *(double k, vec2 v);
+std::ostream &operator <<(std::ostream &out, const vec2 &v); 
 
 // implementation inline
-vec2::vec2()
-    : x(0.0), y(0.0)
+inline vec2::vec2()
+    : _x(0.0), _y(0.0)
 {
 }
 
-vec2::vec2(double _x, double _y)
-    : x(_x), y(_y)
+inline vec2::vec2(double __x, double __y)
+    : _x(__x), _y(__y)
 {
 }
 
-bool vec2::operator ==(const vec2 &v) const
+inline double vec2::x() const
 {
-    return x == v.x && y == v.y;
+	return _x;
 }
 
-bool vec2::operator !=(const vec2 &v) const
+inline double vec2::y() const
 {
-    return x != v.x || y != v.y;
+	return _y;
 }
 
-vec2 &vec2::operator +=(const vec2 &v)
+inline double vec2::x(double __x)
 {
-    x += v.x; y += v.y;
+	return _x = __x;
+}
+
+inline double vec2::y(double __y)
+{
+	return _y = __y;
+}
+
+inline bool vec2::operator ==(const vec2 &v) const
+{
+    return _x == v._x && _y == v._y;
+}
+
+inline bool vec2::operator !=(const vec2 &v) const
+{
+    return _x != v._x || _y != v._y;
+}
+
+inline vec2 &vec2::operator +=(const vec2 &v)
+{
+    _x += v._x; _y += v._y;
     return *this;
 }
 
-vec2 &vec2::operator -=(const vec2 &v)
+inline vec2 &vec2::operator -=(const vec2 &v)
 {
-    x -= v.x; y -= v.y;
+    _x -= v._x; _y -= v._y;
     return *this;
 }
 
-vec2 vec2::operator +(const vec2 &v) const
+inline vec2 vec2::operator -() const
 {
-    return vec2(x + v.x, y + v.y);
+    return vec2(-_x, -_y);
 }
 
-vec2 vec2::operator -(const vec2 &v) const
+inline double vec2::dot(const vec2 &v) const
 {
-    return vec2(x - v.x, y - v.y);
+    return _x * v._x + _y * v._y;
 }
 
-vec2 vec2::operator -() const
+inline vec2 vec2::operator *=(double k)
 {
-    return vec2(-x, -y);
-}
-
-double vec2::operator *(const vec2 &v) const
-{
-    return x * v.x + y * v.y;
-}
-
-vec2 vec2::operator *=(double k)
-{
-    x *= k; y *= k;
+    _x *= k; _y *= k;
     return *this;
 }
 
-vec2 vec2::operator *(double k) const
+inline double vec2::lengthSquared() const
 {
-    return vec2(x * k, y * k);
+    return _x * _x + _y * _y;
 }
 
-double vec2::lengthSquared() const
+inline double vec2::length() const
 {
-    return x * x + y * y;
+    return std::sqrt(lengthSquared());
 }
 
-double vec2::length() const
+inline vec2 operator +(vec2 u, const vec2 &v)
 {
-    return std::sqrt(x * x + y * y);
+	return u += v;
 }
 
-vec2 operator *(double k, const vec2 &v)
+inline vec2 operator -(vec2 u, const vec2 &v)
 {
-    return vec2(k * v.x, k * v.y);
+	return u -= v;
 }
 
-std::ostream &operator <<(std::ostream &out, const vec2 &v)
+inline vec2 operator *(vec2 u, double k)
 {
-    return out << '(' << v.x << ", " << v.y << ')';
+	return u *= k;
+}
+
+inline vec2 operator *(double k, vec2 v)
+{
+	return v *= k;
+}
+
+inline std::ostream &operator <<(std::ostream &out, const vec2 &v)
+{
+    return out << '(' << v.x() << ", " << v.y() << ')';
 }
 
 #endif // VEC2_H

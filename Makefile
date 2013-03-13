@@ -11,6 +11,6 @@ all: app
 clean:
 	rm -f *.o
 
-shadertest: shader.o shadertest.o cloud.o matrix4.o
+test_vec2: test_vec2.o
 
 app: app.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o sky30.o
