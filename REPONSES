@@ -3,9 +3,13 @@
 	
 [Question P3.1] Avez-vous ajouté un constructeur de copie ? Pourquoi (justifiez votre choix) ?
 	Non, celui par défaut suffit, car il n'y a pas de pointeurs dans les attributs.
+	//EDIT : Oui, il peut servir lorsqu'on aura de nombreux vecteurs à manipuler.
 	
 [Question P3.2] Pourquoi, contrairement à ce qui est trop souvent fait, l'écriture des deux premiers constructeurs avec une seule méthode en utilisant des valeurs par défaut aux arguments n'est-elle pas une très bonne idée ?
-	Il est préférable de définir un autre constructeur (par défaut), qui apelle le premier avec les valeurs (0.0 0.0). De sorte d'empecher a l'utilisateur d'utiliser le constructeur Vecteur2D(double x) qui n'a pas de sens.
+	Il est préférable de définir un autre constructeur (par défaut), 
+	qui apelle le premieravec les valeurs (0.0 0.0).
+	//EDIT : qui initialise les attributs aux valeurs (0.0 0.0).
+	De sorte d'empecher a l'utilisateur d'utiliser le constructeur Vecteur2D(double x) qui n'a pas de sens.
 
 [Question P3.3] Si l'on souhaitait ajouter un constructeur par coordonnées polaires (un angle et une longueur), 
 	a] que cela impliquerait-il au niveau des attributs de la classe ?
@@ -14,5 +18,8 @@
 		On aurait alors un second constructeur de même prototype ( Vec2(double, double) ) et on ne pourrait pas les différentier -> erreur signalée par le compilateur.
 	
 [Question P3.4] Quels opérateurs avez vous introduits ?
-	amplification par un scalaire, addition usuelle, soustraction, affectation, comparaison (== et !=)
+	Amplification par un scalaire, addition usuelle, soustraction (ces 3 aussi en auto-affectation), affectation, comparaison (== et !=), opposé, produit scalaire.
 
+
+
+//Question à vérifier : 3.1, 3.2

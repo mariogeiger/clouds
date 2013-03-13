@@ -1,10 +1,11 @@
-CXX = g++-4.7
+CXX = g++
 CC = $(CXX)
 CXXFLAGS = -std=c++0x
 
 all: testvec2
 
 testvec2: testvec2.o vec2.o
+testvecteur2D: testvecteur2D.o vecteur2D.o
 
 testvecteur2D.o: testvecteur2D.cc vecteur2D.hh
 vecteur2D.o: vecteur2D.cc vecteur2D.hh
