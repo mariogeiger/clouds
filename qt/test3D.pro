@@ -14,16 +14,14 @@ TEMPLATE = app
 
 SOURCES += main.cpp\
         widget.cpp \
-    ../topo/gltopography.cpp \
-    ../topo/mountain.cpp \
-    ../topo/topography.cpp \
-    glvolumic.cpp
+        gltopography.cpp \
+        mountain.cpp \
+        topography.cpp \
+        glvolumic.cpp
 
 HEADERS  += widget.h \
-    ../topo/gltopography.h \
-    ../topo/mountain.h \
-    ../topo/topography.h \
-    glvolumic.h
-
-INCLUDEPATH += ..
+         gltopography.h \
+         mountain.h \
+         topography.h \
+         glvolumic.h
 

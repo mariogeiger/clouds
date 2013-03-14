@@ -11,6 +11,7 @@ all: app
 clean:
 	rm -f *.o
 
-test_vec2: test_vec2.o
+# à remplacer par le nouveau test vecteur
+test_vec2: test_vec2.o 
 
 app: app.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o sky30.o

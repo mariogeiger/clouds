@@ -1,0 +1,6 @@
+LISTE DES CHOSES A FAIRE
+
+- Mettre la classe vec2 qui est actuelement dans vecteur2D dans le dossier math (écraser le vec2 actuellement dans math)
+- supprimer les tutos opengl
+- mettre les règles de compilation de testvecteur2D et testMount dans le Makefile principal
+

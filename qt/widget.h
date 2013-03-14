@@ -3,8 +3,8 @@
 
 #include <QGLWidget>
 #include <QTime>
-#include "topo/gltopography.h"
-#include "topo/mountain.h"
+#include "gltopography.h"
+#include "mountain.h"
 #include "glvolumic.h"
 
 class Widget : public QGLWidget

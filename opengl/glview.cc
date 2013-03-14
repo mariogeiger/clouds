@@ -125,7 +125,7 @@ void GLView::initGL()
 	}
 	_cloud->init();
 	_cloud->setVision(1.0, 10.0);
-	_cloud->setLayerCount(40);
+	_cloud->setLayerCount(75);
 	_cloud->setLambda(0.2);
 	
 	//_skybox = new Skybox();
