@@ -34,16 +34,16 @@ public:
     // norme
     double lengthSquared() const;
     double length() const;
+
+	friend vec2 operator +(vec2 u, const vec2 &v);
+	friend vec2 operator -(vec2 u, const vec2 &v);
+	friend vec2 operator *(vec2 u, double k);
+	friend vec2 operator *(double k, vec2 v);
+	friend std::ostream &operator <<(std::ostream &out, const vec2 &v); 
     
 private:
 	double _x, _y;
 };
-
-vec2 operator +(vec2 u, const vec2 &v);
-vec2 operator -(vec2 u, const vec2 &v);
-vec2 operator *(vec2 u, double k);
-vec2 operator *(double k, vec2 v);
-std::ostream &operator <<(std::ostream &out, const vec2 &v); 
 
 // implementation inline
 inline vec2::vec2()
@@ -146,7 +146,7 @@ inline vec2 operator *(double k, vec2 v)
 
 inline std::ostream &operator <<(std::ostream &out, const vec2 &v)
 {
-    return out << '(' << v.x() << ", " << v.y() << ')';
+    return out << '(' << v._x << ", " << v._y << ')';
 }
 
 #endif // VEC2_H

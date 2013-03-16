@@ -24,13 +24,10 @@ public:
     // addition et soustraction
     vec3 &operator +=(const vec3 &v);
     vec3 &operator -=(const vec3 &v);
-    vec3 operator +(const vec3 &v) const;
-    vec3 operator -(const vec3 &v) const;
     vec3 operator -() const;
 
     // amplification
-    vec3 operator *=(GLfloat k);
-    vec3 operator *(GLfloat k) const;
+    vec3 &operator *=(GLfloat k);
 
     // norme
     GLfloat lengthSquared() const;
@@ -43,8 +40,13 @@ GLfloat dot(const vec3 &u, const vec3 &v);
 // produit vectoriel
 vec3 cross(const vec3 &u, const vec3 &v);
 
+// addition et soustraction
+vec3 operator +(vec3 u, const vec3 &v);
+vec3 operator -(vec3 u, const vec3 &v);
+
 // amplification par un scalaire
-vec3 operator *(GLfloat k, const vec3 &v);
+vec3 operator *(vec3 u, GLfloat k);
+vec3 operator *(GLfloat k, vec3 v);
 
 // surcharge pour cout << 
 std::ostream &operator <<(std::ostream &out, const vec3 &v);
@@ -82,30 +84,15 @@ inline vec3 &vec3::operator -=(const vec3 &v)
     return *this;
 }
 
-inline vec3 vec3::operator +(const vec3 &v) const
-{
-    return vec3(x + v.x, y + v.y, z + v.z);
-}
-
-inline vec3 vec3::operator -(const vec3 &v) const
-{
-    return vec3(x - v.x, y - v.y, z - v.z);
-}
-
 inline vec3 vec3::operator -() const
 {
     return vec3(-x, -y, -z);
 }
 
-inline vec3 vec3::operator *=(GLfloat k)
+inline vec3 &vec3::operator *=(GLfloat k)
 {
     x *= k; y *= k; z *= k;
     return *this;
-}
-
-inline vec3 vec3::operator *(GLfloat k) const
-{
-    return vec3(x * k, y * k, z * k);
 }
 
 inline GLfloat vec3::lengthSquared() const
@@ -130,11 +117,24 @@ inline vec3 cross(const vec3 &u, const vec3 &v)
 	          , u.x * v.y - v.x * u.y);
 }
 
-inline vec3 operator *(GLfloat k, const vec3 &v)
+inline vec3 operator +(vec3 u, const vec3 &v)
 {
-    return vec3(k * v.x
-	          , k * v.y
-	          , k * v.z);
+	return u += v;
+}
+
+inline vec3 operator -(vec3 u, const vec3 &v)
+{
+	return u -= v;
+}
+
+inline vec3 operator *(vec3 u, GLfloat k)
+{
+	return u *= k;
+}
+
+inline vec3 operator *(GLfloat k, vec3 v)
+{
+	return v *= k;
 }
 
 inline std::ostream &operator <<(std::ostream &out, const vec3 &v)

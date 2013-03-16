@@ -27,3 +27,5 @@
 - Sinon j'adore l'implémentation de ton square_norm :-)
 
 - Bien joué pour le std::ostream dans le header, de ne pas faire de using global dans le header
+
+- encore un petit truc qui peut être sympa, déclarer les operateurs externes quand même dans la classe à l'aide du mot clé friend, pour pouvoir acceder aux attributs

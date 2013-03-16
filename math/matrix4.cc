@@ -1,8 +1,27 @@
 #include "matrix4.hh"
 #include <cmath>
 
+void Matrix4::scale(GLfloat x, GLfloat y, GLfloat z)
+{
+	Matrix4 sca;
+	sca.m[0][0] = x;
+	sca.m[1][1] = y;
+	sca.m[2][2] = z;
+	*this *= sca;
+}
+
+void Matrix4::translate(GLfloat x, GLfloat y, GLfloat z)
+{
+	 Matrix4 tra;
+	 tra.m[3][0] = x;
+	 tra.m[3][1] = y;
+	 tra.m[3][2] = z;
+	 *this *= tra;
+}
+
 void Matrix4::rotate(GLfloat angle, GLfloat x, GLfloat y, GLfloat z)
 {
+	// http://fr.wikipedia.org/wiki/Matrice_de_rotation#Matrices_de_rotation_dans_le_cas_g.C3.A9n.C3.A9ral
 	GLfloat a = angle * M_PI / 180.0;
 	GLfloat c = cosf(a);
 	GLfloat s = sinf(a);

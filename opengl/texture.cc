@@ -41,6 +41,9 @@ void Texture::loadTexture(const wxImage &image, GLenum target, int option)
 	// 1 (byte-alignment)
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
+	/* -----------------------------------------------------------------
+	 * Paramètres pour la texture
+	 * -------------------------------------------------------------- */
 	if (option & Mipmap) {
 	    glHint(GL_GENERATE_MIPMAP_HINT_SGIS, GL_NICEST);
 		glTexParameteri(target, GL_GENERATE_MIPMAP_SGIS, GL_TRUE);
@@ -50,6 +53,9 @@ void Texture::loadTexture(const wxImage &image, GLenum target, int option)
 	}
 	glTexParameteri(target, GL_TEXTURE_MAG_FILTER, (option & LinearFiltering) ? GL_LINEAR : GL_NEAREST);
 
+	/* -----------------------------------------------------------------
+	 * Sans la transparence
+	 * -------------------------------------------------------------- */
 	if (!image.HasAlpha()) {
 		if (option & InvertedY) {
 			cout << "no alpha inv" << endl;
@@ -59,6 +65,9 @@ void Texture::loadTexture(const wxImage &image, GLenum target, int option)
 			cout << "no alpha not inv" << endl;
 			glTexImage2D(target, 0, 3, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, image.GetData());
 		}
+	/* -----------------------------------------------------------------
+	 * Avec la transparence
+	 * -------------------------------------------------------------- */
 	} else {
 		GLubyte data[height][width][4];
 		if (option & InvertedY) {
