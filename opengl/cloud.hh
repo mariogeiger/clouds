@@ -2,6 +2,7 @@
 #define __CLOUD__
 
 #include "shader.hh"
+#include "array3d.hh"
 
 class Cloud
 {
@@ -26,10 +27,9 @@ private:
 	int _layerCount;
 	float _near, _fare;
 	
-	int _sizex, _sizey, _sizez;
 	float _lambda;
 	
-	GLuint *_data;
+	Array3D<GLuint> _data;
 	bool _updated;
 };
 

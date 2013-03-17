@@ -55,7 +55,7 @@ uniform sampler2D tex0;
 uniform sampler2D tex1;
 void main (void)
 {
-	gl_FragColor = 0.2 * gl_Color + 0.4 * texture2D(tex0, gl_TexCoord[0].st) + 0.4 * texture2D(tex1, gl_TexCoord[0].st);
+	gl_FragColor = 0.6 * gl_Color + 0.4 * texture2D(tex0, gl_TexCoord[0].st) + 0.4 * texture2D(tex1, gl_TexCoord[0].st);
 }
 ); 
 
@@ -113,19 +113,23 @@ void GLView::initGL()
 	for (int x = 0; x < 16; ++x) {
 		for (int y = 0; y < 16; ++y) {
 			for (int z = 0; z < 16; ++z) {
-				GLuint voxel = 0x000000FF;
+				GLuint voxel = 0x00000000; // ABGR
 				if ((x-5)*(x-5) + (y-5)*(y-5) + (z-5)*(z-5) < 20) {
 					voxel += (rand() % 0x100) * 0x01000000;
 					voxel += (rand() % 0x100) * 0x00010000;
 					voxel += (rand() % 0x100) * 0x00000100;
+					voxel += (rand() % 0x100) * 0x00000001;
 				}
+				if (x == 15) voxel |= 0x200000FF;
+				if (y == 15) voxel |= 0x2000FF00;
+				if (z == 15) voxel |= 0x20FF0000;
 				_cloud->setVoxel(x, y, z, voxel);
 			}
 		}
 	}
 	_cloud->init();
-	_cloud->setVision(1.0, 10.0);
-	_cloud->setLayerCount(75);
+	_cloud->setVision(1.0, 5.0);
+	_cloud->setLayerCount(20);
 	_cloud->setLambda(0.2);
 	
 	//_skybox = new Skybox();

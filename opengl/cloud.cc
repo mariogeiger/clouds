@@ -24,7 +24,7 @@ Cloud::Cloud()
 	, _fare(100.0)
 	, _lambda(1.0)
 	, _program(new Shader())
-	, _data(0)
+	, _data()
 	, _updated(false)
 {
 }
@@ -33,8 +33,6 @@ Cloud::~Cloud()
 {
 	glDeleteTextures(1, &_textureId);
 	delete _program;
-	if (_data)
-		delete[] _data;
 }
 
 void Cloud::setLambda(float lambda)
@@ -55,19 +53,13 @@ void Cloud::setVision(float near, float fare)
 
 void Cloud::setSize(int sizex, int sizey, int sizez)
 {
-	_sizex = sizex;
-	_sizey = sizey;
-	_sizez = sizez;
-
-	if (_data)
-		delete[] _data;
-	_data = new GLuint[_sizez * _sizey * _sizex];
+	_data.resize(sizex, sizey, sizez);
 	_updated = false;
 }
 
 void Cloud::setVoxel(int x, int y, int z, GLuint voxel)
 {
-	_data[_sizex * _sizey * z + _sizex * y + x] = voxel;
+	_data(x, y, z) = voxel;
 	_updated = false;
 }
 
@@ -89,7 +81,6 @@ void Cloud::draw()
 	glEnable(GL_DEPTH_TEST);   
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	//glEnable(GL_TEXTURE_3D);
 	glEnable(GL_CULL_FACE);
 	
 	// bind _textureId sur la texture 0
@@ -102,7 +93,7 @@ void Cloud::draw()
 	glPushMatrix();
 	glLoadIdentity();
 	glTranslatef(0.0, 0.5, 0.0);
-	glScalef(1.0 / _sizex, 1.0 / _sizey, 1.0 / _sizez);
+	glScalef(1.0 / _data.sizex(), 1.0 / _data.sizey(), 1.0 / _data.sizez());
 	glScalef(1.0 / _lambda, 1.0 / _lambda, 1.0 / _lambda);
 
 	_program->bind();
@@ -125,7 +116,9 @@ void Cloud::draw()
 
 void Cloud::uploadTexture()
 {
-	glTexImage3D(GL_TEXTURE_3D, 0, 4, _sizex, _sizey, _sizez, 0, GL_RGBA, GL_UNSIGNED_BYTE, _data);
+	glTexImage3D(GL_TEXTURE_3D, 0, 4, _data.sizex(), _data.sizey(), _data.sizez(), 
+	             0, GL_RGBA, GL_UNSIGNED_BYTE, _data.data());
+
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
