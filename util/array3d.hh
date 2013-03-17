@@ -2,6 +2,8 @@
 #define __ARRAY3D_H__
 
 #include <iostream>
+#include <new>
+#include <stdexcept>
 
 /* La classe Array3D est un conteneur avec 3 indices (x, y, z)
  * 
@@ -56,6 +58,10 @@ public:
 private:
 	inline constexpr size_t xyz2i(size_t x, size_t y, size_t z, size_t sx, size_t sy, size_t sz) const;
 	inline constexpr void i2xyz(size_t i, size_t sx, size_t sy, size_t sz, size_t &x, size_t &y, size_t &z) const;
+	
+	void checkI(size_t i, size_t si) const;
+	void checkXYZ(size_t x, size_t y, size_t z, size_t sx, size_t sy, size_t sz) const;
+
 	T *_d;
 	size_t _sx, _sy, _sz;
 	size_t _si; // = _sx * _sy * _sz
@@ -89,9 +95,7 @@ Array3D<T>::Array3D(size_t sizex, size_t sizey, size_t sizez) :
 template<typename T>
 Array3D<T>::~Array3D()
 {
-	if (_d != nullptr) {
-		delete[] _d;
-	}
+	delete[] _d;
 }
 
 template<typename T>
@@ -99,7 +103,6 @@ void Array3D<T>::resize(size_t sx, size_t sy, size_t sz)
 {
 	size_t si = sx * sy * sz;
 	T *d = new T[si];
-	//! throw BADALLOC
 	
 	// copie les anciennes valeurs
 	for (size_t x = 0; x < sx && x < _sx; ++x) {
@@ -130,30 +133,35 @@ void Array3D<T>::resize(size_t sx, size_t sy, size_t sz)
 template<typename T>
 const T &Array3D<T>::operator()(size_t x, size_t y, size_t z) const
 {
+	checkXYZ(x, y, z, _sx, _sy, _sz);
 	return _d[xyz2i(x, y, z, _sx, _sy, _sz)];
 }
 
 template<typename T>
 T &Array3D<T>::operator()(size_t x, size_t y, size_t z)
 {
+	checkXYZ(x, y, z, _sx, _sy, _sz);
 	return _d[xyz2i(x, y, z, _sx, _sy, _sz)];
 }
 
 template<typename T>
 const T &Array3D<T>::operator[](size_t i) const
 {
+	checkI(i, _si);
 	return _d[i];
 }
 
 template<typename T>
 T &Array3D<T>::operator[](size_t i)
 {
+	checkI(i, _si);
 	return _d[i];
 }
 
 template<typename T>
 const T &Array3D<T>::at(size_t i, size_t &x, size_t &y, size_t &z) const
 {
+	checkI(i, _si);
 	i2xyz(i, _sx, _sy, _sz, x, y, z);
 	return _d[i];
 }
@@ -161,6 +169,7 @@ const T &Array3D<T>::at(size_t i, size_t &x, size_t &y, size_t &z) const
 template<typename T>
 T &Array3D<T>::at(size_t i, size_t &x, size_t &y, size_t &z)
 {
+	checkI(i, _si);
 	i2xyz(i, _sx, _sy, _sz, x, y, z);
 	return _d[i];
 }
@@ -215,6 +224,24 @@ inline constexpr void Array3D<T>::i2xyz(size_t i, size_t sx, size_t sy, size_t s
 	y = i % sy;
 	i /= sy;
 	z = i % sz;
+}
+
+template<typename T>
+void Array3D<T>::checkI(size_t i, size_t si) const
+{
+	if (i >= si)
+		throw std::out_of_range("i index out of range");
+}
+
+template<typename T>
+void Array3D<T>::checkXYZ(size_t x, size_t y, size_t z, size_t sx, size_t sy, size_t sz) const
+{
+	if (x >= sx)
+		throw std::out_of_range("x index out of range");
+	if (y >= sy)
+		throw std::out_of_range("y index out of range");
+	if (z >= sz)
+		throw std::out_of_range("z index out of range");
 }
 
 template<typename T>
