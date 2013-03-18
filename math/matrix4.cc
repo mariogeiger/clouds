@@ -39,19 +39,15 @@ void Matrix4::rotate(GLfloat angle, GLfloat x, GLfloat y, GLfloat z)
 	rot.m[0][0] = x * x * ic + c;
 	rot.m[1][0] = x * y * ic - z * s;
 	rot.m[2][0] = x * z * ic + y * s;
-	rot.m[3][0] = 0.0f;
+
 	rot.m[0][1] = y * x * ic + z * s;
 	rot.m[1][1] = y * y * ic + c;
 	rot.m[2][1] = y * z * ic - x * s;
-	rot.m[3][1] = 0.0f;
+
 	rot.m[0][2] = x * z * ic - y * s;
 	rot.m[1][2] = y * z * ic + x * s;
 	rot.m[2][2] = z * z * ic + c;
-	rot.m[3][2] = 0.0f;
-	rot.m[0][3] = 0.0f;
-	rot.m[1][3] = 0.0f;
-	rot.m[2][3] = 0.0f;
-	rot.m[3][3] = 1.0f;
+
 	*this *= rot;
 }
 

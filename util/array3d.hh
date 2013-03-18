@@ -189,7 +189,7 @@ T *Array3D<T>::data()
 template<typename T>
 size_t Array3D<T>::size() const
 {
-	return _sx * _sy * _sz;
+	return _si;
 }
 
 template<typename T>
@@ -230,18 +230,18 @@ template<typename T>
 void Array3D<T>::checkI(size_t i, size_t si) const
 {
 	if (i >= si)
-		throw std::out_of_range("i index out of range");
+		throw std::out_of_range("in file " __FILE__ ": i index out of range");
 }
 
 template<typename T>
 void Array3D<T>::checkXYZ(size_t x, size_t y, size_t z, size_t sx, size_t sy, size_t sz) const
 {
 	if (x >= sx)
-		throw std::out_of_range("x index out of range");
+		throw std::out_of_range("in file " __FILE__ ": x index out of range");
 	if (y >= sy)
-		throw std::out_of_range("y index out of range");
+		throw std::out_of_range("in file " __FILE__ ": y index out of range");
 	if (z >= sz)
-		throw std::out_of_range("z index out of range");
+		throw std::out_of_range("in file " __FILE__ ": z index out of range");
 }
 
 template<typename T>

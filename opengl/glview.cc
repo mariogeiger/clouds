@@ -300,7 +300,7 @@ void GLView::mouseMoved(wxMouseEvent& event)
 	_mouseLastY = y;
 
 	if (event.LeftIsDown()) {
-			vec3 rot = - dx * _up - dy * _right;
+		vec3 rot = - dx * _up - dy * _right;
 		Matrix4 m;
 		m.rotate(rot.length() * 0.1, rot.x, rot.y, rot.z);
 		_up = m * _up;
