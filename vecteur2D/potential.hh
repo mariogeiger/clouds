@@ -5,7 +5,6 @@
 #include "vec2.hh"
 #include "mount.hh"
 
-
 class Potential {
 	public :
 		Vec2 potential() const;
@@ -16,6 +15,8 @@ class Potential {
 	private :
 		Vec2 _potential;
 		Vec2 _laplacian;
+	//! cette ligne donne l'acces aux attributs depuis la classe PotentialField (http://en.wikipedia.org/wiki/Friend_class) à toi de voir
+	//friend class PotentialField;
 };
 
 class PotentialField {
