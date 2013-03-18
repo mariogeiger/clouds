@@ -19,6 +19,7 @@
 [Question P3.4] Quels opérateurs avez vous introduits ?
 	Amplification par un scalaire, addition usuelle, soustraction (ces 3 aussi en auto-affectation), affectation, comparaison (== et !=), opposé, produit scalaire.
 
-
+[Question P6.1]  A ce stade, quels sont les attributs, méthodes et constructeurs de votre classe ChampPotentiel ?
+	
 
 //Question à vérifier : 3.1
