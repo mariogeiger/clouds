@@ -1,145 +1,153 @@
-#ifndef __VEC3__
-#define __VEC3__
+#ifndef __Vec3__
+#define __Vec3__
 
-#include <GL/gl.h>
 #include <iostream>
 #include <cmath>
 
 /* 
  * 3D vector for OpenGL using implicit data sharing to maximize resource usage and minimize copying.
  */
-class vec3
+class Vec3
 {
+private:
+	float _x, _y, _z;
+	
 public:
-	GLfloat x, y, z;
+	// constructeurs
+	Vec3();
+	Vec3(float __x, float __y, float __z);
 
-    // constructeurs
-    vec3();
-    vec3(GLfloat _x, GLfloat _y, GLfloat _z);
+	// getters et setters
+	inline float x() const { return _x; }
+	inline float y() const { return _y; }
+	inline float z() const { return _z; }
+	inline float x(float __x) { return _x = __x; }
+	inline float y(float __y) { return _y = __y; }
+	inline float z(float __z) { return _z = __z; }
 
-    // comparaison
-    bool operator ==(const vec3 &v) const;
-    bool operator !=(const vec3 &v) const;
-
-    // addition et soustraction
-    vec3 &operator +=(const vec3 &v);
-    vec3 &operator -=(const vec3 &v);
-    vec3 operator -() const;
-
-    // amplification
-    vec3 &operator *=(GLfloat k);
-
-    // norme
-    GLfloat lengthSquared() const;
-    GLfloat length() const;
-
-	// produit scalaire
-	friend GLfloat dot(const vec3 &u, const vec3 &v);
-
-	// produit vectoriel
-	friend vec3 cross(const vec3 &u, const vec3 &v);
+	// comparaison
+	bool operator ==(const Vec3 &v) const;
+	bool operator !=(const Vec3 &v) const;
 
 	// addition et soustraction
-	friend vec3 operator +(vec3 u, const vec3 &v);
-	friend vec3 operator -(vec3 u, const vec3 &v);
+	Vec3 &operator +=(const Vec3 &v);
+	Vec3 &operator -=(const Vec3 &v);
+	Vec3 operator -() const;
+
+	// amplification
+	Vec3 &operator *=(float k);
+
+	// norme
+	float lengthSquared() const;
+	float length() const;
+
+	// produit scalaire
+	friend float dot(const Vec3 &u, const Vec3 &v);
+
+	// produit vectoriel
+	friend Vec3 cross(const Vec3 &u, const Vec3 &v);
+
+	// addition et soustraction
+	friend Vec3 operator +(Vec3 u, const Vec3 &v);
+	friend Vec3 operator -(Vec3 u, const Vec3 &v);
 
 	// amplification par un scalaire
-	friend vec3 operator *(vec3 u, GLfloat k);
-	friend vec3 operator *(GLfloat k, vec3 v);
+	friend Vec3 operator *(Vec3 u, float k);
+	friend Vec3 operator *(float k, Vec3 v);
 
 	// surcharge pour cout << 
-	friend std::ostream &operator <<(std::ostream &out, const vec3 &v);
+	friend std::ostream &operator <<(std::ostream &out, const Vec3 &v);
 };
 
 // implementation inline
-inline vec3::vec3()
-    : x(0.0), y(0.0), z(0.0)
+inline Vec3::Vec3()
+    : _x(0.0), _y(0.0), _z(0.0)
 {
 }
 
-inline vec3::vec3(GLfloat _x, GLfloat _y, GLfloat _z)
-    : x(_x), y(_y), z(_z)
+inline Vec3::Vec3(float __x, float __y, float __z)
+    : _x(__x), _y(__y), _z(__z)
 {
 }
 
-inline bool vec3::operator ==(const vec3 &v) const
+inline bool Vec3::operator ==(const Vec3 &v) const
 {
-    return x == v.x && y == v.y && z == v.z;
+    return _x == v._x && _y == v._y && _z == v._z;
 }
 
-inline bool vec3::operator !=(const vec3 &v) const
+inline bool Vec3::operator !=(const Vec3 &v) const
 {
-    return x != v.x || y != v.y || z != v.z;
+    return _x != v._x || _y != v._y || _z != v._z;
 }
 
-inline vec3 &vec3::operator +=(const vec3 &v)
+inline Vec3 &Vec3::operator +=(const Vec3 &v)
 {
-    x += v.x; y += v.y; z += v.z;
+    _x += v._x; _y += v._y; _z += v._z;
     return *this;
 }
 
-inline vec3 &vec3::operator -=(const vec3 &v)
+inline Vec3 &Vec3::operator -=(const Vec3 &v)
 {
-    x -= v.x; y -= v.y; z -= v.z;
+    _x -= v._x; _y -= v._y; _z -= v._z;
     return *this;
 }
 
-inline vec3 vec3::operator -() const
+inline Vec3 Vec3::operator -() const
 {
-    return vec3(-x, -y, -z);
+    return Vec3(-_x, -_y, -_z);
 }
 
-inline vec3 &vec3::operator *=(GLfloat k)
+inline Vec3 &Vec3::operator *=(float k)
 {
-    x *= k; y *= k; z *= k;
+    _x *= k; _y *= k; _z *= k;
     return *this;
 }
 
-inline GLfloat vec3::lengthSquared() const
+inline float Vec3::lengthSquared() const
 {
-    return x * x + y * y + z * z;
+    return _x * _x + _y * _y + _z * _z;
 }
 
-inline GLfloat vec3::length() const
+inline float Vec3::length() const
 {
-    return std::sqrt(x * x + y * y + z * z);
+    return std::sqrt(lengthSquared());
 }
 
-inline GLfloat dot(const vec3 &u, const vec3 &v)
+inline float dot(const Vec3 &u, const Vec3 &v)
 {
-	return u.x * v.x + u.y * v.y + u.z * v.z;
+	return u._x * v._x + u._y * v._y + u._z * v._z;
 }
 
-inline vec3 cross(const vec3 &u, const vec3 &v)
+inline Vec3 cross(const Vec3 &u, const Vec3 &v)
 {
-	return vec3(u.y * v.z - v.y * u.z
-	          , v.x * u.z - u.x * v.z
-	          , u.x * v.y - v.x * u.y);
+	return Vec3(u._y * v._z - v._y * u._z
+	          , v._x * u._z - u._x * v._z
+	          , u._x * v._y - v._x * u._y);
 }
 
-inline vec3 operator +(vec3 u, const vec3 &v)
+inline Vec3 operator +(Vec3 u, const Vec3 &v)
 {
 	return u += v;
 }
 
-inline vec3 operator -(vec3 u, const vec3 &v)
+inline Vec3 operator -(Vec3 u, const Vec3 &v)
 {
 	return u -= v;
 }
 
-inline vec3 operator *(vec3 u, GLfloat k)
+inline Vec3 operator *(Vec3 u, float k)
 {
 	return u *= k;
 }
 
-inline vec3 operator *(GLfloat k, vec3 v)
+inline Vec3 operator *(float k, Vec3 v)
 {
 	return v *= k;
 }
 
-inline std::ostream &operator <<(std::ostream &out, const vec3 &v)
+inline std::ostream &operator <<(std::ostream &out, const Vec3 &v)
 {
-    return out << '(' << v.x << ", " << v.y << ", " << v.z << ')';
+    return out << '(' << v._x << ", " << v._y << ", " << v._z << ')';
 }
 
 #endif

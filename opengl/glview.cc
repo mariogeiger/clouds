@@ -172,11 +172,11 @@ void GLView::render(wxPaintEvent& evt)
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 
-	gluLookAt(_origin.x, _origin.y, _origin.z
-			, _origin.x + _forward.x
-			, _origin.y + _forward.y
-			, _origin.z + _forward.z
-			, _up.x, _up.y, _up.z);
+	gluLookAt(_origin.x(), _origin.y(), _origin.z()
+			, _origin.x() + _forward.x()
+			, _origin.y() + _forward.y()
+			, _origin.z() + _forward.z()
+			, _up.x(), _up.y(), _up.z());
 
 
 	//_skybox->draw();
@@ -273,12 +273,12 @@ void GLView::timerElapsed(wxTimerEvent& event)
 		_origin -= speed * _up;
 	}
 	if (_pressed & (uint)Key::Q) {
-		vec3 tmp = c * _right + s * _up;
+		Vec3 tmp = c * _right + s * _up;
 		_up = c * _up - s * _right;
 		_right = tmp;
 	}
 	if (_pressed & (uint)Key::E) {
-		vec3 tmp = c * _right - s * _up;
+		Vec3 tmp = c * _right - s * _up;
 		_up = c * _up + s * _right;
 		_right = tmp;
 	}
@@ -300,9 +300,9 @@ void GLView::mouseMoved(wxMouseEvent& event)
 	_mouseLastY = y;
 
 	if (event.LeftIsDown()) {
-		vec3 rot = - dx * _up - dy * _right;
+		Vec3 rot = - dx * _up - dy * _right;
 		Matrix4 m;
-		m.rotate(rot.length() * 0.1, rot.x, rot.y, rot.z);
+		m.rotate(rot.length() * 0.1, rot.x(), rot.y(), rot.z());
 		_up = m * _up;
 		_right = m * _right;
 		_forward = m * _forward;
@@ -311,7 +311,7 @@ void GLView::mouseMoved(wxMouseEvent& event)
 	if (event.RightIsDown()) {
 		float s = sinf(0.01 * dx);
 		float c = cosf(0.01 * dx);
-		vec3 tmp = c * _up + s * _right;
+		Vec3 tmp = c * _up + s * _right;
 		_right = c * _right - s * _up;
 		_up = tmp;
 		Refresh(false);
