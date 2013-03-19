@@ -32,24 +32,24 @@ public:
     // norme
     GLfloat lengthSquared() const;
     GLfloat length() const;
+
+	// produit scalaire
+	friend GLfloat dot(const vec3 &u, const vec3 &v);
+
+	// produit vectoriel
+	friend vec3 cross(const vec3 &u, const vec3 &v);
+
+	// addition et soustraction
+	friend vec3 operator +(vec3 u, const vec3 &v);
+	friend vec3 operator -(vec3 u, const vec3 &v);
+
+	// amplification par un scalaire
+	friend vec3 operator *(vec3 u, GLfloat k);
+	friend vec3 operator *(GLfloat k, vec3 v);
+
+	// surcharge pour cout << 
+	friend std::ostream &operator <<(std::ostream &out, const vec3 &v);
 };
-
-// produit scalaire
-GLfloat dot(const vec3 &u, const vec3 &v);
-
-// produit vectoriel
-vec3 cross(const vec3 &u, const vec3 &v);
-
-// addition et soustraction
-vec3 operator +(vec3 u, const vec3 &v);
-vec3 operator -(vec3 u, const vec3 &v);
-
-// amplification par un scalaire
-vec3 operator *(vec3 u, GLfloat k);
-vec3 operator *(GLfloat k, vec3 v);
-
-// surcharge pour cout << 
-std::ostream &operator <<(std::ostream &out, const vec3 &v);
 
 // implementation inline
 inline vec3::vec3()

@@ -2,7 +2,7 @@
   or un pointeur occupe autant de place qu'un type primitif tel que int, double
   http://stackoverflow.com/questions/270408/is-it-better-in-c-to-pass-by-value-or-pass-by-constant-reference
 
-- On pourrait avec des set ? non ?
+- On pourrait avoir des set ? non ?
   Je propose les prototypes suivants : double x(double __x);
                                        double y(double __y);
 
@@ -28,4 +28,5 @@
 
 - Bien joué pour le std::ostream dans le header, de ne pas faire de using global dans le header
 
-- encore un petit truc qui peut être sympa, déclarer les operateurs externes quand même dans la classe à l'aide du mot clé friend, pour pouvoir acceder aux attributs
+- encore un petit truc qui peut être sympa, déclarer les operateurs externes quand même dans la classe à l'aide 
+  du mot clé friend, pour pouvoir acceder aux attributs

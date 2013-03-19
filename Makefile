@@ -1,19 +1,27 @@
-CXX = g++-4.7
-CC = g++-4.7	
+CXX = g++
+CC = g++
 
-CXXFLAGS= `wx-config --cxxflags` -std=c++11 -I math -I opengl -I images -I util
+CXXFLAGS = `wx-config --cxxflags` -std=c++11 -I math -I opengl -I images -I util -I physics
 LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
+#CXXFLAGS = -std=c++11 -I math -I opengl -I images -I util -I physics
+#LDLIBS   = 
 
-VPATH=opengl math images util
+VPATH=opengl math images util physics
 
-all: app
+all:
 
 clean:
 	rm -f *.o
 
-# à remplacer par le nouveau test vecteur
+test_vecteur2D: test_vecteur2D.o vecteur2D.o
+
 test_vec2: test_vec2.o 
 
-app: app.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o sky30.o
-
 test_array3d: test_array3d.o
+
+test_mount: test_mount.o mount.o
+
+test_potential: test_potential.o potential.o
+
+test_gl: test_gl.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o sky30.o
+

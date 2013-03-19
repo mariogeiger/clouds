@@ -1,65 +1,43 @@
 #include "vec2.hh"
 #include <iostream>
-
 using namespace std;
 
-int main()
-{
-	vec2 vect0;
-	vec2 vect1(1.0, 2.0);
-	vec2 vect2(2.6, 3.5);
-	vec2 vect3(vect1);
+int main() {		/*Fichier de test de la classe vec2, exercice [P3]*/
+	Vec2 vect1(1.0, 2.0);
+	Vec2 vect2(2.6, 3.5);
+	Vec2 vect3(vect1);
+	Vec2 vect4;
 	
-	cout << " Vecteur 0 : " << vect0 << endl;
-	cout << " Vecteur 1 : " << vect1 << endl;
-	cout << " Vecteur 2 : " << vect2 << endl;
-	cout << " Vecteur 3 : " << vect3 << endl;
+	cout << "Vecteur 1 : " << vect1 << endl;
+	cout << "Vecteur 2 : " << vect2 << endl;
+	cout << "Vecteur 3 : " << vect3 << endl;
+	cout << "Vecteur 4 : " << vect4 << endl;
 	
-	cout << "Le vecteur 1 est " ;
-	if (vect1 == vect2)
-		cout << "egal au vecteur 2." << endl;
-	else
-		cout << "different du";
-
-	cout << " vecteur 2, " << endl << "et est ";
-
-	if (vect1 == vect3)
-		cout << "egal au";
-	else
-		cout << "different du";
+	cout << "Le vecteur 1 est ";
+	if (vect1 == vect2) {
+	    cout << "‚gal au";
+	} else {
+	    cout << "diff‚rent du";
+	}
+	cout << " vecteur 2," << endl << "et est ";
+	if (vect1 != vect3) {
+	    cout << "diff‚rent du";
+	} else {
+	    cout << "‚gal au";
+	}
 	cout << " vecteur 3." << endl;
-		
-	cout << "Le vecteur 2 est " ;
-	if (vect2 == vect3)
-		cout << "egal au vecteur 3." << endl;
-	else
-		cout << "different du vecteur 3." << endl;
 	
-	cout << endl << "L'addition de " << vect1 << " et de " << 
-	vect2 << " est: " << vect1 + vect2;
-	cout << endl << "L'addition de " << vect2 << " et de " << 
-	vect1 << " est: " << vect2 + vect1;
-	cout << "L'addition de " << vect1 << " et de " <<
-	vect0 << " est: " <<	vect1 + vect0; // L'addition du vecteur nul a tout autre vecteur ne modifie pas ce dernier
-	cout << "La soustraction de " << vect1 << " et de " <<
-	vect2 << " est: " << vect1 - vect2;
-	cout << "La soustraction de " << vect1 << " a lui meme est: " 
-	<< vect1 - vect1; // La soustraction d'un vecteur a lui-meme donne le vecteur nul
-	cout << "L'oppose de " << vect1 << " est: " << -vect1;
-	cout << "L'addition de l'oppose de " << vect2 << " et de " <<
-	vect1 << " est: " << -vect2 + vect1;
-	cout << "La multiplication de " << vect1 << " par 3 est: " << vect1 * 3.0;
-	cout << "Le produit scalaire de " << vect1 << " par " << vect2 << " est: " << vect1.dot(vect2) << endl;
-	cout << "Le produit scalaire de " << vect2 << " par " << vect1 << " est: " << vect2.dot(vect1) << endl;
-	cout << "La norme de " << vect1 << " au carre est: " << vect1.lengthSquared() << endl;
-	cout << "La norme de " << vect2 << " est: " << vect2.length() << endl;
+	vect4 = vect1; cout << vect4 << endl;
 	
-	vect0 = vect1 = vect2 = vect3 = vec2(1.0, 0.0);
-
-	cout << " Vecteur 0 : " << vect0 << endl;
-	cout << " Vecteur 1 : " << vect1 << endl;
-	cout << " Vecteur 2 : " << vect2 << endl;
-	cout << " Vecteur 3 : " << vect3 << endl;
-
-	return 0;
+	cout << vect1 << " + " << vect2 << " = " << vect1 + vect2 << endl;
+	cout << vect2 << " + " << vect1 << " = " << vect2 + vect1 << endl;
+	cout << "-" << vect1 << " = " << -vect1 << endl;
+	cout << vect1 << " - " << vect2 << " = " << vect1 - vect2 << endl;
+	cout << vect2 << " - " << vect1 << " = " << vect2 - vect1 << endl;
+	cout << vect1 << " x 3 = " << vect1 * 3 << endl;
+	cout << "3 x " << vect1 << " = " << 3 * vect1 << endl;
+	cout << vect1 << " * " << vect2 << " = " << vect1 * vect2 << endl;
+	cout << vect2 << " * " << vect1 << " = " << vect2 * vect1 << endl;
+	cout << "||" << vect1 << "||ý = " << vect1.square_norm() << endl;
+	cout << "||" << vect1 << "|| = " << vect1.norm() << endl;
 }
