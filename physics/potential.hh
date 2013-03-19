@@ -23,6 +23,7 @@ class PotentialField {
 	public:
 		PotentialField(size_t nx, size_t ny, size_t nz, double lambda);
 		PotentialField() = delete;
+		PotentialField operator=(const PotentialField&) const = delete;
 		PotentialField(const PotentialField&) = delete;
 		
 		double x(size_t i) const;
@@ -31,6 +32,9 @@ class PotentialField {
 		
 		void init(double v, const Mount& mountain);
 		void calculate_laplacian();
+		
+		void aff_potential() const;
+		void aff_laplacian() const;
 	
 	private:
 		double _lambda;

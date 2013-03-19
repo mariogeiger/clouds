@@ -1,4 +1,5 @@
 #include "potential.hh"
+#include <iostream>
 using namespace std;
 
 PotentialField::PotentialField(size_t nx, size_t ny, size_t nz, double lambda)
@@ -40,29 +41,35 @@ void PotentialField::init(double v, const Mount& mountain) {
 			}
 		}
 	}
-	//! j'avais justement fait une méthode qui évite les triples for pas beau, voila comment j'aurais écris sa mais j'avoue c'est pas forcément mieux
-	for (int h = 0; h < _field.size(); ++h) {
-		size_t i, j, k;
-		Potential& p = _field.at(h, i, j, k);
-		if(z(k) <= mountain.alt(x(a), y(j)))
-			p.potential(Vec2(0.0, 0.0));
-		else
-			p.potential(Vec2(-z(k)*v/2.0, y(j)*v/2.0));
-		p.laplacian(Vec2(0.0, 0.0));
-	}
 }
 void PotentialField::calculate_laplacian() {
+	Vec2 temp(0.0, 0.0);
+	for(size_t i(1); i<_field.sizex()-1; i++) {
+		for(size_t j(1); j<_field.sizey()-1; j++) {
+			for(size_t k(1); k<_field.sizez()-1; k++) {
+				_field(i,j,k).laplacian( _field(i-1,j,k).potential() + _field(i,j-1,k).potential() + _field(i,j,k-1).potential() -6*_field(i,j,k).potential() + _field(i+1,j,k).potential() + _field(i,j+1,k).potential() + _field(i,j,k+1).potential());
+			}
+		}
+	}
+}
+
+void PotentialField::aff_potential() const {
 	for(size_t i(0); i<_field.sizex(); i++) {
 		for(size_t j(0); j<_field.sizey(); j++) {
 			for(size_t k(0); k<_field.sizez(); k++) {
-				if(i==0 || j==0 || k==0 || i==_field.sizex()-1 || j==_field.sizey()-1 || k==_field.sizez()-1) {
-					_field(i,j,k).laplacian(Vec2(-z(k)*v/2.0, y(j)*v/2.0)); //? Ils disent d'initialiser avec les condidtions de bords, mais il faut v, or on devrait pas mettre d'argument à cette méthode ?
-					//! si tu ne veux pas demander v a l'utilisateur, sauve le dans un attribut
-					//! tu ne dois pas mettre la valeur de bord dans le laplacien, tu dois calculer le laplacien comme d'hab sauf que les element hors champ tu les remplace par les valeurs du bord
-				} else {
-					_field(i,j,k).laplacian(_field(i-1,j,k).potential() + _field(i,j-1,k).potential() + _field(i,j,k-1).potential() -6*_field(i,j,k).potential() + _field(i+1,j,k).potential() + _field(i,j+1,k).potential() + _field(i,j,k+1).potential());
-				}
+				cout << i << " " << j << " " << k << " " << _field(i,j,k).potential().x() << " " << _field(i,j,k).potential().y() << endl;
 			}
+			cout << endl;
+		}
+	}
+}
+void PotentialField::aff_laplacian() const {
+	for(size_t i(0); i<_field.sizex(); i++) {
+		for(size_t j(0); j<_field.sizey(); j++) {
+			for(size_t k(0); k<_field.sizez(); k++) {
+				cout << i << " " << j << " " << k << " " << _field(i,j,k).laplacian().x() << " " << _field(i,j,k).laplacian().y() << endl;
+			}
+			cout << endl;
 		}
 	}
 }
