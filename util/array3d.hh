@@ -27,6 +27,7 @@ public:
 
 	virtual ~Array3D();
 	Array3D(const Array3D&) = delete;
+	Array3D &operator =(const Array3D<T> &) = delete;
 	
 	// redimentionne le tableau, les anciennes valeurs sont conservees
 	void resize(size_t sizex, size_t sizey, size_t sizez);
