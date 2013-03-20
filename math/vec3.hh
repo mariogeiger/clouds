@@ -4,148 +4,190 @@
 #include <iostream>
 #include <cmath>
 
-/* 
- * 3D vector for OpenGL using implicit data sharing to maximize resource usage and minimize copying.
- */
+template<typename T>
+class Vec3;
+
+typedef Vec3<float> Vec3f;
+typedef Vec3<double> Vec3d;
+
+template<typename T>
 class Vec3
 {
 private:
-	float _x, _y, _z;
+	T _x, _y, _z;
 	
 public:
 	// constructeurs
 	Vec3();
-	Vec3(float __x, float __y, float __z);
+	Vec3(T __x, T __y, T __z);
 
 	// getters et setters
-	inline float x() const { return _x; }
-	inline float y() const { return _y; }
-	inline float z() const { return _z; }
-	inline float x(float __x) { return _x = __x; }
-	inline float y(float __y) { return _y = __y; }
-	inline float z(float __z) { return _z = __z; }
+	inline T x() const { return _x; }
+	inline T y() const { return _y; }
+	inline T z() const { return _z; }
+	inline T x(T __x) { return _x = __x; }
+	inline T y(T __y) { return _y = __y; }
+	inline T z(T __z) { return _z = __z; }
 
 	// comparaison
-	bool operator ==(const Vec3 &v) const;
-	bool operator !=(const Vec3 &v) const;
+	bool operator ==(const Vec3<T> &v) const;
+	bool operator !=(const Vec3<T> &v) const;
 
 	// addition et soustraction
-	Vec3 &operator +=(const Vec3 &v);
-	Vec3 &operator -=(const Vec3 &v);
+	Vec3 &operator +=(const Vec3<T> &v);
+	Vec3 &operator -=(const Vec3<T> &v);
 	Vec3 operator -() const;
 
 	// amplification
-	Vec3 &operator *=(float k);
+	template<typename K>
+	Vec3 &operator *=(K k);
 
 	// norme
-	float lengthSquared() const;
-	float length() const;
+	T lengthSquared() const;
+	T length() const;
 
 	// produit scalaire
-	friend float dot(const Vec3 &u, const Vec3 &v);
+	template<typename U>
+	friend U dot(const Vec3<U> &u, const Vec3<U> &v);
 
 	// produit vectoriel
-	friend Vec3 cross(const Vec3 &u, const Vec3 &v);
+	template<typename U>
+	friend Vec3<U> cross(const Vec3<U> &u, const Vec3<U> &v);
 
 	// addition et soustraction
-	friend Vec3 operator +(Vec3 u, const Vec3 &v);
-	friend Vec3 operator -(Vec3 u, const Vec3 &v);
+	template<typename U>
+	friend Vec3<U> operator + (Vec3<U> u, const Vec3<U> &v);
+	template<typename U>
+	friend Vec3<U> operator - (Vec3<U> u, const Vec3<U> &v);
 
 	// amplification par un scalaire
-	friend Vec3 operator *(Vec3 u, float k);
-	friend Vec3 operator *(float k, Vec3 v);
+	template<typename U, typename K>
+	friend Vec3<U> operator * (Vec3<U> u, K k);
+	template<typename U, typename K>
+	friend Vec3<U> operator * (K k, Vec3<U> v);
 
 	// surcharge pour cout << 
-	friend std::ostream &operator <<(std::ostream &out, const Vec3 &v);
+	template<typename U>
+	friend std::ostream &operator << (std::ostream &out, const Vec3<U> &v);
 };
 
 // implementation inline
-inline Vec3::Vec3()
+template<typename T>
+inline Vec3<T>::Vec3()
+    : _x(), _y(), _z()
+{
+}
+
+template<>
+inline Vec3f::Vec3()
     : _x(0.0), _y(0.0), _z(0.0)
 {
 }
 
-inline Vec3::Vec3(float __x, float __y, float __z)
+template<>
+inline Vec3d::Vec3()
+    : _x(0.0), _y(0.0), _z(0.0)
+{
+}
+
+template<typename T>
+inline Vec3<T>::Vec3(T __x, T __y, T __z)
     : _x(__x), _y(__y), _z(__z)
 {
 }
 
-inline bool Vec3::operator ==(const Vec3 &v) const
+template<typename T>
+inline bool Vec3<T>::operator ==(const Vec3<T> &v) const
 {
     return _x == v._x && _y == v._y && _z == v._z;
 }
 
-inline bool Vec3::operator !=(const Vec3 &v) const
+template<typename T>
+inline bool Vec3<T>::operator !=(const Vec3<T> &v) const
 {
     return _x != v._x || _y != v._y || _z != v._z;
 }
 
-inline Vec3 &Vec3::operator +=(const Vec3 &v)
+template<typename T>
+inline Vec3<T> &Vec3<T>::operator +=(const Vec3<T> &v)
 {
     _x += v._x; _y += v._y; _z += v._z;
     return *this;
 }
 
-inline Vec3 &Vec3::operator -=(const Vec3 &v)
+template<typename T>
+inline Vec3<T> &Vec3<T>::operator -=(const Vec3<T> &v)
 {
     _x -= v._x; _y -= v._y; _z -= v._z;
     return *this;
 }
 
-inline Vec3 Vec3::operator -() const
+template<typename T>
+inline Vec3<T> Vec3<T>::operator -() const
 {
-    return Vec3(-_x, -_y, -_z);
+    return Vec3<T>(-_x, -_y, -_z);
 }
 
-inline Vec3 &Vec3::operator *=(float k)
+template<typename T>
+template<typename K>
+inline Vec3<T> &Vec3<T>::operator *=(K k)
 {
-    _x *= k; _y *= k; _z *= k;
-    return *this;
+	_x *= k; _y *= k; _z *= k;
+	return *this;
 }
 
-inline float Vec3::lengthSquared() const
+template<typename T>
+inline T Vec3<T>::lengthSquared() const
 {
     return _x * _x + _y * _y + _z * _z;
 }
 
-inline float Vec3::length() const
+template<typename T>
+inline T Vec3<T>::length() const
 {
     return std::sqrt(lengthSquared());
 }
 
-inline float dot(const Vec3 &u, const Vec3 &v)
+template<typename U>
+inline U dot(const Vec3<U> &u, const Vec3<U> &v)
 {
 	return u._x * v._x + u._y * v._y + u._z * v._z;
 }
 
-inline Vec3 cross(const Vec3 &u, const Vec3 &v)
+template<typename U>
+inline Vec3<U> cross(const Vec3<U> &u, const Vec3<U> &v)
 {
-	return Vec3(u._y * v._z - v._y * u._z
-	          , v._x * u._z - u._x * v._z
-	          , u._x * v._y - v._x * u._y);
+	return Vec3<U>(u._y * v._z - v._y * u._z
+	             , v._x * u._z - u._x * v._z
+	             , u._x * v._y - v._x * u._y);
 }
 
-inline Vec3 operator +(Vec3 u, const Vec3 &v)
+template<typename U>
+inline Vec3<U> operator +(Vec3<U> u, const Vec3<U> &v)
 {
 	return u += v;
 }
 
-inline Vec3 operator -(Vec3 u, const Vec3 &v)
+template<typename U>
+inline Vec3<U> operator -(Vec3<U> u, const Vec3<U> &v)
 {
 	return u -= v;
 }
 
-inline Vec3 operator *(Vec3 u, float k)
+template<typename U, typename K>
+inline Vec3<U> operator *(Vec3<U> u, K k)
 {
 	return u *= k;
 }
 
-inline Vec3 operator *(float k, Vec3 v)
+template<typename U, typename K>
+inline Vec3<U> operator *(K k, Vec3<U> v)
 {
 	return v *= k;
 }
 
-inline std::ostream &operator <<(std::ostream &out, const Vec3 &v)
+template<typename U>
+inline std::ostream &operator <<(std::ostream &out, const Vec3<U> &v)
 {
     return out << '(' << v._x << ", " << v._y << ", " << v._z << ')';
 }

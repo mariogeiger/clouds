@@ -19,6 +19,8 @@ test_vecteur2D: test_vecteur2D.o vecteur2D.o
 
 test_vec2: test_vec2.o vec2.o
 
+test_vec3: test_vec3.o
+
 test_array3d: test_array3d.o
 
 test_mount: test_mount.o mount.o

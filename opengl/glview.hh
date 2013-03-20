@@ -38,8 +38,8 @@ private:
 	static int TIMER_ID;
 	
 	// view control
-	Vec3 _origin;
-	Vec3 _right, _forward, _up;
+	Vec3f _origin;
+	Vec3f _right, _forward, _up;
 	enum class Key : uint { W= (1u << 0)
 	                      , S= (1u << 1)
 	                      , A= (1u << 2)

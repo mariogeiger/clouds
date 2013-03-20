@@ -11,7 +11,7 @@ public:
 	void rotate(float angle, float x, float y, float z);
 	float &operator ()(int i, int j);
 	float operator ()(int i, int j) const;
-	const Vec3 operator *(const Vec3 &v) const;
+	const Vec3f operator *(const Vec3f &v) const;
 	Matrix4 &operator *=(const Matrix4 &b);
 	const float *data() const;
 
@@ -44,11 +44,11 @@ inline float Matrix4::operator ()(int i, int j) const
 	return m[j][i];
 }
 
-inline const Vec3 Matrix4::operator *(const Vec3 &v) const
+inline const Vec3f Matrix4::operator *(const Vec3f &v) const
 {
-	return Vec3(m[0][0] * v.x() + m[1][0] * v.y() + m[2][0] * v.z() + m[3][0]
-	          , m[0][1] * v.x() + m[1][1] * v.y() + m[2][1] * v.z() + m[3][1]
-	          , m[0][2] * v.x() + m[1][2] * v.y() + m[2][2] * v.z() + m[3][2]);
+	return Vec3f(m[0][0] * v.x() + m[1][0] * v.y() + m[2][0] * v.z() + m[3][0]
+	           , m[0][1] * v.x() + m[1][1] * v.y() + m[2][1] * v.z() + m[3][1]
+	           , m[0][2] * v.x() + m[1][2] * v.y() + m[2][2] * v.z() + m[3][2]);
 }
 
 inline const float *Matrix4::data() const

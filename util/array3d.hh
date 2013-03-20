@@ -33,12 +33,12 @@ public:
 	void resize(size_t sizex, size_t sizey, size_t sizez);
 	
 	// retourne l'element (x, y, z). les indices doivent etre positif et ne pas depasser les tailles
-	const T &operator()(size_t x, size_t y, size_t z) const;
-	T &operator()(size_t x, size_t y, size_t z);
+	inline const T &operator()(size_t x, size_t y, size_t z) const;
+	inline T &operator()(size_t x, size_t y, size_t z);
 	
 	// retourne l'element i du tableau unidimensionnel, pratique pour appliquer une operation qui ne depend pas de la position
-	const T &operator[](size_t i) const;
-	T &operator[](size_t i);	
+	inline const T &operator[](size_t i) const;
+	inline T &operator[](size_t i);	
 	
 	// retourne l'element i du tableau et modifie les referances x, y, z avec les indices de l'element retourne
 	const T &at(size_t i, size_t &x, size_t &y, size_t &z) const;
