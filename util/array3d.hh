@@ -33,12 +33,20 @@ public:
 	void resize(size_t sizex, size_t sizey, size_t sizez);
 	
 	// retourne l'element (x, y, z). les indices doivent etre positif et ne pas depasser les tailles
-	inline const T &operator()(size_t x, size_t y, size_t z) const;
-	inline T &operator()(size_t x, size_t y, size_t z);
+	const T &at(size_t x, size_t y, size_t z) const;
+	T &at(size_t x, size_t y, size_t z);
+
+	// version avec operateur
+	const T &operator()(size_t x, size_t y, size_t z) const;
+	T &operator()(size_t x, size_t y, size_t z);
 	
 	// retourne l'element i du tableau unidimensionnel, pratique pour appliquer une operation qui ne depend pas de la position
-	inline const T &operator[](size_t i) const;
-	inline T &operator[](size_t i);	
+	const T &at(size_t i) const;
+	T &at(size_t i);
+
+	// version avec operateur
+	const T &operator[](size_t i) const;
+	T &operator[](size_t i);	
 	
 	// retourne l'element i du tableau et modifie les referances x, y, z avec les indices de l'element retourne
 	const T &at(size_t i, size_t &x, size_t &y, size_t &z) const;
@@ -132,31 +140,55 @@ void Array3D<T>::resize(size_t sx, size_t sy, size_t sz)
 }
 
 template<typename T>
-const T &Array3D<T>::operator()(size_t x, size_t y, size_t z) const
+const T &Array3D<T>::at(size_t x, size_t y, size_t z) const
 {
 	checkXYZ(x, y, z, _sx, _sy, _sz);
 	return _d[xyz2i(x, y, z, _sx, _sy, _sz)];
+}
+
+template<typename T>
+T &Array3D<T>::at(size_t x, size_t y, size_t z)
+{
+	checkXYZ(x, y, z, _sx, _sy, _sz);
+	return _d[xyz2i(x, y, z, _sx, _sy, _sz)];
+}
+
+template<typename T>
+const T &Array3D<T>::operator()(size_t x, size_t y, size_t z) const
+{
+	return at(x, y, z);
 }
 
 template<typename T>
 T &Array3D<T>::operator()(size_t x, size_t y, size_t z)
 {
-	checkXYZ(x, y, z, _sx, _sy, _sz);
-	return _d[xyz2i(x, y, z, _sx, _sy, _sz)];
+	return at(x, y, z);
+}
+
+template<typename T>
+const T &Array3D<T>::at(size_t i) const
+{
+	checkI(i, _si);
+	return _d[i];
+}
+
+template<typename T>
+T &Array3D<T>::at(size_t i)
+{
+	checkI(i, _si);
+	return _d[i];
 }
 
 template<typename T>
 const T &Array3D<T>::operator[](size_t i) const
 {
-	checkI(i, _si);
-	return _d[i];
+	return at(i);
 }
 
 template<typename T>
 T &Array3D<T>::operator[](size_t i)
 {
-	checkI(i, _si);
-	return _d[i];
+	return at(i);
 }
 
 template<typename T>

@@ -27,5 +27,7 @@ test_mount: test_mount.o mount.o
 
 test_potential: test_potential.o potential.o mount.o vec2.o
 
+test_sky: test_sky.o sky.o
+
 test_gl: test_gl.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o sky30.o
 
