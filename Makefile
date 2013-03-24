@@ -3,14 +3,14 @@
 CXX = g++
 CC = g++
 
-CXXFLAGS = `wx-config --cxxflags` -std=c++0x -I math -I opengl -I images -I util -I physics
-LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
-#CXXFLAGS = -std=c++11 -I math -I opengl -I images -I util -I physics
-#LDLIBS   = 
+#CXXFLAGS = `wx-config --cxxflags` -std=c++0x -I math -I opengl -I images -I util -I physics
+#LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
+CXXFLAGS = -std=c++0x -I math -I opengl -I images -I util -I physics
+LDLIBS   = 
 
 VPATH=opengl math images util physics
 
-all: test_vecteur2D test_vec2 test_array3d test_mount test_potential test_gl
+all: test_vecteur2D test_vec2 test_array3d test_mount test_potential
 
 clean:
 	rm -f *.o

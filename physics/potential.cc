@@ -32,7 +32,7 @@ void PotentialField::init(double v, const Mount& mountain) {
 	for(size_t i(0); i<_field.sizex(); i++) {
 		for(size_t j(0); j<_field.sizey(); j++) {
 			for(size_t k(0); k<_field.sizez(); k++) {
-				if(z(k) <= mountain.alt(x(i), y(j))) {
+				if(z(k) <= mountain.alt(i, j)) {
 					_field(i,j,k).potential(Vec2(0.0, 0.0));
 				} else {
 					_field(i,j,k).potential(Vec2(-z(k)*v/2.0, y(j)*v/2.0));
@@ -43,14 +43,40 @@ void PotentialField::init(double v, const Mount& mountain) {
 	}
 }
 void PotentialField::calculate_laplacian() {
-	Vec2 temp(0.0, 0.0);
 	for(size_t i(1); i<_field.sizex()-1; i++) {
 		for(size_t j(1); j<_field.sizey()-1; j++) {
 			for(size_t k(1); k<_field.sizez()-1; k++) {
-				_field(i,j,k).laplacian( _field(i-1,j,k).potential() + _field(i,j-1,k).potential() + _field(i,j,k-1).potential() -6*_field(i,j,k).potential() + _field(i+1,j,k).potential() + _field(i,j+1,k).potential() + _field(i,j,k+1).potential());
+				//if(z(k) <= mountain.alt(i, j)) {
+				//	_field(i,j,k).laplacian( Vec2(0.0, 0.0) );
+				//} else {
+					_field(i,j,k).laplacian(finite_diff(i,j,k));
+				//}
 			}
 		}
 	}
+}
+double PotentialField::error() const {
+	double sum(0.0);
+	for(size_t i(0); i<_field.sizex(); i++) {
+		for(size_t j(0); j<_field.sizey(); j++) {
+			for(size_t k(0); k<_field.sizez(); k++) {
+				sum += _field(i,j,k).laplacian().square_norm();
+			}
+		}
+	}
+	return sum;
+}
+void PotentialField::iteration(const double epsilon) {
+	for(size_t i(1); i<_field.sizex()-1; i++) {
+		for(size_t j(1); j<_field.sizey()-1; j++) {
+			for(size_t k(1); k<_field.sizez()-1; k++) {
+				_field(i,j,k).potential(_field(i,j,k).potential() + epsilon*finite_diff(i,j,k));
+			}
+		}
+	}
+}
+Vec2 PotentialField::finite_diff(const size_t i, const size_t j, const size_t k) const {
+	return _field(i-1,j,k).potential() + _field(i,j-1,k).potential() + _field(i,j,k-1).potential() -6*_field(i,j,k).potential() + _field(i+1,j,k).potential() + _field(i,j+1,k).potential() + _field(i,j,k+1).potential();
 }
 
 void PotentialField::aff_potential() const {

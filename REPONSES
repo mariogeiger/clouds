@@ -19,7 +19,14 @@
 [Question P3.4] Quels opérateurs avez vous introduits ?
 	Amplification par un scalaire, addition usuelle, soustraction (ces 3 aussi en auto-affectation), affectation, comparaison (== et !=), opposé, produit scalaire.
 
-[Question P6.1]  A ce stade, quels sont les attributs, méthodes et constructeurs de votre classe ChampPotentiel ?
+[Question P6.1] A ce stade, quels sont les attributs, méthodes et constructeurs de votre classe ChampPotentiel ?
+	Cette classe comprend 2 attributs (privés bien sûr) : le tableau en 3D (Array3D) de Potentiels et la longueur de l'arrête de ces cubes. Cela permet l'utilisation de la classe Array3D. On implémente un constructeur qui prend 4 arguments pour les trois dimensions en cubes unité de notre champ et la largeur le ces cubes (lambda). On ne met pas de constructeur par défaut, et on supprime le constructeur de copie et l'opérateur d'affectation, qui sont superflus. On ajoute trois méthodes qui permettent de passer des coordonnées en cubes unité aux dimensions réelles : double x(size_t i), double y(size_t j), double z(size_t k).
 	
+[Question P7.1] ? Dans votre conception, la méthode iteration est-elle public, protected ou private ?
+	Elle est protected : on n'aura pas besoin de l'utiliser depuis l'extérieur de la classe, on ne l'appelle que dans la méthode solve. Mais si on définit plus tard des classes qui héritent de la classe PotentialField, il pourra être utile qu'elle soit transmise.
+	
+[Question P7.2] Dans votre conception, comment/où est représenté le paramètre ε de l'équation (6) ?
+	C'est un argument de la méthode. On devra le mettre en argument de la méthode solve, qui appellera la méthole iteration.
 
 //Question à vérifier : 3.1
+//(7.1 ? Je pense que c'est bien de faire comme ça, même si eux ne mettent pas epsilon dans les arguments de la méthode solve. Mais qu'il soit un attribut n'a pas de sens, on ne peut pas en faire une variable globale, et on ne veut pas coder en dur... une autre idée ?)

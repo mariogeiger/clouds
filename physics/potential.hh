@@ -22,7 +22,6 @@ class Potential {
 class PotentialField {
 	public:
 		PotentialField(size_t nx, size_t ny, size_t nz, double lambda);
-		PotentialField() = delete;
 		PotentialField operator=(const PotentialField&) const = delete;
 		PotentialField(const PotentialField&) = delete;
 		
@@ -39,5 +38,9 @@ class PotentialField {
 	private:
 		double _lambda;
 		Array3D<Potential> _field;
+		
+		Vec2 finite_diff(const size_t i, const size_t j, const size_t k) const;
+		double error() const;
+		void iteration(const double epsilon);
 };
 #endif
