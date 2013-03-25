@@ -10,7 +10,7 @@ LDLIBS   =
 
 VPATH=opengl math images util physics
 
-all: test_vecteur2D test_vec2 test_array3d test_mount test_potential
+all: test_vecteur2D test_vec2 test_array3d test_mount test_potential test_laplacian
 
 clean:
 	rm -f *.o
@@ -26,6 +26,8 @@ test_array3d: test_array3d.o
 test_mount: test_mount.o mount.o
 
 test_potential: test_potential.o potential.o mount.o vec2.o
+
+test_laplacian: test_laplacian.o potential.o mount.o vec2.o
 
 test_sky: test_sky.o sky.o
 
