@@ -3,8 +3,7 @@
 	
 [Question P3.1] Avez-vous ajouté un constructeur de copie ? Pourquoi (justifiez votre choix) ?
 	Non, celui par défaut suffit, car il n'y a pas de pointeurs dans les attributs.
-	//EDIT : Oui, il peut servir lorsqu'on aura de nombreux vecteurs à manipuler. <= Comment ?
-	
+
 [Question P3.2] Pourquoi, contrairement à ce qui est trop souvent fait, l'écriture des deux premiers constructeurs avec une seule méthode en utilisant des valeurs par défaut aux arguments n'est-elle pas une très bonne idée ?
 	Il est préférable de définir un autre constructeur (par défaut), 
 	qui initialise les attributs aux valeurs (0.0 0.0).
@@ -27,6 +26,13 @@
 	
 [Question P7.2] Dans votre conception, comment/où est représenté le paramètre ε de l'équation (6) ?
 	C'est un argument de la méthode. On devra le mettre en argument de la méthode solve, qui appellera la méthole iteration.
+
+[Question P8.1]  ? Que vous inspire le paragraphe précédent ? Cela introduit-il d'autres classe ? Cela modifie-t-il votre conception précédente ? Si oui, comment et pourquoi ?
+	Les classes ChampPotentiels et Ciel sont des points communs, il serait aventageux de créer une super classe dont les deux hériteraient. 
+	WorldCube<T> a deux attributs protected, un conteneur 3d (Array3D) et lambda, un constructeur (nx,ny,nz,lambda) et trois methodes iToX, jToY et kToZ
+
+[Question P8.2] Parmi les grandeurs citées ci-dessus, lesquelles représentez vous sous forme d'attributs et lesquelles sous forme de méthodes ?
+	En en ayant un maximum en attribut sela évite de devoir en recalculer au fur et à mesure. Pour l'instant elles sont toutes en attribut et accéssibles à l'aide de getters
 
 //Question à vérifier : 3.1
 //(7.1 ? Je pense que c'est bien de faire comme ça, même si eux ne mettent pas epsilon dans les arguments de la méthode solve. Mais qu'il soit un attribut n'a pas de sens, on ne peut pas en faire une variable globale, et on ne veut pas coder en dur... une autre idée ?)

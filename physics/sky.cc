@@ -26,12 +26,11 @@ void CubedAir::initialize(double x, double y, double z
 }
 
 Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
-	Array3D<CubedAir>(nx, ny, nz),
-	_lambda(lambda),
+	WorldCube<CubedAir>(nx, ny, nz, lambda),
 	_plainEnthalpy(0.0),
 	_bernouilliConstant(0.0)
 {
-	for (int i = 0; i < size(); ++i) at(i).setWindSpeedSquared(windSpeed * windSpeed);
+	for (int i = 0; i < _d.size(); ++i) _d[i].setWindSpeedSquared(windSpeed * windSpeed);
 }
 
 void Sky::initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity)
@@ -39,8 +38,8 @@ void Sky::initialize(double plainTemperature, double plainPressure, double plain
 	_plainEnthalpy = 7.0 / 2.0 * Physique::R / Physique::airMolecularWeight * plainTemperature;
 	_bernouilliConstant = 0.5 * plainWindSpeed * plainWindSpeed + _plainEnthalpy;
 	
-	for(size_t i = 0; i < sizex(); ++i)
-	for(size_t j = 0; j < sizey(); ++j)
-	for(size_t k = 0; k < sizez(); ++k)
-		at(i, j, k).initialize(iToX(i), jToY(j), kToZ(k), plainTemperature, plainPressure, humidity, _plainEnthalpy, _bernouilliConstant);
+	for(size_t i = 0; i < sizei(); ++i)
+	for(size_t j = 0; j < sizej(); ++j)
+	for(size_t k = 0; k < sizek(); ++k)
+		_d(i, j, k).initialize(iToX(i), jToY(j), kToZ(k), plainTemperature, plainPressure, humidity, _plainEnthalpy, _bernouilliConstant);
 }

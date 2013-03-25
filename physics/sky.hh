@@ -2,7 +2,7 @@
 #define __SKY_H__
 
 #include "constants.hh"
-#include "array3d.hh"
+#include "worldcube.hh"
 
 class CubedAir {
 public:
@@ -30,7 +30,7 @@ private:
 	double _liquidState; // > 1  => liquid
 };
 
-class Sky : public Array3D<CubedAir> {
+class Sky : public WorldCube<CubedAir> {
 public:
 	Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed);
 
@@ -39,25 +39,9 @@ public:
 	
 	void initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity);
 
-	double iToX(size_t i) const;
-	double jToY(size_t j) const;
-	double kToZ(size_t k) const;
-
 private:
-	double _lambda;
-	
 	double _plainEnthalpy;
 	double _bernouilliConstant;
 };
-
-inline double Sky::iToX(size_t i) const {
-	return i * _lambda;
-}
-inline double Sky::jToY(size_t j) const {
-	return (j - (sizey() - 1) / 2.0) * _lambda;
-}
-inline double Sky::kToZ(size_t k) const {
-	return k * _lambda;
-}
 
 #endif
