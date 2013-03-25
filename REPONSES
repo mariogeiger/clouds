@@ -27,12 +27,16 @@
 [Question P7.2] Dans votre conception, comment/où est représenté le paramètre ε de l'équation (6) ?
 	C'est un argument de la méthode. On devra le mettre en argument de la méthode solve, qui appellera la méthole iteration.
 
+[Question P7.3] ? Dans votre conception, les méthodes resolution et vitesse sont-elles public, protected ou private ?
+	Elles sont public. La méthode solve aura besoin d'être appelée depuis la partie principale du programme, de même que la méthode wind_speed. Par contre, les méthodes iteration, calculate_laplacian, finite_diff et error sont privées, car elles en doivent pas être appelées depuis l'extérieur de la classe. Elles seront appelées depuis la méthode solve, qui elle est publique.
+
 [Question P8.1]  ? Que vous inspire le paragraphe précédent ? Cela introduit-il d'autres classe ? Cela modifie-t-il votre conception précédente ? Si oui, comment et pourquoi ?
 	Les classes ChampPotentiels et Ciel sont des points communs, il serait aventageux de créer une super classe dont les deux hériteraient. 
 	WorldCube<T> a deux attributs protected, un conteneur 3d (Array3D) et lambda, un constructeur (nx,ny,nz,lambda) et trois methodes iToX, jToY et kToZ
 
 [Question P8.2] Parmi les grandeurs citées ci-dessus, lesquelles représentez vous sous forme d'attributs et lesquelles sous forme de méthodes ?
 	En en ayant un maximum en attribut sela évite de devoir en recalculer au fur et à mesure. Pour l'instant elles sont toutes en attribut et accéssibles à l'aide de getters
+
 
 //Question à vérifier : 3.1
 //(7.1 ? Je pense que c'est bien de faire comme ça, même si eux ne mettent pas epsilon dans les arguments de la méthode solve. Mais qu'il soit un attribut n'a pas de sens, on ne peut pas en faire une variable globale, et on ne veut pas coder en dur... une autre idée ?)
