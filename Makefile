@@ -1,12 +1,9 @@
-#CXX = g++-4.6
-#CC = g++-4.6
-CXX = g++
-CC = g++
+CXX = g++-4.7
+CC = g++-4.7
 
-#CXXFLAGS = `wx-config --cxxflags` -std=c++0x -I math -I opengl -I images -I util -I physics
-#LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
-CXXFLAGS = -std=c++0x -I math -I opengl -I images -I util -I physics
-LDLIBS   = 
+
+CXXFLAGS = `wx-config --cxxflags` -std=c++11 -I math -I opengl -I images -I util -I physics
+LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
 
 VPATH=opengl math images util physics
 

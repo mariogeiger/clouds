@@ -4,6 +4,7 @@
 #include "array3d.hh"
 #include "vec2.hh"
 #include "mount.hh"
+#include "worldcube.hh"
 #include <array>
 
 class Potential {
@@ -16,19 +17,13 @@ class Potential {
 	private :
 		Vec2 _potential;
 		Vec2 _laplacian;
-	//! cette ligne donne l'acces aux attributs depuis la classe PotentialField (http://en.wikipedia.org/wiki/Friend_class) à toi de voir
-	//friend class PotentialField;
 };
 
-class PotentialField {
+class PotentialField:public WorldCube<Potential> {
 	public:
 		PotentialField(size_t nx, size_t ny, size_t nz, double lambda);
 		PotentialField operator=(const PotentialField&) = delete;
 		PotentialField(const PotentialField&) = delete;
-		
-		double x(size_t i) const;
-		double y(size_t j) const;
-		double z(size_t k) const;
 		
 		void init(const double v, const Mount& mountain);
 		
@@ -43,13 +38,10 @@ class PotentialField {
 		void calculate_laplacian(const Mount& mountain);
 		
 	private:
-		double _lambda;
 		double _v;
-		Array3D<Potential> _field;
-		
 		
 		Vec2 finite_diff(const size_t i, const size_t j, const size_t k) const;
 		double error() const;
-		void iteration(const double epsilon);
+		void iteration(const double epsilon, const Mount& mountain);
 };
 #endif

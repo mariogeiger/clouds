@@ -3,8 +3,8 @@
 
 class Mount {
 	public :
-		Mount(const double& x0, const double& y0, const double& H, const double& sigma_x, const double& sigma_y);
-		double alt(const double& x, const double& y) const;
+		Mount(double x0, double y0, double H, double sigma_x, double sigma_y);
+		double alt(double x, double y) const;
 	private :
 		double _x0;
 		double _y0;
