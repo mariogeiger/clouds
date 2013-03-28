@@ -3,6 +3,7 @@
 
 #include "constants.hh"
 #include "worldcube.hh"
+#include "potential.hh"
 
 class CubedAir {
 public:
@@ -33,9 +34,7 @@ private:
 class Sky : public WorldCube<CubedAir> {
 public:
 	Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed);
-
-	void resize(size_t sizex, size_t sizey, size_t sizez) = delete;
-	CubedAir *data() = delete;
+	explicit Sky(const PotentialField& pot);
 	
 	void initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity);
 

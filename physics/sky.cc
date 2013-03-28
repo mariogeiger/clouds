@@ -33,6 +33,15 @@ Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
 	for (int i = 0; i < _d.size(); ++i) _d[i].setWindSpeedSquared(windSpeed * windSpeed);
 }
 
+Sky::Sky(const PotentialField& pot) :
+	WorldCube<CubedAir>(pot.sizei(), pot.sizej(), pot.sizek(), pot.lambda())
+{
+	for (size_t i = 0; i < sizei(); ++i)
+	for (size_t j = 0; j < sizej(); ++j)
+	for (size_t k = 0; k < sizek(); ++k)
+		pot.wind_speed(i, j, k);
+}
+
 void Sky::initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity)
 {
 	_plainEnthalpy = 7.0 / 2.0 * Physique::R / Physique::airMolecularWeight * plainTemperature;

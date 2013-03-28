@@ -1,13 +1,12 @@
-CXX = g++-4.7
-CC = g++-4.7
-
+CXX = g++
+CC = g++
 
 CXXFLAGS = `wx-config --cxxflags` -std=c++11 -I math -I opengl -I images -I util -I physics
 LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
 
 VPATH=opengl math images util physics
 
-all: test_vecteur2D test_vec2 test_array3d test_mount test_potential test_laplacian
+all: test_vecteur2D test_vec2 test_array3d test_mount test_potential test_laplacian test_sky test_gl
 
 clean:
 	rm -f *.o
@@ -26,7 +25,7 @@ test_potential: test_potential.o potential.o mount.o vec2.o
 
 test_laplacian: test_laplacian.o potential.o mount.o vec2.o
 
-test_sky: test_sky.o sky.o
+test_sky: test_sky.o sky.o potential.o vec2.o mount.o
 
 test_gl: test_gl.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o sky30.o
 

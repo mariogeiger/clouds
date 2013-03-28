@@ -23,6 +23,7 @@ GLView::GLView(wxFrame* parent, int* args)
 	, _timer(new wxTimer(this, TIMER_ID))
 	, _prog(new Shader())
 	, _cloud(new Cloud())
+	, _skybox(new Skybox())
 	, _pressed(0x0)
 	, _origin(0.0, -5.0, 0.0)
 	, _right(1.0, 0.0, 0.0)
@@ -132,13 +133,13 @@ void GLView::initGL()
 	_cloud->setLayerCount(20);
 	_cloud->setLambda(0.2);
 	
-	//_skybox = new Skybox();
-/*	_skybox->loadTexture(0, 1024, 1024, posxjpg);
-	_skybox->loadTexture(1, 1024, 1024, negxjpg);
-	_skybox->loadTexture(2, 1024, 1024, posyjpg);
-	_skybox->loadTexture(3, 1024, 1024, negyjpg);
-	_skybox->loadTexture(4, 1024, 1024, poszjpg);
-	_skybox->loadTexture(5, 1024, 1024, negzjpg);*/
+	_skybox->init();
+	_skybox->loadTexture(1, posx_jpg_size, posx_jpg);
+	_skybox->loadTexture(0, negx_jpg_size, negx_jpg);
+	_skybox->loadTexture(2, posy_jpg_size, posy_jpg);
+	_skybox->loadTexture(3, negy_jpg_size, negy_jpg);
+	_skybox->loadTexture(4, posz_jpg_size, posz_jpg);
+	_skybox->loadTexture(5, negz_jpg_size, negz_jpg);
 
 	wxSizeEvent evt;
 	resized(evt);
@@ -179,7 +180,7 @@ void GLView::render(wxPaintEvent& evt)
 			, _up.x(), _up.y(), _up.z());
 
 
-	//_skybox->draw();
+	_skybox->draw();
 
 
 	glEnable(GL_DEPTH_TEST);

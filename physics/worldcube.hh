@@ -22,6 +22,8 @@ public:
 	size_t sizej() const;
 	size_t sizek() const;
 
+	double lambda() const;
+	
 protected:
 	Array3D<T> _d;
 	double _lambda;
@@ -60,6 +62,10 @@ size_t WorldCube<T>::sizej() const {
 template<typename T>
 size_t WorldCube<T>::sizek() const {
 	return _d.sizez();
+}
+template<typename T>
+double WorldCube<T>::lambda() const {
+	return _lambda;
 }
 
 #endif
