@@ -42,11 +42,11 @@ void Texture::loadTexture(const wxImage &image, GLenum target, int option)
 	// 1 (byte-alignment)
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	
-	GLenum texParameterTarget = target >= GL_TEXTURE_CUBE_MAP_POSITIVE_X && target <= GL_TEXTURE_CUBE_MAP_NEGATIVE_Z ? GL_TEXTURE_CUBE_MAP : target;
-
 	/* -----------------------------------------------------------------
 	 * Paramètres pour la texture
 	 * -------------------------------------------------------------- */
+	GLenum texParameterTarget = target >= GL_TEXTURE_CUBE_MAP_POSITIVE_X && target <= GL_TEXTURE_CUBE_MAP_NEGATIVE_Z ? GL_TEXTURE_CUBE_MAP : target;
+
 	if (option & Mipmap) {
 	    glHint(GL_GENERATE_MIPMAP_HINT_SGIS, GL_NICEST);
 		glTexParameteri(texParameterTarget, GL_GENERATE_MIPMAP_SGIS, GL_TRUE);

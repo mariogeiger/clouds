@@ -25,10 +25,10 @@ GLView::GLView(wxFrame* parent, int* args)
 	, _cloud(new Cloud())
 	, _skybox(new Skybox())
 	, _pressed(0x0)
-	, _origin(0.0, -5.0, 0.0)
+	, _origin(0.0, 0.0, 0.0)
 	, _right(1.0, 0.0, 0.0)
-	, _forward(0.0, 1.0, 0.0)
-	, _up(0.0, 0.0, 1.0)
+	, _forward(0.0, 0.0, -1.0)
+	, _up(0.0, 1.0, 0.0)
 {
 }
 
@@ -116,10 +116,10 @@ void GLView::initGL()
 			for (int z = 0; z < 16; ++z) {
 				GLuint voxel = 0x00000000; // ABGR
 				if ((x-5)*(x-5) + (y-5)*(y-5) + (z-5)*(z-5) < 20) {
-					voxel += (rand() % 0x100) * 0x01000000;
-					voxel += (rand() % 0x100) * 0x00010000;
-					voxel += (rand() % 0x100) * 0x00000100;
-					voxel += (rand() % 0x100) * 0x00000001;
+					voxel += (rand() % 0x100) * 0x01000000; // alpha
+					voxel += (rand() % 0x001) * 0x00010000; // R
+					voxel += (rand() % 0x001) * 0x00000100; // G
+					voxel += (rand() % 0x100) * 0x00010101; // B
 				}
 				if (x == 15) voxel |= 0x200000FF;
 				if (y == 15) voxel |= 0x2000FF00;
@@ -130,12 +130,12 @@ void GLView::initGL()
 	}
 	_cloud->init();
 	_cloud->setVision(1.0, 5.0);
-	_cloud->setLayerCount(20);
+	_cloud->setLayerCount(50);
 	_cloud->setLambda(0.2);
 	
 	_skybox->init();
-	_skybox->loadTexture(1, posx_jpg_size, posx_jpg);
-	_skybox->loadTexture(0, negx_jpg_size, negx_jpg);
+	_skybox->loadTexture(0, posx_jpg_size, posx_jpg);
+	_skybox->loadTexture(1, negx_jpg_size, negx_jpg);
 	_skybox->loadTexture(2, posy_jpg_size, posy_jpg);
 	_skybox->loadTexture(3, negy_jpg_size, negy_jpg);
 	_skybox->loadTexture(4, posz_jpg_size, posz_jpg);
@@ -384,3 +384,7 @@ void GLView::keyReleased(wxKeyEvent& event)
 	event.Skip();
 }
 
+void GLView::setLayerCount(long layerCount)
+{
+	_cloud->setLayerCount(static_cast<int>(layerCount));
+}

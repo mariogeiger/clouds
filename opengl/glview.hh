@@ -22,12 +22,12 @@ public:
 	void resized(wxSizeEvent& evt);
 	void render(wxPaintEvent& evt);
 
-	// EVENTS
 	void timerElapsed(wxTimerEvent& event);
 	void mouseMoved(wxMouseEvent& event);
 	void keyPressed(wxKeyEvent& event);
 	void keyReleased(wxKeyEvent& event);
-	
+
+	void setLayerCount(long layerCount);
 private:
 	wxGLContext *_context;
 	Shader *_prog;

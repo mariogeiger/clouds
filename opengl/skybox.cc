@@ -34,10 +34,10 @@ void Skybox::loadTexture(int faceId, unsigned int size, const unsigned char *dat
 {
 	wxMemoryInputStream input(data, size);
 	glBindTexture(GL_TEXTURE_CUBE_MAP_POSITIVE_X + faceId, textures[faceId]);
-	Texture::loadTexture(input, GL_TEXTURE_CUBE_MAP_POSITIVE_X + faceId, Texture::InvertedY | Texture::LinearFiltering | Texture::Mipmap);
-	//glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	//glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-	//glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+	Texture::loadTexture(input, GL_TEXTURE_CUBE_MAP_POSITIVE_X + faceId, Texture::LinearFiltering);
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_REPEAT);
 }
 
 void Skybox::init()
@@ -54,6 +54,7 @@ void Skybox::init()
 
 void Skybox::draw()
 {
+	glPushAttrib(GL_ENABLE_BIT);
 	glEnable(GL_TEXTURE_CUBE_MAP);
 	glActiveTexture(GL_TEXTURE0);
 	
@@ -94,19 +95,20 @@ void Skybox::draw()
         -1.0, +1.0, +1.0,
         -1.0, +1.0, -1.0
     };
-    
-    _program.bind();
-    glEnableClientState(GL_VERTEX_ARRAY);
-    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-    glVertexPointer(3, GL_FLOAT, 0, vertices);
-    glClientActiveTexture(GL_TEXTURE0);
-    glTexCoordPointer(3, GL_FLOAT, 0, vertices);
-    
+
+	_program.bind();
+	glEnableClientState(GL_VERTEX_ARRAY);
+	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+	glVertexPointer(3, GL_FLOAT, 0, vertices);
+	glClientActiveTexture(GL_TEXTURE0);
+	glTexCoordPointer(3, GL_FLOAT, 0, vertices);
+
 	glDepthMask(GL_FALSE);
 	glDrawArrays(GL_QUADS, 0, 24);
 	glDepthMask(GL_TRUE);
     
-    glDisableClientState(GL_VERTEX_ARRAY);
-    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-    _program.release();
+	//glDisableClientState(GL_VERTEX_ARRAY);
+	//glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+	_program.release();
+	glPopAttrib();
 }
