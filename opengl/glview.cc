@@ -19,7 +19,7 @@ END_EVENT_TABLE()
 
 GLView::GLView(wxFrame* parent, int* args)
 	: wxGLCanvas(parent, wxID_ANY, args, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE)
-	, _context(0)
+	, _context(nullptr)
 	, _timer(new wxTimer(this, TIMER_ID))
 	, _prog(new Shader())
 	, _cloud(new Cloud())
@@ -71,8 +71,6 @@ void GLView::initGL()
 	//cout << "exts : " << glGetString(GL_EXTENSIONS) << endl;
 
 	glClearColor(0.0, 0.0, 0.0, 1.0);
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-	//glEnable(GL_COLOR_MATERIAL);
 	
 	_prog->init();
 	_prog->addVertexSourceCode(vsrc);
@@ -99,7 +97,6 @@ void GLView::initGL()
 	// Texture 2
 	glGenTextures(1, &_tex2);
 	glBindTexture(GL_TEXTURE_2D, _tex2);
-	//Texture::loadTexture(wxString("grass.png", wxConvLibc), GL_TEXTURE_2D, GL_LINEAR, GL_CLAMP_TO_EDGE);
 	wxMemoryInputStream input(posy_jpg, posy_jpg_size);
 	Texture::loadTexture(input, GL_TEXTURE_2D, Texture::InvertedY | Texture::LinearFiltering | Texture::Mipmap);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
