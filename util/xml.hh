@@ -5,13 +5,14 @@
 
 /***********************************************************************
  * La classe XmlNode ne fournit qu'un parsage très limité du XML.
- * - le contenu n'est pas mélangeable (i.e. <text>On ne peut <b>pas</b> écrire sa</text>)
+ * - le contenu n'est pas mélangeable (i.e. <text>On ne peut <b>pas</b> parser sa</text>)
  * - pas d'attributs                  (i.e. <text taille="50">Erreur !</text>)
  * - pas d'espaces dans les balises   (i.e. <text>Ceci fera une erreur</ text>)
- * - pas de commentaires
- * - pas d'entête
+ * - supporte ISO-8859-1 et UTF-8 seulement, par défaut UTF-8
  * 
- * Exemple d'un contenu XML supporté
+ * Exemple d'un contenu XML supporté :
+ * <?xml version="1.0" encoding="UTF-8"?>
+ * <!-- on peut mettre des commentaires après l'entête -->
  * <objets>
  *   <livre>
  *     <titre>Astérix chez les Belges</titre>
@@ -33,7 +34,9 @@ class XmlExeption
 public:
 	typedef enum Type {
 		StartTagExpected,
-		EndTagExpected
+		EndTagExpected,
+		OpenFile,
+		BadComment
 	} Types;
 
 	XmlExeption(Types type, const wxString& message);
@@ -49,9 +52,14 @@ class XmlNode
 {
 public:
 	XmlNode();
+	
+	// create a node with the content of the root node (NO header, NO comment)
 	XmlNode(const wxString& content);
 	XmlNode(const XmlNode &parent, const wxString& name, const wxString& content);
 	
+	// read the content of the current node to extract the next node
+	// modify the current content
+	// return an invalid node if the current content is empty
 	XmlNode nextNode();
 
 	inline bool isValid() const;
@@ -59,6 +67,9 @@ public:
 	inline const wxString& name() const;
 	inline const wxString& fullName() const;
 	inline const wxString& content() const;
+	
+	// open an XML file and try to read the header encoding to create a new root node
+	static XmlNode fromFile(const wxString& fileName);
 private:
 	wxString _name;
 	wxString _fullName;

@@ -24,15 +24,15 @@ int main()
     , wxConvUTF8);
 	
 	try {
-		XmlNode root(str);
+		XmlNode root = XmlNode::fromFile(wxT("test.xml"));
 		XmlNode node = root.nextNode(); // main node
 		if (node.isValid()) {
-			cout << "Main node name : " << node.fullName().ToAscii() << endl;
+			cout << "Main node name : " << node.fullName().mb_str(wxConvLocal) << endl << endl;
 			XmlNode n = node.nextNode();
 			while (n.isValid()) {
-				cout << "Node name : " << n.fullName().ToAscii() << endl;
-				cout << "Node content : " << n.content().ToAscii() << endl;
-				cout << "Rest of content : " << node.content().ToAscii() << endl;
+				cout << "Node name : " << n.fullName().mb_str(wxConvLocal) << endl;
+				cout << "Node content : " << n.content().mb_str(wxConvLocal) << endl;
+				cout << "Rest of content : " << node.content().mb_str(wxConvLocal) << endl << endl;
 				n = node.nextNode();
 			}
 		} else {
@@ -40,6 +40,6 @@ int main()
 		}
 	} catch (const XmlExeption& e) {
 		cout << "there is an exeption !" << endl;
-		cout << e.message().ToAscii() << endl;
+		cout << e.message().mb_str(wxConvLocal) << endl;
 	}
 }
