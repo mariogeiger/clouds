@@ -1,45 +1,42 @@
 #include "xml.hh"
 #include <iostream>
-#define _(l) #l
+#include <sstream>
 
 using namespace std;
 
+class Test : public XmlReader {
+public:
+	virtual bool startTagParsed(const std::string& tagname) {
+		cout << "start tag : \"" << tagname << "\"" << endl;
+		return true;
+	}
+	virtual bool emptyTagParsed(const std::string& tagname) {
+		cout << "empty tag : \"" << tagname << "\"" << endl;
+		return true;
+	}
+	virtual bool endTagParsed(const std::string& tagname) {
+		cout << "end tag : \"" << tagname << "\"" << endl;
+		return true;
+	}
+	virtual bool contentParsed(const std::string& content) {
+		cout << "content : \"" << content << "\"" << endl;
+		return true;
+	}
+	virtual bool commentParsed(const std::string& comment) {
+		cout << "comment : \"" << comment << "\"" << endl;
+		return true;
+	}
+};
+
 int main()
 {
-	wxString str(_(
-	<objets>
-		<livre>
-			<titre>Astérix chez les Belges</titre>
-			<auteur>René Goscinny</auteur>
-			<auteur>Albert Uderzo</auteur>
-		</livre>
-		<poupée_russe>
-			<poupée_russe>
-				<poupée_russe>
-					C'est une poupée, qui dit non, non, noooooon
-				</poupée_russe>
-			</poupée_russe>
-		</poupée_russe>
-	</objets>)
-    , wxConvUTF8);
-	
-	try {
-		XmlNode root = XmlNode::fromFile(wxT("test.xml"));
-		XmlNode node = root.nextNode(); // main node
-		if (node.isValid()) {
-			cout << "Main node name : " << node.fullName().mb_str(wxConvLocal) << endl << endl;
-			XmlNode n = node.nextNode();
-			while (n.isValid()) {
-				cout << "Node name : " << n.fullName().mb_str(wxConvLocal) << endl;
-				cout << "Node content : " << n.content().mb_str(wxConvLocal) << endl;
-				cout << "Rest of content : " << node.content().mb_str(wxConvLocal) << endl << endl;
-				n = node.nextNode();
-			}
-		} else {
-			cout << "xml file empty" << endl;
-		}
-	} catch (const XmlExeption& e) {
-		cout << "there is an exeption !" << endl;
-		cout << e.message().mb_str(wxConvLocal) << endl;
+	string xml(
+"<xml >con1<a1>con11<b1></b1></a1 \n"
+">con2 &apos;&apos; &lt;&gt; &apos;<!--com1 &apos;-->con3</xml>");
+	istringstream is(xml);
+	Test t;
+	if (!t.parse(&is)) {
+		cout << "return false" << endl;
+		cout << t.line() << ":" << t.column() << " " << t.errorString() << endl;
 	}
 }
