@@ -19,15 +19,16 @@ END_EVENT_TABLE()
 
 GLView::GLView(wxFrame* parent, int* args)
 	: wxGLCanvas(parent, wxID_ANY, args, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE)
-	, _context(0)
+	, _context(nullptr)
 	, _timer(new wxTimer(this, TIMER_ID))
 	, _prog(new Shader())
 	, _cloud(new Cloud())
+	, _skybox(new Skybox())
 	, _pressed(0x0)
-	, _origin(0.0, -5.0, 0.0)
+	, _origin(0.0, 0.0, 0.0)
 	, _right(1.0, 0.0, 0.0)
-	, _forward(0.0, 1.0, 0.0)
-	, _up(0.0, 0.0, 1.0)
+	, _forward(0.0, 0.0, -1.0)
+	, _up(0.0, 1.0, 0.0)
 {
 }
 
@@ -70,8 +71,6 @@ void GLView::initGL()
 	//cout << "exts : " << glGetString(GL_EXTENSIONS) << endl;
 
 	glClearColor(0.0, 0.0, 0.0, 1.0);
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-	//glEnable(GL_COLOR_MATERIAL);
 	
 	_prog->init();
 	_prog->addVertexSourceCode(vsrc);
@@ -98,7 +97,6 @@ void GLView::initGL()
 	// Texture 2
 	glGenTextures(1, &_tex2);
 	glBindTexture(GL_TEXTURE_2D, _tex2);
-	//Texture::loadTexture(wxString("grass.png", wxConvLibc), GL_TEXTURE_2D, GL_LINEAR, GL_CLAMP_TO_EDGE);
 	wxMemoryInputStream input(posy_jpg, posy_jpg_size);
 	Texture::loadTexture(input, GL_TEXTURE_2D, Texture::InvertedY | Texture::LinearFiltering | Texture::Mipmap);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -115,10 +113,10 @@ void GLView::initGL()
 			for (int z = 0; z < 16; ++z) {
 				GLuint voxel = 0x00000000; // ABGR
 				if ((x-5)*(x-5) + (y-5)*(y-5) + (z-5)*(z-5) < 20) {
-					voxel += (rand() % 0x100) * 0x01000000;
-					voxel += (rand() % 0x100) * 0x00010000;
-					voxel += (rand() % 0x100) * 0x00000100;
-					voxel += (rand() % 0x100) * 0x00000001;
+					voxel += (rand() % 0x100) * 0x01000000; // alpha
+					voxel += (rand() % 0x001) * 0x00010000; // R
+					voxel += (rand() % 0x001) * 0x00000100; // G
+					voxel += (rand() % 0x100) * 0x00010101; // B
 				}
 				if (x == 15) voxel |= 0x200000FF;
 				if (y == 15) voxel |= 0x2000FF00;
@@ -129,16 +127,16 @@ void GLView::initGL()
 	}
 	_cloud->init();
 	_cloud->setVision(1.0, 5.0);
-	_cloud->setLayerCount(20);
+	_cloud->setLayerCount(50);
 	_cloud->setLambda(0.2);
 	
-	//_skybox = new Skybox();
-/*	_skybox->loadTexture(0, 1024, 1024, posxjpg);
-	_skybox->loadTexture(1, 1024, 1024, negxjpg);
-	_skybox->loadTexture(2, 1024, 1024, posyjpg);
-	_skybox->loadTexture(3, 1024, 1024, negyjpg);
-	_skybox->loadTexture(4, 1024, 1024, poszjpg);
-	_skybox->loadTexture(5, 1024, 1024, negzjpg);*/
+	_skybox->init();
+	_skybox->loadTexture(0, posx_jpg_size, posx_jpg);
+	_skybox->loadTexture(1, negx_jpg_size, negx_jpg);
+	_skybox->loadTexture(2, posy_jpg_size, posy_jpg);
+	_skybox->loadTexture(3, negy_jpg_size, negy_jpg);
+	_skybox->loadTexture(4, posz_jpg_size, posz_jpg);
+	_skybox->loadTexture(5, negz_jpg_size, negz_jpg);
 
 	wxSizeEvent evt;
 	resized(evt);
@@ -179,7 +177,7 @@ void GLView::render(wxPaintEvent& evt)
 			, _up.x(), _up.y(), _up.z());
 
 
-	//_skybox->draw();
+	_skybox->draw();
 
 
 	glEnable(GL_DEPTH_TEST);
@@ -383,3 +381,7 @@ void GLView::keyReleased(wxKeyEvent& event)
 	event.Skip();
 }
 
+void GLView::setLayerCount(long layerCount)
+{
+	_cloud->setLayerCount(static_cast<int>(layerCount));
+}

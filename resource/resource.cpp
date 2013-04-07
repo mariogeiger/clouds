@@ -19,8 +19,10 @@ int main(int argc, char *argv[])
     QCoreApplication a(argc, argv);
     QStringList args = a.arguments();
 
-    if (args.size() < 2)
+    if (args.size() < 2) {
         showHelp();
+        return 0;
+    }
 
     int newWidth = -1;
     int newHeight = -1;
@@ -32,6 +34,9 @@ int main(int argc, char *argv[])
             newWidth = args.takeFirst().toInt();
             newHeight = args.takeFirst().toInt();
             cerr << "new size set to " << newWidth << ", " << newHeight << endl;
+        } else {
+            showHelp();
+            return 0;
         }
         nextArgument = args.takeFirst();
     }

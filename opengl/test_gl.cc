@@ -1,32 +1,62 @@
 #include "glview.hh"
 #include <wx/wx.h>
+#include <wx/cmdline.h>
+#include <iostream>
+
+using namespace std;
 
 class MyApp: public wxApp
 {
 private:
-	virtual bool OnInit();
+	bool OnInit() override;
+	void OnInitCmdLine(wxCmdLineParser& parser) override;
+	bool OnCmdLineParsed(wxCmdLineParser& parser) override;
 
-	wxFrame *frame;
-	GLView *glPane;
+	wxFrame *_frame;
+	GLView *_glPane;
+	
+	// Parametres et option du programmes, initialises dans OnCmdLineParsed
+	wxString _xmlFile;
+	long _layerCount;
 };
 
 IMPLEMENT_APP(MyApp)
 
 bool MyApp::OnInit()
 {
+	if (!wxApp::OnInit())
+		return false;
+		
 	wxBoxSizer* sizer = new wxBoxSizer(wxHORIZONTAL);
-	frame = new wxFrame((wxFrame *)NULL, -1,  wxT("clouds"), wxPoint(50,50), wxSize(500,500));
+	_frame = new wxFrame((wxFrame *)NULL, -1,  wxT("clouds"), wxPoint(50,50), wxSize(500,500));
 
 	int args[] = {WX_GL_RGBA, WX_GL_DOUBLEBUFFER, WX_GL_DEPTH_SIZE, 16, 0};
 
-	glPane = new GLView((wxFrame *)frame, args);
-	sizer->Add(glPane, 1, wxEXPAND);
+	_glPane = new GLView(_frame, args);
+	sizer->Add(_glPane, 1, wxEXPAND);
 
-	frame->SetSizer(sizer);
-	frame->SetAutoLayout(true);
+	_frame->SetSizer(sizer);
+	_frame->SetAutoLayout(true);
 
-	frame->Show();
-	glPane->initGL();
+	_frame->Show();
+	_glPane->initGL();
+	_glPane->setLayerCount(_layerCount);
 	return true;
-} 
+}
 
+void MyApp::OnInitCmdLine(wxCmdLineParser& parser)
+{
+	parser.AddParam(wxT("xml file"), wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL);
+	parser.AddSwitch(wxT("h"), wxT("help"), wxT("displays help on the command line parameters"), wxCMD_LINE_OPTION_HELP);
+	parser.AddOption(wxT("l"), wxT("layers"), wxT("number of layers for the clouds"), wxCMD_LINE_VAL_NUMBER, wxCMD_LINE_PARAM_OPTIONAL);
+}
+
+bool MyApp::OnCmdLineParsed(wxCmdLineParser& parser)
+{
+	_xmlFile = parser.GetParam();
+
+	if (!parser.Found(wxT("layers"), &_layerCount))
+		_layerCount = 5;
+
+	return true;
+}
