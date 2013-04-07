@@ -39,7 +39,7 @@ Sky::Sky(const PotentialField& pot) :
 	for (size_t i = 0; i < sizei(); ++i)
 	for (size_t j = 0; j < sizej(); ++j)
 	for (size_t k = 0; k < sizek(); ++k)
-		pot.wind_speed(i, j, k);
+		_d(i, j, k).setWindSpeedSquared(pot.wind_speed(i, j, k).lengthSquared());
 }
 
 void Sky::initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity)

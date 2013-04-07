@@ -1,12 +1,18 @@
 #include <iostream>
 #include "sky.hh"
+#include "mount.hh"
+#include "potential.hh"
 using namespace std;
 
 int main()
 {
-	//                    +------------ lambda
-	//                    v     v------ vitesse du vent
-	Sky sky(32, 32, 32, 10.0, 20.0);
+	// copié de test_laplacian.cc
+	Mount m(15.0, 15.0, 15.0, 5.0, 5.0);
+	PotentialField pot(30, 30, 30, 20.0/29.0);
+	pot.init(20.0, m);
+	pot.solve(0.1, pow(20.0/29.0, 4)*0.0001, 5000, false, m);
+
+	Sky sky(pot);
 	
 	//               +-------------------------------------- temperature dans la plaine
 	//               |         +---------------------------- pression dans la plaine
@@ -22,6 +28,6 @@ int main()
 		                                                     << sky.at(i, j, k).pressure() << " "
 		                                                     << sky.at(i, j, k).partialPressure() << " "
 		                                                     << sky.at(i, j, k).vaporPressure() << " "
-		                                                     << (sky.at(i, j, k).liquidState() > 1 ? 1 : 0) << endl;
+		                                                     << (sky.at(i, j, k).liquidState() > 1 ? '1' : '0') << endl;
 	return 0;
 }
