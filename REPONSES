@@ -39,4 +39,3 @@
 
 
 //Question à vérifier : 3.1
-//(7.1 ? Je pense que c'est bien de faire comme ça, même si eux ne mettent pas epsilon dans les arguments de la méthode solve. Mais qu'il soit un attribut n'a pas de sens, on ne peut pas en faire une variable globale, et on ne veut pas coder en dur... une autre idée ?)

@@ -3,9 +3,9 @@
 
 #include "array3d.hh"
 #include "vec2.hh"
+#include "vec3.hh"
 #include "mount.hh"
 #include "worldcube.hh"
-#include <array>
 
 class Potential {
 	public :
@@ -31,7 +31,7 @@ class PotentialField:public WorldCube<Potential> {
 		void aff_laplacian() const;
 		
 		void solve(const double epsilon, const double precision, const int max_iter, const bool verbal, const Mount& mountain);
-		std::array<double, 3> wind_speed(const size_t i, const size_t j, const size_t k) const ;
+		Vec3d wind_speed(const size_t i, const size_t j, const size_t k) const ;
 		
 		void aff_all() const;
 		
