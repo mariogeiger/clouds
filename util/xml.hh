@@ -7,28 +7,38 @@
 
 /***********************************************************************
  * La classe XmlReader ne fournit qu'un parsage très limité du XML.
- * - pas d'attributs
  * - supporte que le ASCII
+ * - ne supporte pas les CDSect
+ * - ne supporte pas les doctypedecl
+ * - ne supporte pas les CharRef
+ * - ne supporte pas les PEReference
+ * - ne supporte pas les elementdecl
+ * - ne supporte pas les AttlistDecl
+ * - ne supporte pas les EntityDecl
+ * - parse XMLDecl comme un PI
+ * - et sans doute d'autres choses
  * 
  * Liste des choses supportées :
- * + empty-element tag
- * + comments
- * + general entities &amp; &lt; &gl; &apos; &quot;
+ * + EmptyElemTag
+ * + Attribute
+ * + Comment
+ * + General EntityRef &amp; &lt; &gl; &apos; &quot;
+ * + PI
  * 
  * Exemple d'un contenu XML supporté :
- * <test:html>
+ * <html>
  * L'Extensible Markup Language (XML, &quot;langage de balisage extensible&quot; en français)<br />
- * Voir sur <a>google</a> pour plus d&apos;infos.
- * </test:html>
+ * Voir sur <a href="google.ch">google</a> pour plus d&apos;infos.
+ * </html>
  * 
- * Reference ; http://www.w3.org/TR/2000/REC-xml-20001006
+ * ref:  http://www.w3.org/TR/2008/REC-xml-20081126/
  **********************************************************************/
  
 class XmlReader
 {
 public:
-	virtual bool startTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attrib) = 0;
-	virtual bool emptyTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attrib) = 0;
+	virtual bool startTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attribs) = 0;
+	virtual bool emptyTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attribs) = 0;
 	virtual bool endTagParsed(const std::string& tagname) = 0;
 	
 	// supprime les éspaces superflux dus par exemple a l'incrémentation
@@ -39,7 +49,7 @@ public:
 	// seuls les éspace du début et de la fin sont supprimés
 	virtual bool contentParsed(const std::string& content) = 0;
 	virtual bool commentParsed(const std::string& comment) = 0;
-	virtual bool processingInstructionParsed(const std::string& target, const std::string& attrib) = 0;
+	virtual bool processingInstructionParsed(const std::string& target, const std::string& data) = 0;
 	
 	bool parse(std::istream* input);
 	
@@ -59,9 +69,11 @@ private:
 	void eatWs();
 	
 	void getNext();
+	void getCharType();
 	
 	std::istream* _input;
 	char _c; // current char
+	int _ctype; // last type of _c
 	int _line, _column; // current line, column
 	std::string _errorString; // last error
 	char _ent; // last entity parsed

@@ -7,50 +7,7 @@
 
 using namespace std;
 
-//             NameBegin, NameNotBegin, WhiteSpace, Unknown
-enum CharType {Begi,      NotB,         WSpa,       Unkn};
-
-static const char charTypeTable[128] = {
-	// 0-7
-	Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn,
-	// 8-15   TAB(9), LF(10), CR(13)
-	Unkn, WSpa, WSpa, Unkn, Unkn, WSpa, Unkn, Unkn,
-	// 16-23
-	Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn,
-	// 24-31
-	Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn,
-	// 32-39
-	WSpa, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn,
-	// 40-47   -(45) .(46)
-	Unkn, Unkn, Unkn, Unkn, Unkn, NotB, NotB, Unkn,
-	// 48-55    [0,9]  :(58)
-	NotB, NotB, NotB, NotB, NotB, NotB, NotB, NotB,
-	// 56-63
-	NotB, NotB, Begi, Unkn, Unkn, Unkn, Unkn, Unkn,
-	// 64-71    [A,G]
-	Unkn, Begi, Begi, Begi, Begi, Begi, Begi, Begi,
-	// 72-79    [H-O]
-	Begi, Begi, Begi, Begi, Begi, Begi, Begi, Begi,
-	// 80-87    [P-W]
-	Begi, Begi, Begi, Begi, Begi, Begi, Begi, Begi,
-	// 88-95    [X-Z]    _(95)
-	Begi, Begi, Begi, Unkn, Unkn, Unkn, Unkn, Begi,
-	// 96-103   [a,g]
-	Unkn, Begi, Begi, Begi, Begi, Begi, Begi, Begi,
-	// 104-111  [h,o]
-	Begi, Begi, Begi, Begi, Begi, Begi, Begi, Begi,
-	// 112-119  [p,w]
-	Begi, Begi, Begi, Begi, Begi, Begi, Begi, Begi,
-	// 120-127  [x,z]
-	Begi, Begi, Begi, Unkn, Unkn, Unkn, Unkn, Unkn,
-};
-
-CharType chartype(char ch)
-{
-	if (!(ch & ~0x7f))
-		return (CharType)charTypeTable[ch];
-	return Unkn;
-}
+enum CharType {NameBegin = 0x1, NameNotBegin = 0x2, WhiteSpace = 0x4, Unknown = 0x8};
 
 bool XmlReader::parse(std::istream* input)
 {
@@ -72,7 +29,7 @@ bool XmlReader::parse(std::istream* input)
 	if (!parseMisc())
 		return false;
 	if (!_input->eof()) {
-		_errorString = "no root element found";
+		_errorString = "expecting: eof. Maybe there is no root element";
 		return false;
 	}
 	return true;
@@ -124,6 +81,7 @@ bool XmlReader::parseMisc()
 	int input = 0;
 	
 	for (;;) {
+		getCharType();
 		if (_input->eof())
 			input = inpEOF;
 		else if (_c == '<')
@@ -132,9 +90,9 @@ bool XmlReader::parseMisc()
 			input = inpQm;
 		else if (_c == '!')
 			input = inpEm;
-		else if (chartype(_c) == Begi)
+		else if (_ctype & NameBegin)
 			input = inpBeg;
-		else if (chartype(_c) == WSpa)
+		else if (_ctype & WhiteSpace)
 			input = inpWs;
 		else 
 			input = inpUnk;
@@ -143,7 +101,9 @@ bool XmlReader::parseMisc()
 		
 		switch (state) {
 			case -1:
-				_errorString = "unexpected character when parsing Misc";				
+				_errorString = "unexpected character when parsing Misc: ";
+				_errorString += _c;
+				_errorString += '\'';
 				return false;
 			case statWs:
 			case statLt:
@@ -206,15 +166,16 @@ bool XmlReader::parsePInstr()
 			_errorString = "unexpected end";
 			return false;
 		}
-		if (chartype(_c) == Begi)
+		getCharType();
+		if (_ctype & NameBegin)
 			input = inpBeg;
-		else if (chartype(_c) == NotB)
+		else if (_ctype & NameNotBegin)
 			input = inpNBe;
 		else if (_c == '?')
 			input = inpQm;
 		else if (_c == '>')
 			input = inpGt;
-		else if (chartype(_c) == WSpa)
+		else if (_ctype & WhiteSpace)
 			input = inpWs;
 		else 
 			input = inpUnk;
@@ -223,7 +184,9 @@ bool XmlReader::parsePInstr()
 		
 		switch (state) {
 			case -1:
-				_errorString = "unexpected character when parsing Processing instruction";				
+				_errorString = "unexpected character when parsing Processing instruction: '";
+				_errorString += _c;
+				_errorString += '\'';
 				return false;
 			case statTarg:
 				if (!parseName())
@@ -298,16 +261,17 @@ bool XmlReader::parseElement()
 			_errorString = "unexpected end";
 			return false;
 		}
-				
-		if (chartype(_c) == Begi)
+		
+		getCharType();
+		if (_ctype & NameBegin)
 			input = inpBeg;
-		else if (chartype(_c) == NotB)
+		else if (_ctype & NameNotBegin)
 			input = inpNBe;
 		else if (_c == '/')
 			input = inpSlash;
 		else if (_c == '>')
 			input = inpGt;
-		else if (chartype(_c) == WSpa)
+		else if (_ctype & WhiteSpace)
 			input = inpWs;
 		else 
 			input = inpUnk;
@@ -316,7 +280,9 @@ bool XmlReader::parseElement()
 		
 		switch (state) {
 			case -1:
-				_errorString = "unexpected character when parsing element";
+				_errorString = "unexpected character when parsing element: ";
+				_errorString += _c;
+				_errorString += '\'';
 				return false;
 			case statSTag:
 				if (!parseName())
@@ -349,7 +315,8 @@ bool XmlReader::parseElement()
 				break;
 			case statETagGt:
 				if (sTag != eTag) {
-					_errorString = "starttag endtag not matching";
+					_errorString = "starttag endtag not matching: ";
+					_errorString += sTag + " != " + eTag;
 					return false;
 				}
 				if (!endTagParsed(eTag))
@@ -374,26 +341,28 @@ bool XmlReader::parseContent()
 	const int statCom    = 5; // on est dans un commentaire
 	const int statEnt    = 6; // on a lut un '&'
 	const int statElem   = 7; // on a un Start Tag
-	const int statDone   = 8; // on est au End Tag
+	const int statPI     = 8; // on est a un PI
+	const int statDone   = 9; // on est au End Tag
 
 	const int inpAmp   = 0; // &
 	const int inpLt    = 1; // <
 	const int inpSlash = 2; // /
 	const int inpEm    = 3; // !
-	const int inpWs    = 4;
-	const int inpUnk   = 5;
+	const int inpQm    = 4; // ?
+	const int inpWs    = 5;
+	const int inpUnk   = 6;
 
-	static const int table[9][6] = {
-	//    inpAmp    inpLt      inpSlash     inpEm        inpWs     inpUnk
-		{ statEnt,  statLt,    statCont,    statCont,    statWsR,  statCont }, // statInit
-		{ statEnt,  statLt,    statCont,    statCont,    statWsR,  statCont }, // statWs
-		{ statEnt,  statLt,    statCont,    statCont,    statWsR,  statCont }, // statWsR
-		{ statEnt,  statLt,    statCont,    statCont,    statWs,   statCont }, // statCont
-		{ -1,       -1,        statDone,    statCom,     -1,       statElem }, // statLt
-		{ statEnt,  statLt,    statCont,    statCont,    statWs,   statCont }, // statCom (same as statCont)
-		{ statEnt,  statLt,    statCont,    statCont,    statWs,   statCont }, // statEnt (same as statCont)
-		{ statEnt,  statLt,    statCont,    statCont,    statWs,   statCont }, // statElem
-		{ -1,       -1,        -1,          -1,          -1,       -1       }, // statDone
+	static const int table[9][7] = {
+	//    inpAmp    inpLt      inpSlash     inpEm        inpQm      inpWs     inpUnk
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWsR,  statCont }, // statInit
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWsR,  statCont }, // statWs
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWsR,  statCont }, // statWsR
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWs,   statCont }, // statCont
+		{ -1,       -1,        statDone,    statCom,     statPI,    -1,       statElem }, // statLt
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWs,   statCont }, // statCom (same as statCont)
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWs,   statCont }, // statEnt (same as statCont)
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWs,   statCont }, // statElem
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWs,   statCont }, // statPI
 	};
 
 	int state = statInit;
@@ -406,7 +375,8 @@ bool XmlReader::parseContent()
 			_errorString = "unexpected end";
 			return false;
 		}
-				
+		
+		getCharType();
 		if (_c == '&')
 			input = inpAmp;
 		else if (_c == '<')
@@ -415,7 +385,9 @@ bool XmlReader::parseContent()
 			input = inpSlash;
 		else if (_c == '!')
 			input = inpEm;
-		else if (chartype(_c) == WSpa)
+		else if (_c == '?')
+			input = inpQm;
+		else if (_ctype & WhiteSpace)
 			input = inpWs;
 		else 
 			input = inpUnk;
@@ -424,7 +396,9 @@ bool XmlReader::parseContent()
 		
 		switch (state) {
 			case -1:
-				_errorString = "unexpected character when parsing content";
+				_errorString = "unexpected character when parsing content: '";
+				_errorString += _c;
+				_errorString += '\'';
 				return false;
 			case statWs:
 				con.push_back(' ');
@@ -461,6 +435,14 @@ bool XmlReader::parseContent()
 				if (!parseElement())
 					return false;
 				// ici on est apres '>'
+				break;
+			case statPI:
+				if (!con.empty() && !contentParsed(con))
+					return false;
+				con.clear();
+				getNext();
+				if (!parsePInstr())
+					return false;
 				break;
 			case statDone:
 				// _c == '/'
@@ -523,7 +505,9 @@ bool XmlReader::parseComment()
 
 		switch (state) {
 			case -1:
-				_errorString = "unexpected character when parsing comment";				
+				_errorString = "unexpected character when parsing comment: '";
+				_errorString += _c;
+				_errorString += '\'';
 				return false;
 			case statCom:
 			case statComD:
@@ -595,11 +579,13 @@ bool XmlReader::parseEntity()
 
 		switch (state) {
 			case -1:
-				_errorString = "unexpected character when parsing entity";				
+				_errorString = "unexpected character when parsing entity: '";
+				_errorString += _c;
+				_errorString += '\'';
 				return false;
 			case statRead:
 				if (pos >= 4) {
-					_errorString = "bad entity";
+					_errorString = "bad entity: entity Name too long";
 					return false;
 				}
 				str[pos++] = _c;
@@ -618,7 +604,10 @@ bool XmlReader::parseEntity()
 				else if (strcmp(str, "quot") == 0)
 					_ent = '\"';
 				else {
-					_errorString = "bad entity";
+					_errorString = "bad entity: ";
+					_errorString += '\'';
+					_errorString += str;
+					_errorString += "' dont match with ('lt' | 'gt' | 'amp' | 'apos' | 'quot')";
 					return false;
 				}
 				getNext();
@@ -632,14 +621,16 @@ bool XmlReader::parseAttribute()
 {
 	if (!parseName())
 		return false;
-	if (chartype(_c) == WSpa)
+	getCharType();
+	if (_ctype & WhiteSpace)
 		eatWs();
 	if (_c != '=') {
 		_errorString = "expected '='";
 		return false;
 	}
 	getNext();
-	if (chartype(_c) == WSpa)
+	getCharType();
+	if (_ctype & WhiteSpace)
 		eatWs();
 	char sep;
 	switch (_c) {
@@ -648,7 +639,7 @@ bool XmlReader::parseAttribute()
 			sep = _c;
 			break;
 		default:
-			_errorString = "expected \' or \"";
+			_errorString = "expected (\' | \")";
 			return false;
 	}
 	getNext();
@@ -690,7 +681,8 @@ bool XmlReader::parseName()
 			_errorString = "unexpected end";
 			return false;
 		}
-	} while (chartype(_c) == Begi || chartype(_c) == NotB);
+		getCharType();
+	} while (_ctype & NameNotBegin);
 	return true;
 }
 
@@ -699,7 +691,8 @@ void XmlReader::eatWs()
 {
 	do {
 		getNext();
-	} while (!_input->eof() && chartype(_c) == WSpa);
+		getCharType();
+	} while (!_input->eof() && _ctype & WhiteSpace);
 }
 
 void XmlReader::getNext()
@@ -711,4 +704,51 @@ void XmlReader::getNext()
 		_column = -1;
 	}
 	_column++; // 1st char of a line => column = 1
+}
+
+void XmlReader::getCharType()
+{
+	static const char NBNB = NameBegin | NameNotBegin;
+	static const char NotB = NameNotBegin;
+	static const char WSpa = WhiteSpace;
+	static const char Unkn = Unknown;
+	static const char charTypeTable[128] = {
+		// 0-7
+		Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn,
+		// 8-15   TAB(9), LF(10), CR(13)
+		Unkn, WSpa, WSpa, Unkn, Unkn, WSpa, Unkn, Unkn,
+		// 16-23
+		Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn,
+		// 24-31
+		Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn,
+		// 32-39
+		WSpa, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn,
+		// 40-47   -(45) .(46)
+		Unkn, Unkn, Unkn, Unkn, Unkn, NotB, NotB, Unkn,
+		// 48-55    [0,9]  :(58)
+		NotB, NotB, NotB, NotB, NotB, NotB, NotB, NotB,
+		// 56-63
+		NotB, NotB, NBNB, Unkn, Unkn, Unkn, Unkn, Unkn,
+		// 64-71    [A,G]
+		Unkn, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB,
+		// 72-79    [H-O]
+		NBNB, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB,
+		// 80-87    [P-W]
+		NBNB, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB,
+		// 88-95    [X-Z]    _(95)
+		NBNB, NBNB, NBNB, Unkn, Unkn, Unkn, Unkn, NBNB,
+		// 96-103   [a,g]
+		Unkn, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB,
+		// 104-111  [h,o]
+		NBNB, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB,
+		// 112-119  [p,w]
+		NBNB, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB, NBNB,
+		// 120-127  [x,z]
+		NBNB, NBNB, NBNB, Unkn, Unkn, Unkn, Unkn, Unkn,
+	};
+
+	if (!(_c & ~0x7f))
+		_ctype = charTypeTable[_c];
+	else
+		_ctype = Unkn;
 }

@@ -7,16 +7,16 @@ using namespace std;
 
 class Test : public XmlReader {
 public:
-	virtual bool startTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attrib) {
+	virtual bool startTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attribs) {
 		cout << "start tag : \"" << tagname << "\"" << endl;
-		for (auto att : attrib) {
+		for (auto att : attribs) {
 			cout << "attrib    : \"" << att.first << "\" -> \"" << att.second << "\"" << endl; 
 		}
 		return true;
 	}
-	virtual bool emptyTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attrib) {
+	virtual bool emptyTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attribs) {
 		cout << "empty tag : \"" << tagname << "\"" << endl;
-		for (auto att : attrib) {
+		for (auto att : attribs) {
 			cout << "attrib    : \"" << att.first << "\" -> \"" << att.second << "\"" << endl; 
 		}
 		return true;
@@ -33,8 +33,8 @@ public:
 		cout << "comment   : \"" << comment << "\"" << endl;
 		return true;
 	}
-	virtual bool processingInstructionParsed(const std::string& target, const std::string& attrib) {
-		cout << "PI        : \"" << target << "\"" << " with \"" << attrib << "\"" << endl;
+	virtual bool processingInstructionParsed(const std::string& target, const std::string& data) {
+		cout << "PI        : \"" << target << "\"" << " with \"" << data << "\"" << endl;
 		return true;
 	}
 };
