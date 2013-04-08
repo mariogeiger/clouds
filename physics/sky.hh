@@ -34,9 +34,11 @@ private:
 class Sky : public WorldCube<CubedAir> {
 public:
 	Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed);
+	Sky(size_t nx, size_t ny, size_t nz, double lambda);
 	explicit Sky(const PotentialField& pot);
 	
 	void initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity);
+	void setWindSpeeds(const PotentialField& pot);
 
 private:
 	double _plainEnthalpy;

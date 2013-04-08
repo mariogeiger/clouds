@@ -33,13 +33,17 @@ Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
 	for (int i = 0; i < _d.size(); ++i) _d[i].setWindSpeedSquared(windSpeed * windSpeed);
 }
 
+Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda) :
+	WorldCube<CubedAir>(nx, ny, nz, lambda),
+	_plainEnthalpy(0.0),
+	_bernouilliConstant(0.0)
+{
+}
+
 Sky::Sky(const PotentialField& pot) :
 	WorldCube<CubedAir>(pot.sizei(), pot.sizej(), pot.sizek(), pot.lambda())
 {
-	for (size_t i = 0; i < sizei(); ++i)
-	for (size_t j = 0; j < sizej(); ++j)
-	for (size_t k = 0; k < sizek(); ++k)
-		_d(i, j, k).setWindSpeedSquared(pot.wind_speed(i, j, k).lengthSquared());
+	setWindSpeeds(pot);
 }
 
 void Sky::initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity)
@@ -51,4 +55,12 @@ void Sky::initialize(double plainTemperature, double plainPressure, double plain
 	for(size_t j = 0; j < sizej(); ++j)
 	for(size_t k = 0; k < sizek(); ++k)
 		_d(i, j, k).initialize(iToX(i), jToY(j), kToZ(k), plainTemperature, plainPressure, humidity, _plainEnthalpy, _bernouilliConstant);
+}
+
+void Sky::setWindSpeeds(const PotentialField& pot)
+{
+	for (size_t i = 0; i < sizei(); ++i)
+	for (size_t j = 0; j < sizej(); ++j)
+	for (size_t k = 0; k < sizek(); ++k)
+		_d(i, j, k).setWindSpeedSquared(pot.wind_speed(i, j, k).lengthSquared());
 }

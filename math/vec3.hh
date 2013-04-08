@@ -41,6 +41,8 @@ public:
 	// amplification
 	template<typename K>
 	Vec3 &operator *=(K k);
+	template<typename K>
+	Vec3 &operator /=(K k);
 
 	// norme
 	T lengthSquared() const;
@@ -65,6 +67,8 @@ public:
 	friend Vec3<U> operator * (Vec3<U> u, K k);
 	template<typename U, typename K>
 	friend Vec3<U> operator * (K k, Vec3<U> v);
+	template<typename U, typename K>
+	friend Vec3<U> operator / (Vec3<U> u, K k);
 
 	// surcharge pour cout << 
 	template<typename U>
@@ -137,6 +141,14 @@ inline Vec3<T> &Vec3<T>::operator *=(K k)
 }
 
 template<typename T>
+template<typename K>
+inline Vec3<T> &Vec3<T>::operator /=(K k)
+{
+	_x /= k; _y /= k; _z /= k;
+	return *this;
+}
+
+template<typename T>
 inline T Vec3<T>::lengthSquared() const
 {
     return _x * _x + _y * _y + _z * _z;
@@ -184,6 +196,12 @@ template<typename U, typename K>
 inline Vec3<U> operator *(K k, Vec3<U> v)
 {
 	return v *= k;
+}
+
+template<typename U, typename K>
+inline Vec3<U> operator /(Vec3<U> u, K k)
+{
+	return u /= k;
 }
 
 template<typename U>
