@@ -1,0 +1,11 @@
+On a décidé d'écrire en anglais dans le code sauf exeption des commentaire.
+ En anglais y a pas d'acents le vocabulaire est plus riche et les mots sont gobalement plus courts et c'est la frime
+	ChampPotentiels -> PotentialField
+	Ciel -> Sky
+
+La classe Ciel ici nomée Sky:
+	+ ajout d'un constructeur qui n'initialise pas la vitesse du vent Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda);
+	+ ajout d'une méthode qui initialise la vitesse du vent void Sky::setWindSpeeds(const PotentialField& pot);
+	Dans le but d'éviter l'utilisation de pointeurs dans la classe System. Car les pointeur on y comprend rien.
+
+

@@ -46,13 +46,17 @@
 	Cette classe contient en attributs privés un champ de potentiels et un ciel. Elle a les méthodes publiques suivantes : le constructeur, le constructeur par défaut, (on supprime le constructeur de copie et l'opérateur d'affectation), des méthodes pour la résolution des vents et l'initialisation du ciel et des méthodes getter qui seront utiles pour la portie graphique.
 
 [Question P10.2] Quelle est la bonne façon de le faire dans un cadre de programmation orientée-objets ?
-	Il faut employer le polymorphisme. Le polymorphisme sur la méthode de dessin a été géré à l'exercice précédent, grâce à la classe virtuelle des Desinable.
+	Il faut employer le polymorphisme. Le polymorphisme sur la méthode de dessin a été géré à l'exercice précédent, grâce à la classe abstraite des Desinable.
  //?
 
 [Question P10.3] A quoi faut-il faire attention pour les classes contenant des pointeurs ? Quelles solutions peut-on envisager ?
-	Nous n'avons pas de classe contenant de pointeurs. Mais si ça avait été le cas, il aurai fallu géré attentivement l'allocution de la mémoire dans les constructeurs, destructeurs et constructeurs de copie.
+	Nous n'avons pas de classe contenant de pointeurs. Mais si ça avait été le cas, il aurai fallu géré attentivement l'allocation de la mémoire dans les constructeurs, destructeurs et constructeurs de copie.
  //?
  
 [Question P10.4] Pourquoi fait-on cela ? A quoi sert de «delete» ces deux méthodes ?
-	Ces deux méthodes sont superflues, car il n'y aura pas besoin de copier le système, il n'en existera qu'une seule instance.
+	Ces deux méthodes sont superflues, car il n'y aura pas besoin de copier le système. 
+	C'est particulèrement interessant si on fait de la gestion dynamique de la mémoire, sa évite de se prendre la tête avec un constructeur de copie.
+	De plus nous avions déjà deleted les constructeurs de copie de nos classes Sky et PotentialField et donc le contructeur de copie par défaut aurait eu de la peine à se faire.
 	
+[Question P10.5] Qu'est ce que cela implique dans votre conception ?
+	Rien. Il ne nous serait jamais venu à l'esprit de faire des copies du système. T'es ouf mec!

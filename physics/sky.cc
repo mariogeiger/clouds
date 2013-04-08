@@ -2,7 +2,7 @@
 #include <cmath>
 using namespace std;
 
-CubedAir::CubedAir() :
+CubeAir::CubeAir() :
 	_windSpeedSquared(0.0),
 	_enthalpy(0.0),
 	_temperature(0.0),
@@ -13,7 +13,7 @@ CubedAir::CubedAir() :
 {
 }
 
-void CubedAir::initialize(double x, double y, double z
+void CubeAir::initialize(double x, double y, double z
 			            , double plainTemperature, double plainPressure
 			            , double humidity, double plainEnthalpy, double bernouilliConstant)
 {
@@ -26,7 +26,7 @@ void CubedAir::initialize(double x, double y, double z
 }
 
 Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
-	WorldCube<CubedAir>(nx, ny, nz, lambda),
+	WorldCube<CubeAir>(nx, ny, nz, lambda),
 	_plainEnthalpy(0.0),
 	_bernouilliConstant(0.0)
 {
@@ -34,14 +34,14 @@ Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
 }
 
 Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda) :
-	WorldCube<CubedAir>(nx, ny, nz, lambda),
+	WorldCube<CubeAir>(nx, ny, nz, lambda),
 	_plainEnthalpy(0.0),
 	_bernouilliConstant(0.0)
 {
 }
 
 Sky::Sky(const PotentialField& pot) :
-	WorldCube<CubedAir>(pot.sizei(), pot.sizej(), pot.sizek(), pot.lambda())
+	WorldCube<CubeAir>(pot.sizei(), pot.sizej(), pot.sizek(), pot.lambda())
 {
 	setWindSpeeds(pot);
 }

@@ -5,9 +5,9 @@
 #include "worldcube.hh"
 #include "potential.hh"
 
-class CubedAir {
+class CubeAir {
 public:
-	CubedAir();
+	CubeAir();
 	void initialize(double x, double y, double z
 	              , double plainTemperature, double plainPressure
 	              , double humidity, double plainEnthalpy, double bernouilliConstant);
@@ -31,11 +31,13 @@ private:
 	double _liquidState; // > 1  => liquid
 };
 
-class Sky : public WorldCube<CubedAir> {
+class Sky : public WorldCube<CubeAir> {
 public:
 	Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed);
 	Sky(size_t nx, size_t ny, size_t nz, double lambda);
 	explicit Sky(const PotentialField& pot);
+	Sky(const Sky&) = delete;
+	Sky& operator =(const Sky&) = delete;
 	
 	void initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity);
 	void setWindSpeeds(const PotentialField& pot);
