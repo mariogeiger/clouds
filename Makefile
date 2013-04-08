@@ -6,7 +6,7 @@ LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
 
 VPATH=opengl math images util physics
 
-all: test_vecteur2D test_vec2 test_array3d test_mount test_potential test_laplacian test_sky test_gl test_xml
+all: test_vecteur2D test_vec2 test_array3d test_mount test_potential test_laplacian test_sky test_gl test_xml test_system
 graphs: graph_potential.pdf graph_sky.pdf
 
 clean:
@@ -32,6 +32,8 @@ test_gl: test_gl.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o 
 
 test_xml: test_xml.o xml.o
 
+test_system: test_system.o system.o potential.o sky.o vec2.o mount.o
+
 potential.dat: test_potential
 	./test_potential > potential.dat
 
@@ -39,7 +41,7 @@ graph_potential.pdf: graph_potential.gnu potential.dat
 	gnuplot graph_potential.gnu
 
 sky.dat: test_sky
-	./sky > sky.dat
+	./test_sky > sky.dat
 
 graph_sky.pdf: graph_sky.gnu sky.dat
 	gnuplot graph_sky.gnu

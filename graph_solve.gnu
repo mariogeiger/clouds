@@ -13,7 +13,7 @@
 	set cntrp level incr -200, 10, -10
 #	splot [-1:30][-1:30] file u ($2 == y ? $1 : 1/0):3:4 w l
 	set cntrp level incr -95, 5, 95
-#	splot [-1:30][-1:30] file u ($3 == z ? $1 : 1/0):2:($5 == 0 ? 1/0 : $5) w l
+# 	splot [-1:30][-1:30] file u ($3 == z ? $1 : 1/0):2:($5 == 0 ? 1/0 : $5) w l
 	
 	a = 5e-2
 	z = 5
