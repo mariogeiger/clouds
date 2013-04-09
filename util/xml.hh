@@ -50,6 +50,7 @@ public:
 	virtual bool contentParsed(const std::string& content) = 0;
 	virtual bool commentParsed(const std::string& comment) = 0;
 	virtual bool processingInstructionParsed(const std::string& target, const std::string& data) = 0;
+	virtual bool cdataSectionParsed(const std::string& data) = 0;
 	
 	bool parse(std::istream* input);
 	
@@ -63,10 +64,12 @@ private:
 	bool parseElement();
 	bool parseContent();
 	bool parseComment(); // a appeler si on tombe sur "<!"
+	bool parseCDSect();
 	bool parseEntity(); // a appeler si on tombe sur '&'
 	bool parseAttribute();
 	bool parseName();
 	void eatWs();
+	void read(char *str, int n); // lit les n prochain caractères
 	
 	void getNext();
 	void getCharType();
@@ -77,7 +80,7 @@ private:
 	int _line, _column; // current line, column
 	std::string _errorString; // last error
 	char _ent; // last entity parsed
-	std::string _name; // last name parsed
+	std::string _string; // last name parsed
 	std::list<std::pair<std::string, std::string>> _attList;
 };
 

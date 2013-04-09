@@ -191,7 +191,7 @@ bool XmlReader::parsePInstr()
 			case statTarg:
 				if (!parseName())
 					return false;
-				target = _name;
+				target = _string;
 				break;
 			case statWs:
 			case statQm2:
@@ -287,12 +287,12 @@ bool XmlReader::parseElement()
 			case statSTag:
 				if (!parseName())
 					return false;
-				sTag = _name;
+				sTag = _string;
 				break;
 			case statETag:
 				if (!parseName())
 					return false;
-				eTag = _name;
+				eTag = _string;
 				break;
 			case statWs1:
 			case statWs2:
@@ -342,27 +342,33 @@ bool XmlReader::parseContent()
 	const int statEnt    = 6; // on a lut un '&'
 	const int statElem   = 7; // on a un Start Tag
 	const int statPI     = 8; // on est a un PI
-	const int statDone   = 9; // on est au End Tag
+	const int statCDSect = 9; // on est dans une CDSect
+	const int statEm     = 10; // on est à '<!'
+	const int statDone   = 11; // on est au End Tag
 
 	const int inpAmp   = 0; // &
 	const int inpLt    = 1; // <
 	const int inpSlash = 2; // /
 	const int inpEm    = 3; // !
 	const int inpQm    = 4; // ?
-	const int inpWs    = 5;
-	const int inpUnk   = 6;
+	const int inpOpenB = 5; // [
+	const int inpDash  = 6; // -
+	const int inpWs    = 7;
+	const int inpUnk   = 8;
 
-	static const int table[9][7] = {
-	//    inpAmp    inpLt      inpSlash     inpEm        inpQm      inpWs     inpUnk
-		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWsR,  statCont }, // statInit
-		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWsR,  statCont }, // statWs
-		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWsR,  statCont }, // statWsR
-		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWs,   statCont }, // statCont
-		{ -1,       -1,        statDone,    statCom,     statPI,    -1,       statElem }, // statLt
-		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWs,   statCont }, // statCom (same as statCont)
-		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWs,   statCont }, // statEnt (same as statCont)
-		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWs,   statCont }, // statElem
-		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statWs,   statCont }, // statPI
+	static const int table[11][9] = {
+	//    inpAmp    inpLt      inpSlash     inpEm        inpQm      inpOpenB    inpDash    inpWs     inpUnk
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statCont,   statCont,  statWsR,  statCont }, // statInit
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statCont,   statCont,  statWsR,  statCont }, // statWs
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statCont,   statCont,  statWsR,  statCont }, // statWsR
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statCont,   statCont,  statWs,   statCont }, // statCont
+		{ -1,       -1,        statDone,    statEm,      statPI,    -1,         -1,        -1,       statElem }, // statLt
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statCont,   statCont,  statWs,   statCont }, // statCom (same as statCont)
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statCont,   statCont,  statWs,   statCont }, // statEnt (same as statCont)
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statCont,   statCont,  statWs,   statCont }, // statElem (same as statCont)
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statCont,   statCont,  statWs,   statCont }, // statPI (same as statCont)
+		{ statEnt,  statLt,    statCont,    statCont,    statCont,  statCont,   statCont,  statWs,   statCont }, // statCDSect (same as statCont)
+		{ -1,       -1,        -1,          -1,          -1,        statCDSect, statCom,   -1,      -1        }, // statEm
 	};
 
 	int state = statInit;
@@ -387,6 +393,10 @@ bool XmlReader::parseContent()
 			input = inpEm;
 		else if (_c == '?')
 			input = inpQm;
+		else if (_c == '[')
+			input = inpOpenB;
+		else if (_c == '-')
+			input = inpDash;
 		else if (_ctype & WhiteSpace)
 			input = inpWs;
 		else 
@@ -444,6 +454,18 @@ bool XmlReader::parseContent()
 				if (!parsePInstr())
 					return false;
 				break;
+			case statCDSect:
+				if (!con.empty() && !contentParsed(con))
+					return false;
+				con.clear();
+				getNext();
+				if (!parseCDSect())
+					return false;
+				// ici on est apres un "]]>"
+				break;
+			case statEm:
+				getNext();
+				break;
 			case statDone:
 				// _c == '/'
 				if (con.back() == ' ')
@@ -457,16 +479,15 @@ bool XmlReader::parseContent()
 	return false;
 }
 
-// commence apres un "<!" finit apres un "-->"
+// commence apres un "<!-" finit apres un "-->"
 bool XmlReader::parseComment()
 {
 	const int statInit  = 0; 
 	const int statDash1 = 1; // lire '-'
-	const int statDash2 = 2; // lire '-'
-	const int statCom   = 3; // lit commentaire
-	const int statComD  = 4; // on a lu un '-' dans le commentaire
-	const int statComE  = 5; // on a lu deux '-'
-	const int statDone  = 6;
+	const int statCom   = 2; // lit commentaire
+	const int statComD  = 3; // on a lu un '-' dans le commentaire
+	const int statComE  = 4; // on a lu deux '-'
+	const int statDone  = 5;
 	
 	const int inpDash = 0; // -
 	const int inpGt   = 1; // >
@@ -475,8 +496,7 @@ bool XmlReader::parseComment()
 	static const int table[7][3] = {
 	//    inpDash    inpGt      inpUnk    
 		{ statDash1,  -1,        -1      }, // statInit
-		{ statDash2,  -1,        -1      }, // statDash1
-		{ statComD,   statCom,   statCom }, // statDash2
+		{ statComD,   statCom,   statCom }, // statDash1
 		{ statComD,   statCom,   statCom }, // statCom
 		{ statComE,   statCom,   statCom }, // statComD
 		{ -1,         statDone,  -1      }, // statComE
@@ -513,7 +533,6 @@ bool XmlReader::parseComment()
 			case statComD:
 				com.push_back(_c);
 			case statDash1:
-			case statDash2:
 				getNext();
 				break;
 			case statComE:
@@ -523,6 +542,84 @@ bool XmlReader::parseComment()
 				getNext();
 				break;
 			case statDone:
+				getNext();
+				return true;
+		}
+	}
+	return false;
+}
+
+// commence apres "<![" finit apres ']]>'
+bool XmlReader::parseCDSect()
+{
+	const int statInit  = 0;
+	const int statCDATA = 1;
+	const int statData  = 2;
+	const int statEnd1  = 3;
+	const int statEnd2  = 4;
+	const int statDone  = 5;
+	
+	const int inpCloseB = 0; // ]
+	const int inpGt     = 1; // >
+	const int inpUnk    = 2;
+	
+	static const int table[5][3] = {
+	//    inpCloseB  inpGt      inpUnk
+		{ -1,        -1,        statCDATA }, // statInit
+		{ statEnd1,  statData,  statData  }, // statCDATA
+		{ statEnd1,  statData,  statData  }, // statData
+		{ statEnd2,  statData,  statData  }, // statEnd1
+		{ statEnd2,  statDone,  statData  }, // statEnd2
+	};
+	
+	int state = statInit;
+	int input = 0;
+	
+	char cdata[7];
+	string data;
+	
+	for (;;) {
+		if (_input->eof()) {
+			_errorString = "unexpected end";
+			return false;
+		}
+		if (_c == ']')
+			input = inpCloseB;
+		else if (_c == '>')
+			input = inpGt;
+		else
+			input = inpUnk;
+		
+		state = table[state][input];
+		
+		switch (state) {
+			case -1:
+				_errorString = "unexpected character when parsing CDSect: '";
+				_errorString += _c;
+				_errorString += '\'';
+				return false;
+			case statCDATA:
+				// parse 'CDATA['
+				cdata[5] = '\0'; // if eof
+				read(cdata, 6);
+				cdata[6] = '\0';
+				if (strcmp(cdata, "CDATA[") != 0) {
+					_errorString = "expected 'CDATA[' after the occurrence of '<![': '";
+					_errorString += cdata;
+					_errorString += "' readed";
+					return false;
+				}
+			case statData:
+			case statEnd1:
+			case statEnd2:
+				data.push_back(_c);
+				getNext();
+				break;
+			case statDone:
+				data.pop_back();
+				data.pop_back(); // remove ']]'
+				if (!cdataSectionParsed(data))
+					return false;
 				getNext();
 				return true;
 		}
@@ -664,7 +761,7 @@ bool XmlReader::parseAttribute()
 		}
 	}
 	
-	_attList.push_back(pair<string, string>(_name, _attValue));
+	_attList.push_back(pair<string, string>(_string, _attValue));
 	
 	getNext();
 	return true;
@@ -673,9 +770,9 @@ bool XmlReader::parseAttribute()
 // commence sur un Begi fini apres le Name
 bool XmlReader::parseName()
 {
-	_name.clear();
+	_string.clear();
 	do {
-		_name.push_back(_c);
+		_string.push_back(_c);
 		getNext();
 		if (_input->eof()) {
 			_errorString = "unexpected end";
@@ -693,6 +790,15 @@ void XmlReader::eatWs()
 		getNext();
 		getCharType();
 	} while (!_input->eof() && _ctype & WhiteSpace);
+}
+
+// lit le caractère courrant et les (n-1) suivants, termine après
+void XmlReader::read(char *str, int n)
+{
+	do {
+		*str++ = _c;
+		getNext();
+	} while (!_input->eof() && --n);
 }
 
 void XmlReader::getNext()

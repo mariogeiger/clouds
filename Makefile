@@ -6,11 +6,14 @@ LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
 
 VPATH=opengl math images util physics
 
-all: test_vecteur2D test_vec2 test_array3d test_mount test_potential test_laplacian test_sky test_gl test_xml test_system
-graphs: graph_potential.pdf graph_sky.pdf
+TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_laplacian test_sky test_gl test_xml test_system
+GRAPHS = graph_potential.pdf graph_sky.pdf
+
+all: $(TESTS)
+graphs: $(GRAPHS)
 
 clean:
-	rm -f *.o
+	rm -f *.o $(TESTS) $(GRAPHS)
 
 test_vecteur2D: test_vecteur2D.o vecteur2D.o
 

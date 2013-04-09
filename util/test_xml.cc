@@ -37,6 +37,10 @@ public:
 		cout << "PI        : \"" << target << "\"" << " with \"" << data << "\"" << endl;
 		return true;
 	}
+	virtual bool cdataSectionParsed(const std::string& data) {
+		cout << "CDATA     : \"" << data << "\"" << endl;
+		return true;
+	}
 };
 
 int main()
