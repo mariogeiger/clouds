@@ -50,7 +50,7 @@
  //?
 
 [Question P10.3] A quoi faut-il faire attention pour les classes contenant des pointeurs ? Quelles solutions peut-on envisager ?
-	Nous n'avons pas de classe contenant de pointeurs. Mais si ça avait été le cas, il aurai fallu géré attentivement l'allocation de la mémoire dans les constructeurs, destructeurs et constructeurs de copie.
+	Nous n'avons pas de classe contenant de pointeurs. Mais si ça avait été le cas, il aurai fallu gérer attentivement l'allocation de la mémoire dans les constructeurs, destructeurs et constructeurs de copie.
  //?
  
 [Question P10.4] Pourquoi fait-on cela ? A quoi sert de «delete» ces deux méthodes ?
@@ -60,3 +60,4 @@
 	
 [Question P10.5] Qu'est ce que cela implique dans votre conception ?
 	Rien. Il ne nous serait jamais venu à l'esprit de faire des copies du système. T'es ouf mec!
+
