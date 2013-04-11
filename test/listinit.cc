@@ -11,10 +11,16 @@ void foo(std::initializer_list<int> l)
 
 class A {
 	public:
-	virtual int f(int) = 0;
+	A() { 
+		cout << "A" << endl;
+	}
+	~A() {
+		cout << "~A" << endl;
+	}
 };
 
 int main()
 {
-	foo({2, 2, 1});
+	A* a = new A();
+	free(a);
 }

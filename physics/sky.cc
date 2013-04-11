@@ -25,6 +25,17 @@ void CubeAir::initialize(double x, double y, double z
 	_liquidState = _partialPressure / _vaporPressure;
 }
 
+void CubeAir::draw(std::ostream& out) const
+{
+	out << _windSpeedSquared << ' '
+	    << _enthalpy << ' ' 
+	    << _temperature << ' ' 
+	    << _pressure << ' ' 
+	    << _partialPressure << ' ' 
+	    << _vaporPressure << ' ' 
+	    << (_liquidState > 1.0 ? '1':'0');
+}
+
 Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
 	WorldCube<CubeAir>(nx, ny, nz, lambda),
 	_plainEnthalpy(0.0),
@@ -63,4 +74,14 @@ void Sky::setWindSpeeds(const PotentialField& pot)
 	for (size_t j = 0; j < sizej(); ++j)
 	for (size_t k = 0; k < sizek(); ++k)
 		_d(i, j, k).setWindSpeedSquared(pot.wind_speed(i, j, k).lengthSquared());
+}
+
+void Sky::draw(std::ostream& out) const
+{
+	for (size_t i = 0; i < sizei(); ++i) { 
+	for (size_t j = 0; j < sizej(); ++j) {
+	for (size_t k = 0; k < sizek(); ++k) {
+		out << i+1 << ' ' << j+1 << ' ' << k+1 << ' ';
+		out << _d(i, j, k) << endl;
+	}}}
 }

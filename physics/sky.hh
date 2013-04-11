@@ -4,13 +4,16 @@
 #include "constants.hh"
 #include "worldcube.hh"
 #include "potential.hh"
+#include "drawable.hh"
 
-class CubeAir {
+class CubeAir : public Drawable {
 public:
 	CubeAir();
 	void initialize(double x, double y, double z
 	              , double plainTemperature, double plainPressure
 	              , double humidity, double plainEnthalpy, double bernouilliConstant);
+
+	void draw(std::ostream& out) const override;
 
 	inline double windSpeedSquared() const { return _windSpeedSquared; }
 	inline double enthalpy() const { return _enthalpy; }
@@ -31,7 +34,7 @@ private:
 	double _liquidState; // > 1  => liquid
 };
 
-class Sky : public WorldCube<CubeAir> {
+class Sky : public WorldCube<CubeAir>, public Drawable {
 public:
 	Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed);
 	Sky(size_t nx, size_t ny, size_t nz, double lambda);
@@ -41,6 +44,8 @@ public:
 	
 	void initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity);
 	void setWindSpeeds(const PotentialField& pot);
+	
+	void draw(std::ostream& out) const override;
 
 private:
 	double _plainEnthalpy;

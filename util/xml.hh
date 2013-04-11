@@ -8,7 +8,6 @@
 /***********************************************************************
  * La classe XmlReader ne fournit qu'un parsage très limité du XML.
  * - supporte que le ASCII
- * - ne supporte pas les CDSect
  * - ne supporte pas les doctypedecl
  * - ne supporte pas les CharRef
  * - ne supporte pas les PEReference
@@ -24,6 +23,7 @@
  * + Comment
  * + General EntityRef &amp; &lt; &gl; &apos; &quot;
  * + PI
+ * + CDSect
  * 
  * Exemple d'un contenu XML supporté :
  * <html>
