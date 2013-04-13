@@ -1,13 +1,13 @@
 #include <iostream>
 #include "sky.hh"
-#include "mount.hh"
+#include "mountsimple.hh"
 #include "potential.hh"
 using namespace std;
 
 int main()
 {
 	// copié de test_laplacian.cc
-	Mount m(15.0, 15.0, 15.0, 5.0, 5.0);
+	MountSimple m(15.0, 15.0, 15.0, 5.0, 5.0);
 	PotentialField pot(30, 30, 30, 20.0/29.0);
 	pot.init(20.0, m);
 	pot.solve(0.1, pow(20.0/29.0, 4)*0.0001, 5000, false, m);

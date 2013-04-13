@@ -10,3 +10,8 @@ La classe Ciel ici nommée Sky:
 
 La classe dessinable ici nommée Drawable
 	+ n'implémente que une méthode texte.
+
+La classe chaine de montagne ici nommée MountRange
+	+ Nous ne considèrons pas les MountSimple comme un cas particulier de MountRange
+	+ MountRange contient une liste de Mount
+	+ Mount est une classe abstraite

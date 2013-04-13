@@ -1,0 +1,53 @@
+#include "mountraw.hh"
+#include <cmath>
+
+MountRaw::MountRaw(int nx, int ny, double step) :
+	_d(nx, ny, 1, 0.0), _step(step)
+{
+}
+
+void MountRaw::setAlt(int i, int j, double a)
+{
+	_d(i,j,0) = a;
+}
+
+double MountRaw::alt(double x, double y) const
+{
+	x /= _step;
+	y /= _step;
+	
+	int fx = std::floor(x);
+	int cx = std::ceil(x);
+	int fy = std::floor(y);
+	int cy = std::ceil(y);
+		
+	// (x,y) est hors du carde (bord compris)
+	if (fx < 0 || cx >= _d.sizex() || 
+	    fy < 0 || cy >= _d.sizey())
+		return 0.0;
+	
+	// pas besoin d'interpolation
+	if (fx == cx && fy == cy)
+		return _d(fx,fy,0);
+		
+	x -= fx; // in [0,1[
+	y -= fy; // in [0,1[
+	// sauf (x,y)=(0,0)
+
+	// 4 points ne forment pas un plan
+	// prenons une fonction f(x,y) tel que
+	// f(x,0), f(x,1), f(0,y) et f(1,y) sont des interpolation linéaires
+	// pour que quand on colle ensemble les carrés on obtient une fonction continue
+	// f(x,y) = (1-x)(1-y) a + x(1-y) b + xy c + (1-x)y d
+	// si on fixe y à 0 on a f(x,0)=(1-x) a + x b
+	return (1.0-x)*(1.0-y) * _d(fx,fy,0)
+	     +    x   *(1.0-y) * _d(cx,fy,0)
+	     +    x   *   y    * _d(cx,cy,0)
+	     + (1.0-x)*   y    * _d(fx,cy,0);
+}
+
+MountRaw* MountRaw::copy() const 
+{
+	return new MountRaw(*this);
+}
+

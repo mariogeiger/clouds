@@ -1,0 +1,13 @@
+Liste des fichiers test
+	testMontagne2.cc -> test_mountrange.cc
+
+
+Tout les fichiers test sont compilable avec :    make test_*
+	exemple : make test_mountrange && ./test_mountrange
+
+
+pour faire les graphiques lancer : make graphs
+	les graphique sont enregistré au format pdf
+
+
+Pour compiler le projet : make

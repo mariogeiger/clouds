@@ -23,11 +23,12 @@ public:
 	// initialise un tableau vide
 	Array3D();
 	// initialise un tableau avec le constructeur pas defaut de T 
-	Array3D(size_t sizex, size_t sizey, size_t sizez);
+	Array3D(size_t sizex, size_t sizey, size_t sizez, T def = T());
 
 	virtual ~Array3D();
-	Array3D(const Array3D&) = delete;
-	Array3D &operator =(const Array3D<T> &) = delete;
+	Array3D(const Array3D<T>& other);
+	Array3D(Array3D<T>&& other);
+	Array3D<T> &operator =(Array3D<T> other);
 	
 	// redimentionne le tableau, les anciennes valeurs sont conservees
 	void resize(size_t sizex, size_t sizey, size_t sizez);
@@ -90,7 +91,7 @@ Array3D<T>::Array3D() :
 }
 
 template<typename T>
-Array3D<T>::Array3D(size_t sizex, size_t sizey, size_t sizez) :
+Array3D<T>::Array3D(size_t sizex, size_t sizey, size_t sizez, T def) :
 	_sx(sizex),
 	_sy(sizey),
 	_sz(sizez),
@@ -98,13 +99,43 @@ Array3D<T>::Array3D(size_t sizex, size_t sizey, size_t sizez) :
 {
 	_d = new T[_si];
 	for (size_t i = 0; i < _si; ++i)
-		_d[i] = T();
+		_d[i] = def;
 }
 
 template<typename T>
 Array3D<T>::~Array3D()
 {
 	delete[] _d;
+}
+
+template<typename T>
+Array3D<T>::Array3D(const Array3D<T>& other) :
+	_sx(other._sx),
+	_sy(other._sy),
+	_sz(other._sz),
+	_si(other._sx * other._sy * other._sz)
+{
+	_d = new T[_si];
+	for (size_t i = 0; i < _si; ++i)
+		_d[i] = other._d[i];
+}
+
+template<typename T>
+Array3D<T>::Array3D(Array3D<T>&& other) : 
+	_sx(other._sx),
+	_sy(other._sy),
+	_sz(other._sz),
+	_si(other._sx * other._sy * other._sz)
+{
+	_d = other._d;
+	other._d = nullptr;
+}
+
+template<typename T>
+Array3D<T> &Array3D<T>::operator =(Array3D<T> other)
+{
+	std::swap(*this, other);
+	return *this;
 }
 
 template<typename T>

@@ -61,3 +61,15 @@
 [Question P10.5] Qu'est ce que cela implique dans votre conception ?
 	Rien. Il ne nous serait jamais venu à l'esprit de faire des copies du système. T'es ouf mec!
 
+[Question P12.1] Comment représentez vous ces nouveaux objets «chaînes de montagnes» ? 
+	Les chaînes de montagnes contiennent des montagnes. Par contre les montagnes simples ne sont pas des chaines de montagnes chez nous.
+	Les chaînes de montagnes peuvent contenir d'autres chaînes de montagnes.
+				 Où s'incrivent-ils dans votre conception ? Quelle(s) classe(s) avez vous ajoutée(s) ? 
+	MountRange, qui hérite de Mount et qui contient des Mount* dans une std::list
+				 Cela change-t-il quelques choses aux montagnes que vous avez conçues jusqu'ici ? 
+	Oui, Les montagnes construites jusqu'ici sont devenue des MountSimple
+	
+	
+	
+	
+	

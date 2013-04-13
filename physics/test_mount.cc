@@ -1,10 +1,10 @@
 #include <iostream>
 #include <fstream>
-#include "mount.hh"
+#include "mountsimple.hh"
 using namespace std;
 
 int main(int argc, char* argv[]) {
-	Mount mountain(15.0, 15.0, 18.0, 5.0, 10.0);
+	MountSimple mountain(15.0, 15.0, 18.0, 5.0, 10.0);
 	ofstream out;
 	out.open(argv[1]);
 	
