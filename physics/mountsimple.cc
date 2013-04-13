@@ -16,3 +16,8 @@ MountSimple* MountSimple::copy() const
 {
 	return new MountSimple(*this);
 }
+
+MountSimple* MountSimple::move() 
+{
+	return new MountSimple(std::move(*this));
+}		

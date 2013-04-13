@@ -9,6 +9,7 @@ public:
 	MountSimple(double xCenter, double yCenter, double amplitude, double xSpreads, double ySpreads); 
 	double alt(double x, double y) const override;
 	MountSimple* copy() const override;
+	MountSimple* move() override;
 	
 private:
 	double _xCenter;

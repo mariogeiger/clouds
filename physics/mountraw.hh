@@ -12,6 +12,7 @@ public:
 	void setAlt(int i, int j, double a);
 	double alt(double x, double y) const override;
 	MountRaw* copy() const override;
+	MountRaw* move() override;
 
 private:
 	Array3D<double> _d; // used as 2D array only :)

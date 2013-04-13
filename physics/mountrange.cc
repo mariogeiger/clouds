@@ -4,39 +4,44 @@ MountRange::MountRange()
 {
 }
 
-MountRange::MountRange(MountRange&& mr)
+MountRange::MountRange(MountRange&& other)
 {
-	_ms = mr._ms;
-	mr._ms.clear();
+	m_ms = other.m_ms;
+	other.m_ms.clear();
 }
 
-MountRange::MountRange(const MountRange& mr)
+MountRange::MountRange(const MountRange& other)
 {
-	for (auto k : mr._ms)
-		_ms.push_back(k->copy());
+	for (auto k : other.m_ms)
+		m_ms.push_back(k->copy());
 }
 
 MountRange::~MountRange()
 {
-	for (auto m : _ms)
-		delete m;
+	for (auto k : m_ms)
+		delete k;
 }
 
-MountRange& MountRange::operator= (MountRange mr)
+MountRange& MountRange::operator= (MountRange other)
 {
-	std::swap(_ms, mr._ms);
+	std::swap(m_ms, other.m_ms);
 	return *this;
 }
 
 void MountRange::addMount(const Mount& m)
 {
-	_ms.push_back(m.copy());
+	m_ms.push_back(m.copy());
+}
+
+void MountRange::addMount(Mount&& m)
+{
+	m_ms.push_back(m.move());
 }
 
 double MountRange::alt(double x, double y) const 
 {
 	double a = 0.0;
-	for (auto k : _ms)
+	for (auto k : m_ms)
 		a = std::max(a, k->alt(x, y));
 	return a;
 }
@@ -44,4 +49,9 @@ double MountRange::alt(double x, double y) const
 MountRange* MountRange::copy() const 
 {
 	return new MountRange(*this);
+}
+
+MountRange* MountRange::move() 
+{
+	return new MountRange(std::move(*this));
 }

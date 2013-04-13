@@ -8,6 +8,7 @@ class Mount : public Drawable
 public :
 	virtual double alt(double x, double y) const = 0;
 	virtual Mount* copy() const = 0;
+	virtual Mount* move() = 0;
 	
 	void draw(std::ostream& out) const override;
 };

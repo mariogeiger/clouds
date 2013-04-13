@@ -51,3 +51,9 @@ MountRaw* MountRaw::copy() const
 	return new MountRaw(*this);
 }
 
+MountRaw* MountRaw::move() 
+{
+	return new MountRaw(std::move(*this));
+}
+
+

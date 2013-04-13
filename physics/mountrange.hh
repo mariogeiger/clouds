@@ -8,16 +8,19 @@ class MountRange : public Mount
 {
 public:
 	MountRange();
-	MountRange(MountRange&& mr);
-	MountRange(const MountRange& mr);
+	MountRange(MountRange&& other);
+	MountRange(const MountRange& other);
 	~MountRange();
-	MountRange& operator= (MountRange mr);
+	MountRange& operator= (MountRange other);
+
 	void addMount(const Mount& m);
+	void addMount(Mount&& m);
 	double alt(double x, double y) const override;
 	MountRange* copy() const override;
+	MountRange* move() override;
 
 private:
-	std::list<Mount*> _ms;
+	std::list<Mount*> m_ms;
 };
 
 #endif
