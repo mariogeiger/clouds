@@ -27,9 +27,19 @@ GLView::GLView(wxFrame* parent, int* args)
 	, _pressed(0x0)
 	, _origin(0.0, 0.0, 0.0)
 	, _right(1.0, 0.0, 0.0)
-	, _forward(0.0, 0.0, -1.0)
-	, _up(0.0, 1.0, 0.0)
+	, _forward(0.0, 1.0, 0.0)
+	, _up(0.0, 0.0, 1.0)
 {
+	MountSimple m1(15.0, 15.0, 18.0, 5.0, 10.0);
+	MountRange r1;
+	{
+		MountSimple m2(2.0, 22.0, 12.0, 12.0, 3.0);
+		MountSimple m3(20.0, 2.0, 15.0, 8.0, 4.0);
+		r1.addMount(std::move(m2));
+		r1.addMount(std::move(m3));
+	}
+	_mount.addMount(std::move(m1));
+	_mount.addMount(std::move(r1));
 }
 
 GLView::~GLView()
@@ -43,8 +53,10 @@ GLView::~GLView()
 
 // ------------------------- GLSL shaders ------------------------------
 static const GLchar *vsrc = GLSL(120,
+varying float z;
 void main(void)
 {
+	z = gl_Vertex.z;
 	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
 	gl_FrontColor = gl_Color;
 	gl_TexCoord[0] = gl_MultiTexCoord0;
@@ -52,11 +64,13 @@ void main(void)
 );
 
 static const GLchar *fsrc = GLSL(120,
+varying float z;
 uniform sampler2D tex0;
 uniform sampler2D tex1;
 void main (void)
 {
 	gl_FragColor = 0.6 * gl_Color + 0.4 * texture2D(tex0, gl_TexCoord[0].st) + 0.4 * texture2D(tex1, gl_TexCoord[0].st);
+	gl_FragColor = vec4(sin(z)*sin(z), sin(1.2*z)*sin(1.2*z), sin(1.4*z)*sin(1.4*z), 1.0);
 }
 ); 
 
@@ -176,8 +190,10 @@ void GLView::render(wxPaintEvent& evt)
 			, _origin.z() + _forward.z()
 			, _up.x(), _up.y(), _up.z());
 
-
+	glPushMatrix();
+	glRotatef(90.0, 1.0, 0.0, 0.0);
 	_skybox->draw();
+	glPopMatrix();
 
 
 	glEnable(GL_DEPTH_TEST);
@@ -193,7 +209,7 @@ void GLView::render(wxPaintEvent& evt)
 	glBindTexture(GL_TEXTURE_2D, _tex2);
 
 	_prog->bind();
-	glBegin(GL_QUADS);
+/*	glBegin(GL_QUADS);
 
 	glColor3f(1.0, 0.0, 0.0);
 	glTexCoord2i(0,0);glVertex3i(-1,-1,-1);
@@ -235,6 +251,17 @@ void GLView::render(wxPaintEvent& evt)
 	glTexCoord2i(1,1);glVertex3i(+1,-1,+1);
 	glTexCoord2i(0,1);glVertex3i(+1,-1,-1);
 	glTexCoord2i(0,0);glVertex3i(-1,-1,-1);
+	glEnd();
+*/
+	glBegin(GL_QUADS);
+	for (int i = 0; i < 30; ++i) {
+		for (int j = 0; j < 30; ++j) {
+			glTexCoord2i(1,0); glVertex3f(i,   j,   _mount.alt(i,   j));
+			glTexCoord2i(1,1); glVertex3f(i+1, j,   _mount.alt(i+1, j));
+			glTexCoord2i(0,1); glVertex3f(i+1, j+1, _mount.alt(i+1, j+1));
+			glTexCoord2i(0,0); glVertex3f(i,   j+1, _mount.alt(i,   j+1));
+		}
+	}
 	glEnd();
 	_prog->release();
 	glDisable(GL_TEXTURE_2D);

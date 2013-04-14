@@ -47,6 +47,9 @@ public:
 	// norme
 	T lengthSquared() const;
 	T length() const;
+	
+	// normalization
+	Vec3 normalized() const;
 
 	// produit scalaire
 	template<typename U>
@@ -158,6 +161,16 @@ template<typename T>
 inline T Vec3<T>::length() const
 {
     return std::sqrt(lengthSquared());
+}
+
+template<typename T>
+Vec3<T> Vec3<T>::normalized() const
+{
+	T l = length();
+	if (l == 0.0)
+		return Vec3d(0.0, 0.0, 0.0);
+	else
+		return *this / l;
 }
 
 template<typename U>

@@ -1,10 +1,10 @@
 CXX = g++
 CC = g++
 
-CXXFLAGS = `wx-config --cxxflags` -std=c++11 -I math -I opengl -I images -I util -I physics
+CXXFLAGS = `wx-config --cxxflags` -std=c++11 -I math -I opengl -I images -I util -I physics -I view
 LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
 
-VPATH=opengl math images util physics
+VPATH=opengl math images util physics view
 
 TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_laplacian test_sky test_gl test_xml test_system test_mountrange
 GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf
@@ -25,19 +25,21 @@ test_array3d: test_array3d.o
 
 test_mount: test_mount.o mountsimple.o mount.o
 
-test_potential: test_potential.o potential.o mountsimple.o mount.o vec2.o
+test_potential: test_potential.o potential.o mountsimple.o mount.o vec2.o progressbar.o
 
-test_laplacian: test_laplacian.o potential.o mountsimple.o mount.o vec2.o
+test_laplacian: test_laplacian.o potential.o mountsimple.o mount.o vec2.o progressbar.o 
 
 test_sky: test_sky.o sky.o potential.o vec2.o mountsimple.o mount.o
 
-test_gl: test_gl.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o sky30.o
+test_gl: test_gl.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o sky30.o mountsimple.o mountrange.o mountraw.o mount.o
 
 test_xml: test_xml.o xml.o
 
 test_system: test_system.o system.o potential.o sky.o vec2.o mountsimple.o
 
 test_mountrange: test_mountrange.o mountsimple.o mountrange.o mountraw.o mount.o
+
+test_progressbar: test_progressbar.o progressbar.o
 
 potential.dat: test_potential
 	./test_potential > potential.dat

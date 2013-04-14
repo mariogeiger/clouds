@@ -11,6 +11,8 @@
 #include "cloud.hh"
 #include "skybox.hh"
 #include "matrix4.hh"
+#include "mountrange.hh"
+#include "mountsimple.hh"
 
 class GLView : public wxGLCanvas
 {
@@ -50,6 +52,8 @@ private:
 	                      , F= (1u << 7) };
 	uint _pressed;
 	long _mouseLastX, _mouseLastY;
+	
+	MountRange _mount;
 
 DECLARE_EVENT_TABLE()
 };

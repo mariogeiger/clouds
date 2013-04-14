@@ -8,7 +8,7 @@ La classe Ciel ici nommée Sky:
 	+ ajout d'une méthode qui initialise la vitesse du vent void Sky::setWindSpeeds(const PotentialField& pot);
 	Dans le but d'éviter l'utilisation de pointeurs dans la classe System. Car les pointeur on y comprend rien.
 
-La classe dessinable ici nommée Drawable
+La classe dessinable ici nommée TextDrawable
 	+ n'implémente que une méthode texte.
 
 La classe chaine de montagne ici nommée MountRange

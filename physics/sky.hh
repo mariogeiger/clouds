@@ -6,15 +6,18 @@
 #include "potential.hh"
 #include "drawable.hh"
 
-class CubeAir : public Drawable {
+class Sky;
+class CubeAir : public TextDrawable {
 public:
 	CubeAir();
 	void initialize(double x, double y, double z
 	              , double plainTemperature, double plainPressure
-	              , double humidity, double plainEnthalpy, double bernouilliConstant);
+	              , double plainEnthalpy, double bernouilliConstant);
+	void update();
 
 	void draw(std::ostream& out) const override;
 
+	inline Vec3d windSpeed() const { return _windSpeed; }
 	inline double windSpeedSquared() const { return _windSpeedSquared; }
 	inline double enthalpy() const { return _enthalpy; }
 	inline double temperature() const { return _temperature; }
@@ -23,8 +26,10 @@ public:
 	inline double vaporPressure() const { return _vaporPressure; }
 	inline double liquidState() const { return _liquidState; }
 	
-	inline void setWindSpeedSquared(double windSpeedSquared) { _windSpeedSquared = windSpeedSquared; }
+	inline void setWindSpeed(Vec3d windSpeed) { _windSpeed = windSpeed; _windSpeedSquared = windSpeed.lengthSquared(); }
 private:
+	Vec3d _windSpeed;
+	double _humidity;
 	double _windSpeedSquared;
 	double _enthalpy;
 	double _temperature;
@@ -32,9 +37,11 @@ private:
 	double _partialPressure;
 	double _vaporPressure;
 	double _liquidState; // > 1  => liquid
+	
+	friend Sky;
 };
 
-class Sky : public WorldCube<CubeAir>, public Drawable {
+class Sky : public WorldCube<CubeAir>, public TextDrawable {
 public:
 	Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed);
 	Sky(size_t nx, size_t ny, size_t nz, double lambda);
@@ -45,6 +52,7 @@ public:
 	void initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity);
 	void setWindSpeeds(const PotentialField& pot);
 	
+	void evolve();
 	void draw(std::ostream& out) const override;
 
 private:

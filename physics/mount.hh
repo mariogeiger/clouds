@@ -3,7 +3,7 @@
 
 #include "drawable.hh"
 
-class Mount : public Drawable
+class Mount : public TextDrawable
 {
 public :
 	virtual double alt(double x, double y) const = 0;

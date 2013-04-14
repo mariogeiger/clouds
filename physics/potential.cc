@@ -1,4 +1,5 @@
 #include "potential.hh"
+#include "progressbar.hh"
 #include <iostream>
 using namespace std;
 
@@ -72,9 +73,15 @@ Vec2 PotentialField::finite_diff(const size_t i, const size_t j, const size_t k)
 
 void PotentialField::solve(const double epsilon, const double precision, const int max_iter, const bool verbal, const Mount& mountain) {
 	int counter(1);
+	double err = error();
+
+	ProgressBar pb;
+	pb.setMinimum(-std::log(err / 100.0));
+	pb.setMaximum(-std::log(precision));
 	do {
 		if(verbal) {
-			cout << counter << " " << error() << endl;
+			pb.display(-std::log(err));
+			//cout << counter << " " << error() << endl;
 			/*cout << counter << " : Potentiel" << endl << endl;
 			aff_potential();
 			cout << endl << counter << " : Laplacien" << endl << endl;
@@ -82,8 +89,11 @@ void PotentialField::solve(const double epsilon, const double precision, const i
 			cout << endl << endl;*/
 		}
 		iteration(epsilon, mountain);
+		err = error();
 		counter++;
-	} while(error() > precision && counter <= max_iter);
+	} while(err > precision && counter <= max_iter);
+	if(verbal)
+		pb.clearline();
 }
 
 Vec3d PotentialField::wind_speed(const size_t i, const size_t j, const size_t k) const {

@@ -15,12 +15,17 @@ CubeAir::CubeAir() :
 
 void CubeAir::initialize(double x, double y, double z
 			            , double plainTemperature, double plainPressure
-			            , double humidity, double plainEnthalpy, double bernouilliConstant)
+			            , double plainEnthalpy, double bernouilliConstant)
 {
 	_enthalpy = bernouilliConstant - Physique::g * z - 0.5 * _windSpeedSquared;
 	_temperature = 2.0 / 7.0 * Physique::airMolecularWeight / Physique::R * _enthalpy;
 	_pressure = plainPressure * pow(_temperature / plainTemperature, 7.0 / 2.0);
-	_partialPressure = humidity / (Physique::waterMolecularWeight / Physique::airMolecularWeight + humidity) * _pressure;
+	update();
+}
+
+void CubeAir::update()
+{
+	_partialPressure = _humidity / (Physique::waterMolecularWeight / Physique::airMolecularWeight + _humidity) * _pressure;
 	_vaporPressure = Physique::pressureRef * exp(13.96 - 5208.0 / _temperature);
 	_liquidState = _partialPressure / _vaporPressure;
 }
@@ -41,7 +46,7 @@ Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
 	_plainEnthalpy(0.0),
 	_bernouilliConstant(0.0)
 {
-	for (int i = 0; i < _d.size(); ++i) _d[i].setWindSpeedSquared(windSpeed * windSpeed);
+	for (auto c : _d) c.setWindSpeed(Vec3d(1.0, 0.0, 0.0) * windSpeed);
 }
 
 Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda) :
@@ -62,10 +67,12 @@ void Sky::initialize(double plainTemperature, double plainPressure, double plain
 	_plainEnthalpy = 7.0 / 2.0 * Physique::R / Physique::airMolecularWeight * plainTemperature;
 	_bernouilliConstant = 0.5 * plainWindSpeed * plainWindSpeed + _plainEnthalpy;
 	
-	for(size_t i = 0; i < sizei(); ++i)
-	for(size_t j = 0; j < sizej(); ++j)
-	for(size_t k = 0; k < sizek(); ++k)
-		_d(i, j, k).initialize(iToX(i), jToY(j), kToZ(k), plainTemperature, plainPressure, humidity, _plainEnthalpy, _bernouilliConstant);
+	for(size_t i = 0; i < sizei(); ++i) {
+	for(size_t j = 0; j < sizej(); ++j) {
+	for(size_t k = 0; k < sizek(); ++k) {
+		_d(i,j,k)._humidity = humidity;
+		_d(i,j,k).initialize(iToX(i), jToY(j), kToZ(k), plainTemperature, plainPressure, _plainEnthalpy, _bernouilliConstant);
+	}}}
 }
 
 void Sky::setWindSpeeds(const PotentialField& pot)
@@ -73,7 +80,33 @@ void Sky::setWindSpeeds(const PotentialField& pot)
 	for (size_t i = 0; i < sizei(); ++i) 
 	for (size_t j = 0; j < sizej(); ++j)
 	for (size_t k = 0; k < sizek(); ++k)
-		_d(i, j, k).setWindSpeedSquared(pot.wind_speed(i, j, k).lengthSquared());
+		_d(i,j,k).setWindSpeed(pot.wind_speed(i,j,k));
+}
+
+void Sky::evolve()
+{
+	for (size_t i = 0; i < sizei(); ++i) {
+	for (size_t j = 0; j < sizej(); ++j) {
+	for (size_t k = 0; k < sizek(); ++k) {
+		CubeAir& c = _d(i,j,k);
+		Vec3d v = c.windSpeed().normalized();
+		size_t ii = std::trunc(i + v.x());
+		size_t jj = std::trunc(j + v.x());
+		size_t kk = std::trunc(k + v.x());
+		if (ii != i || jj != j || kk != k) {
+			CubeAir& p = _d(ii,jj,kk);
+			// si C est nuageuse mais P ne l’est pas
+			if (c.liquidState() > 1.0 && p.liquidState() <= 1.0)
+				// diminuer l’humidité de C de 1.7%
+				c._humidity *= 0.983;
+			// si C n’est pas nuageuse mais P l’est
+			if (c.liquidState() <= 1.0 && p.liquidState() > 1.0)
+				// augmenter l’humidité de C de 5%
+				c._humidity *= 1.05;
+		}
+	}}}
+	for (auto& c : _d)
+		c.update();
 }
 
 void Sky::draw(std::ostream& out) const
