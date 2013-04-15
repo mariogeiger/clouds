@@ -1,0 +1,9 @@
+Ce que je pense utile et décessaire que l'utilisateur du projet mette dans le fichier xml de départ :
+
+  - Les paramètres physiques constants (typiquement les valeurs pour la plaine);
+  - Les dimensions du monde (constructeur de Worldcube);
+  - Les données pour la montagne. Préciser via un attribut de la balise correspondate à quel type de montagne on a affaire;
+	- > des balises internes, une pour chaque Gaussienne (donc une seule si MountSimple et plusieurs si MountRange),
+	- > les valeurs brutes pour MountRawd
+
+  - Etant alors donné que l'utilisateur donne les dimensions du monde en coordonnées discrètes Nx, Ny, Nz, et qu'il précise par ailleurs lambda, on peut supposer qu'il "pense" plutôt en coordonnées discrètes, et qu'il faut faire de même pour la montagne (au contraire de si on avait construit notre WorldCube à partir des dimensions métriques du monde Ly, Ly, Lz).

@@ -59,7 +59,7 @@
 	De plus nous avions déjà deleted les constructeurs de copie de nos classes Sky et PotentialField et donc le contructeur de copie par défaut aurait eu de la peine à se faire.
 	
 [Question P10.5] Qu'est ce que cela implique dans votre conception ?
-	Rien. Il ne nous serait jamais venu à l'esprit de faire des copies du système. T'es ouf mec!
+	Rien. Il ne nous serait jamais venu à l'esprit de faire des copies du système.
 
 [Question P12.1] Comment représentez vous ces nouveaux objets «chaînes de montagnes» ? 
 	Les chaînes de montagnes contiennent des montagnes. Par contre les montagnes simples ne sont pas des chaines de montagnes chez nous.

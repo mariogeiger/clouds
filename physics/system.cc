@@ -9,8 +9,8 @@ System::System(size_t i, size_t j, size_t k, double lambda, double x0, double y0
 void System::init(double plainWindSpeed, const double epsilon, const double precision, const int max_iter, const bool verbal, double plainTemperature, double plainPressure, double humidity) {
 	_potentialField.init(plainWindSpeed, _mount);
 	_potentialField.solve(epsilon, precision, max_iter, verbal, _mount);
-	//_sky.setWindSpeeds(_potentialField);
-	//_sky.initialize(plainTemperature, plainPressure, plainWindSpeed, humidity);
+	_sky.setWindSpeeds(_potentialField);
+	_sky.initialize(plainTemperature, plainPressure, plainWindSpeed, humidity);
 	//draw();			En suspens
 	evolve();
 }
