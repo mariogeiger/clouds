@@ -9,24 +9,31 @@
 class System {
 	public:
 		System();
-		System(size_t i, size_t j, size_t k, double lambda, double x0, double y0, double H, double sigma_x, double sigma_y);
+		System(Sky& sky, PotentialField& field, Mount& mountain);
 		System(const System&) = delete;
 		System& operator=(const System&) = delete;
 		
-		inline const PotentialField& getField() const { return _potentialField; }		//Passage par référence ?
-		inline const Sky& getSky() const { return _sky; }
-		inline const Mount& getMount() const { return _mount; }
+		inline PotentialField* getField() const { return _potentialField; };	//Getters
+		inline Sky* getSky() const { return _sky; };
+		inline Mount* getMount() const { return _mount; };
+		
+		inline void set_sky(Sky& sky) { _sky = &sky; };		//Setters, et aussi en version 'move semantics' //C'est juste ??
+		inline void move_sky(Sky&& sky) { _sky = &sky; };
+		inline void set_potentialField(PotentialField& pot) { _potentialField = &pot; };
+		inline void move_potentialField(PotentialField&& pot) { _potentialField = &pot; };
+		inline void set_mount(Mount& mountain) { _mount = &mountain; };
+		inline void move_mount(Mount&& mountain) { _mount = &mountain; };
 		
 										//Méthode dessine en suspens; répondre à la question P10.5.
-		void init(double plainWindSpeed, const double epsilon, const double precision, const int max_iter, const bool verbal, double plainTemperature, double plainPressure, double humidity);
+		void init(double plainWindSpeed, const double epsilon, const double precision, const int max_iter, double plainTemperature, double plainPressure, double humidity, const bool verbal = false);
 		void evolve();
 		
 		friend std::ostream& operator<<(const std::ostream& out, const System& syst);
 		
 	private:	
-		PotentialField _potentialField;
-		Sky _sky;
-		Mount _mount;
+		PotentialField* _potentialField;
+		Sky* _sky;
+		Mount* _mount;
 };
 
 #endif

@@ -1,16 +1,16 @@
 #include "system.hh"
 using namespace std;
 
-System::System() : _sky(0, 0, 0, 0.0), _potentialField(0, 0, 0, 0.0), _mount(0.0, 0.0, 0.0, 0.0, 0.0) {}
+System::System() : _sky(nullptr), _potentialField(nullptr), _mount(nullptr) {}
 
-System::System(size_t i, size_t j, size_t k, double lambda, double x0, double y0, double H, double sigma_x, double sigma_y) :
-	_potentialField(i, j, k, lambda), _sky(i, j, k, lambda), _mount(x0, y0, H, sigma_x, sigma_y) {}
+System::System(Sky& sky, PotentialField& field, Mount& mountain)
+ : _sky(&sky), _potentialField(&field), _mount(&mountain) {}
 
-void System::init(double plainWindSpeed, const double epsilon, const double precision, const int max_iter, const bool verbal, double plainTemperature, double plainPressure, double humidity) {
-	_potentialField.init(plainWindSpeed, _mount);
-	_potentialField.solve(epsilon, precision, max_iter, verbal, _mount);
-	_sky.setWindSpeeds(_potentialField);
-	_sky.initialize(plainTemperature, plainPressure, plainWindSpeed, humidity);
+void System::init(double plainWindSpeed, const double epsilon, const double precision, const int max_iter, double plainTemperature, double plainPressure, double humidity, const bool verbal) {
+	_potentialField->init(plainWindSpeed, _mount);
+	_potentialField->solve(epsilon, precision, max_iter, verbal, _mount);
+	_sky->setWindSpeeds(_potentialField);
+	_sky->initialize(plainTemperature, plainPressure, plainWindSpeed, humidity);
 	//draw();			En suspens
 	evolve();
 }

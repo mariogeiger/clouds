@@ -68,6 +68,7 @@
 	MountRange, qui hérite de Mount et qui contient des Mount* dans une std::list
 				 Cela change-t-il quelques choses aux montagnes que vous avez conçues jusqu'ici ? 
 	Oui, Les montagnes construites jusqu'ici sont devenue des MountSimple
+//On rend la méthode alt polymorphique. Les méthodes qui l'appellent doivent donc maintenant recevoir un pointeur sur une montagne pour avoir ce fonctionnement polymorphique.
 	
 	
 	
