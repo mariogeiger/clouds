@@ -1,8 +1,8 @@
 #include "mountraw.hh"
 #include <cmath>
 
-MountRaw::MountRaw(int nx, int ny, double step) :
-	_d(nx, ny, 1, 0.0), _step(step)
+MountRaw::MountRaw(int nx, int ny) :
+	_d(nx, ny, 1, 0.0)
 {
 }
 
@@ -13,9 +13,6 @@ void MountRaw::setAlt(int i, int j, double a)
 
 double MountRaw::alt(double x, double y) const
 {
-	x /= _step;
-	y /= _step;
-	
 	int fx = std::floor(x);
 	int cx = std::ceil(x);
 	int fy = std::floor(y);
@@ -56,4 +53,13 @@ MountRaw* MountRaw::move()
 	return new MountRaw(std::move(*this));
 }
 
+void MountRaw::draw(std::ostream& out) const 
+{
+	for (int i = 0; i < _d.sizex(); ++i) {
+		for (int j = 0; j < _d.sizey(); ++j) {
+			out << i << ' ' << j << ' ' << alt(i,j) << std::endl;
+		}
+		out << std::endl;
+	}
+}
 

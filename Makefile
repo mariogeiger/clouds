@@ -29,7 +29,7 @@ test_potential: test_potential.o potential.o mountsimple.o mount.o vec2.o progre
 
 test_laplacian: test_laplacian.o potential.o mountsimple.o mount.o vec2.o progressbar.o 
 
-test_sky: test_sky.o sky.o potential.o vec2.o mountsimple.o mount.o
+test_sky: test_sky.o sky.o potential.o vec2.o mountsimple.o mount.o progressbar.o
 
 test_gl: test_gl.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o sky30.o mountsimple.o mountrange.o mountraw.o mount.o
 

@@ -7,14 +7,14 @@ using namespace std;
 
 class Test : public XmlReader {
 public:
-	virtual bool startTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attribs) {
+	virtual bool startTagParsed(const std::string& tagname, const std::map<std::string, std::string>& attribs) {
 		cout << "start tag : \"" << tagname << "\"" << endl;
 		for (auto att : attribs) {
 			cout << "attrib    : \"" << att.first << "\" -> \"" << att.second << "\"" << endl; 
 		}
 		return true;
 	}
-	virtual bool emptyTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attribs) {
+	virtual bool emptyTagParsed(const std::string& tagname, const std::map<std::string, std::string>& attribs) {
 		cout << "empty tag : \"" << tagname << "\"" << endl;
 		for (auto att : attribs) {
 			cout << "attrib    : \"" << att.first << "\" -> \"" << att.second << "\"" << endl; 
@@ -45,7 +45,7 @@ public:
 
 int main()
 {
-	ifstream file("test.xml");
+	ifstream file("example.xml");
 	if (!file.is_open()) {
 		cout << "ouvrir pas pouvoir" << endl;
 		return 1;

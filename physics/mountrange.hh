@@ -18,6 +18,7 @@ public:
 	double alt(double x, double y) const override;
 	MountRange* copy() const override;
 	MountRange* move() override;
+	void draw(std::ostream& out) const override;
 
 private:
 	std::list<Mount*> m_ms;

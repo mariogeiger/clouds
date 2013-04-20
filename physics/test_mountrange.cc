@@ -18,5 +18,5 @@ int main()
 	r2.addMount(std::move(m1));
 	r2.addMount(std::move(r1));
 	
-	cout << r2 << endl;
+	cout << r2;
 }

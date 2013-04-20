@@ -41,6 +41,12 @@ void CubeAir::draw(std::ostream& out) const
 	    << (_liquidState > 1.0 ? '1':'0');
 }
 
+Sky::Sky() : 
+	_plainEnthalpy(0.0),
+	_bernouilliConstant(0.0)
+{
+}
+
 Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
 	WorldCube<CubeAir>(nx, ny, nz, lambda),
 	_plainEnthalpy(0.0),

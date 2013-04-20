@@ -55,3 +55,10 @@ MountRange* MountRange::move()
 {
 	return new MountRange(std::move(*this));
 }
+
+void MountRange::draw(std::ostream& out) const 
+{
+	out << "Range mountain :" << std::endl;
+	for (auto k : m_ms)
+		k->draw(out);
+}

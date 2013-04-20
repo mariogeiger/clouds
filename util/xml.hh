@@ -2,7 +2,7 @@
 #define __XML2_HH__
 
 #include <string>
-#include <list>
+#include <map>
 #include <iostream>
 
 /***********************************************************************
@@ -37,8 +37,16 @@
 class XmlReader
 {
 public:
-	virtual bool startTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attribs) = 0;
-	virtual bool emptyTagParsed(const std::string& tagname, const std::list<std::pair<std::string, std::string>>& attribs) = 0;
+	bool parse(std::istream* input);
+	
+	int line() const;
+	int column() const;
+	
+	const std::string& errorString() const;
+
+protected:
+	virtual bool startTagParsed(const std::string& tagname, const std::map<std::string, std::string>& attribs) = 0;
+	virtual bool emptyTagParsed(const std::string& tagname, const std::map<std::string, std::string>& attribs) = 0;
 	virtual bool endTagParsed(const std::string& tagname) = 0;
 	
 	// supprime les éspaces superflux dus par exemple a l'incrémentation
@@ -52,12 +60,8 @@ public:
 	virtual bool processingInstructionParsed(const std::string& target, const std::string& data) = 0;
 	virtual bool cdataSectionParsed(const std::string& data) = 0;
 	
-	bool parse(std::istream* input);
-	
-	int line() const;
-	int column() const;
-	
-	const std::string& errorString() const;
+	std::string _errorString; // last error
+
 private:
 	bool parseMisc();
 	bool parsePInstr();
@@ -78,10 +82,9 @@ private:
 	char _c; // current char
 	int _ctype; // last type of _c
 	int _line, _column; // current line, column
-	std::string _errorString; // last error
 	char _ent; // last entity parsed
 	std::string _string; // last name parsed
-	std::list<std::pair<std::string, std::string>> _attList;
+	std::map<std::string, std::string> _attribs;
 };
 
 #endif

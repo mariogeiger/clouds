@@ -4,7 +4,7 @@
 #include "constants.hh"
 #include "worldcube.hh"
 #include "potential.hh"
-#include "drawable.hh"
+#include "textdrawable.hh"
 
 class Sky;
 class CubeAir : public TextDrawable {
@@ -43,6 +43,7 @@ private:
 
 class Sky : public WorldCube<CubeAir>, public TextDrawable {
 public:
+	Sky();
 	Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed);
 	Sky(size_t nx, size_t ny, size_t nz, double lambda);
 	explicit Sky(const PotentialField& pot);

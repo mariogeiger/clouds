@@ -18,7 +18,7 @@ bool XmlReader::parse(std::istream* input)
 	_errorString.clear();
 	getNext();
 
-	//TODO XMLDecl
+	//!TODO XMLDecl
 	// des commentaires, des PIs
 	if (!parseMisc())
 		return false;
@@ -254,7 +254,7 @@ bool XmlReader::parseElement()
 	int input = 0;
 	
 	string sTag, eTag;
-	_attList.clear();
+	_attribs.clear();
 	
 	for (;;) {
 		if (_input->eof()) {
@@ -303,13 +303,13 @@ bool XmlReader::parseElement()
 					return false;
 				break;
 			case statEmpty:
-				if (!emptyTagParsed(sTag, _attList))
+				if (!emptyTagParsed(sTag, _attribs))
 					return false;
 				getNext();
 				break;
 			case statSTagGt:
 				getNext();
-				if (!startTagParsed(sTag, _attList) || !parseContent())
+				if (!startTagParsed(sTag, _attribs) || !parseContent())
 					return false;
 				// ici on est après un "</"
 				break;
@@ -761,7 +761,7 @@ bool XmlReader::parseAttribute()
 		}
 	}
 	
-	_attList.push_back(pair<string, string>(_string, _attValue));
+	_attribs[_string] = _attValue;
 	
 	getNext();
 	return true;
