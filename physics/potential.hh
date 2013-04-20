@@ -25,23 +25,25 @@ class PotentialField:public WorldCube<Potential> {
 		PotentialField operator=(const PotentialField&) = delete;
 		PotentialField(const PotentialField&) = delete;
 		
-		void init(const double v, Mount* mountain);
+		void resize(const size_t i, const size_t j, const size_t k);
+		
+		void init(const double v, const Mount* mountain);
 		
 		void aff_potential() const;
 		void aff_laplacian() const;
 		
-		void solve(const double epsilon, const double precision, const int max_iter, const bool verbal, Mount* mountain);
+		void solve(const double epsilon, const double precision, const int max_iter, const bool verbal, const Mount* mountain);
 		Vec3d wind_speed(const size_t i, const size_t j, const size_t k) const ;
 		
 		void aff_all() const;
 		
-		void calculate_laplacian(Mount* mountain);
+		void calculate_laplacian(const Mount* mountain);
 		
 	private:
 		double _v;
 		
 		Vec2 finite_diff(const size_t i, const size_t j, const size_t k) const;
 		double error() const;
-		void iteration(const double epsilon, Mount* mountain);
+		void iteration(const double epsilon, const Mount* mountain);
 };
 #endif

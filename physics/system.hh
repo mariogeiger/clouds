@@ -4,36 +4,54 @@
 #include "potential.hh"
 #include "sky.hh"
 #include "mount.hh"
+#include "drawable.hh"
 #include <iostream>
 
-class System {
+class System : public TextDrawable { //Classe textview pour l'affichage en mode texte...
 	public:
-		System();
-		System(Sky& sky, PotentialField& field, Mount& mountain);
-		System(const System&) = delete;
-		System& operator=(const System&) = delete;
+		System();//Attributs vides,
+				 //puis resizés par 'setDimensionDuMonde' ; ciel construit sur champ de potentiel etc.
+		~System(); //Doit détruire la montagne !
 		
-		inline PotentialField* getField() const { return _potentialField; };	//Getters
-		inline Sky* getSky() const { return _sky; };
-		inline Mount* getMount() const { return _mount; };
+		//Getters utiles pour la vue (nuages, terrain)
+		double get_cloud_at(const int i, const int j, const int k) const; //Retourne le liquid_state utiliser '_sky->at(i,j,k).liquidState()' ; idem terrain
+		double altitude_at(const int i, const int j) const;
 		
-		inline void set_sky(Sky& sky) { _sky = &sky; };		//Setters, et aussi en version 'move semantics' //C'est juste ??
-		inline void move_sky(Sky&& sky) { _sky = &sky; };
-		inline void set_potentialField(PotentialField& pot) { _potentialField = &pot; };
-		inline void move_potentialField(PotentialField&& pot) { _potentialField = &pot; };
-		inline void set_mount(Mount& mountain) { _mount = &mountain; };
-		inline void move_mount(Mount&& mountain) { _mount = &mountain; };
+		//Setters
+		void set_mount(const Mount& mountain); //copie ! utilise méthide copy de Mount
+		void set_mount(Mount&& mountain); //move semantics ! utilise métode move de Mount
+		void set_lambda(const double lambda);
+		void set_size(const size_t nx, const size_t ny, const size_t nz);
+		void set_plain_wind_speed(const double speed);
+		void set_plain_temperature(const double temperature);
+		void set_plain_pressure(const double pressure);
+		void set_humidity(const double humidity);
+		void set_epsilon(const double epsilon);
+		void set_precision(const double precision);
+		void set_max_iter(const unsigned int maxIter);
 		
-										//Méthode dessine en suspens; répondre à la question P10.5.
-		void init(double plainWindSpeed, const double epsilon, const double precision, const int max_iter, double plainTemperature, double plainPressure, double humidity, const bool verbal = false);
+		void init();
 		void evolve();
 		
-		friend std::ostream& operator<<(const std::ostream& out, const System& syst);
+	private:
+		PotentialField _potentialField;
 		
-	private:	
-		PotentialField* _potentialField;
-		Sky* _sky;
+		Sky _sky;
+		
 		Mount* _mount;
+		
+		double _lambda;
+		size_t _nx;
+		size_t _ny;
+		size_t _nz;
+		double _plainWindSpeed;
+		double _plainTemperature;
+		double _plainPressure;
+		double _humidity;
+		
+		double _epsilon;
+		double _precision;
+		unsigned int _maxIter;
 };
 
 #endif
