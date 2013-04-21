@@ -55,11 +55,12 @@ MountRaw* MountRaw::move()
 
 void MountRaw::draw(std::ostream& out) const 
 {
-	for (int i = 0; i < _d.sizex(); ++i) {
-		for (int j = 0; j < _d.sizey(); ++j) {
-			out << i << ' ' << j << ' ' << alt(i,j) << std::endl;
-		}
-		out << std::endl;
-	}
+	out << "Raw mountain of size (" << _d.sizex() << ", " << _d.sizey() << ")" << std::endl;
+	//for (int i = 0; i < _d.sizex(); ++i) {
+	//	for (int j = 0; j < _d.sizey(); ++j) {
+	//		out << i << ' ' << j << ' ' << alt(i,j) << std::endl;
+	//	}
+	//	out << std::endl;
+	//}
 }
 

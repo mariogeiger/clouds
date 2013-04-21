@@ -1,12 +1,12 @@
 CXX = g++
 CC = g++
 
-CXXFLAGS = `wx-config --cxxflags` -std=c++11 -I math -I opengl -I images -I util -I physics -I view
+CXXFLAGS = -g `wx-config --cxxflags` -std=c++11 -I math -I opengl -I images -I util -I physics -I view -I control
 LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
 
-VPATH=opengl math images util physics view
+VPATH=opengl math images util physics view control
 
-TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_laplacian test_sky test_gl test_xml test_system test_mountrange
+TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_laplacian test_sky test_gl test_xml test_system test_mountrange test_parser test_progressbar
 GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf
 
 all: $(TESTS)
@@ -35,11 +35,13 @@ test_gl: test_gl.o glview.o cloud.o shader.o matrix4.o skybox.o texture.o rsc.o 
 
 test_xml: test_xml.o xml.o
 
-test_system: test_system.o system.o potential.o sky.o vec2.o mountsimple.o
+test_system: test_system.o system.o potential.o sky.o vec2.o mountsimple.o progressbar.o
 
 test_mountrange: test_mountrange.o mountsimple.o mountrange.o mountraw.o mount.o
 
 test_progressbar: test_progressbar.o progressbar.o
+
+test_parser: test_parser.o parser.o xml.o mountrange.o mountsimple.o mountraw.o system.o vec2.o sky.o potential.o progressbar.o
 
 potential.dat: test_potential
 	./test_potential > potential.dat

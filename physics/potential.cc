@@ -75,6 +75,7 @@ Vec2 PotentialField::finite_diff(const size_t i, const size_t j, const size_t k)
 
 void PotentialField::solve(const double epsilon, const double precision, const int max_iter, const bool verbal, const Mount* mountain) {
 	int counter(1);
+	calculate_laplacian(mountain);
 	double err = error();
 
 	ProgressBar pb;

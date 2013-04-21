@@ -4,7 +4,7 @@
 #include "potential.hh"
 #include "sky.hh"
 #include "mount.hh"
-#include "drawable.hh"
+#include "textdrawable.hh"
 #include <iostream>
 
 class System : public TextDrawable { //Classe textview pour l'affichage en mode texte...
@@ -32,6 +32,8 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		
 		void init();
 		void evolve();
+		
+		void draw(std::ostream& out) const { out << *_mount << std::endl; } //!TODO implémenter
 		
 	private:
 		PotentialField _potentialField;
