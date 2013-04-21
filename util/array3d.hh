@@ -140,7 +140,12 @@ Array3D<T>::Array3D(Array3D<T>&& other) :
 template<typename T>
 Array3D<T> &Array3D<T>::operator =(Array3D<T> other)
 {
-	std::swap(*this, other);
+	using std::swap;
+	_sx = other._sx;
+	_sy = other._sy;
+	_sz = other._sz;
+	_si = other._si;
+	swap(_d, other._d);
 	return *this;
 }
 

@@ -32,54 +32,54 @@ bool Parser::parse(std::string fileName)
 		cerr << "error : no root element in document" << endl;
 		return false;
 	}
-	XmlElement f = e.child(0);
-	if (f.tagname() != "system") {
+	e = e.child(0);
+	if (e.tagname() != "system") {
 		cerr << "error : the root element need to be \"system\"" << endl;
 		return false;
 	}
 	double d1;
-	if (f.attributeValue("lambda", &d1)) {
+	if (e.attributeValue("lambda", &d1)) {
 		//m_sys->set_lambda(d1);
 	} else {
 		cerr << "warning : no lambda attribute given" << endl;
 	}
 	int i1, i2, i3;
-	if (f.attributeValue("size", &i1, &i2, &i3)) {
+	if (e.attributeValue("size", &i1, &i2, &i3)) {
 		//m_sys->set_size(i1, i2, i3);
 	} else {
 		cerr << "warning : no size attribute given" << endl;
 	}
-	if (f.attributeValue("plainWindSpeed", &d1)) {
+	if (e.attributeValue("plainWindSpeed", &d1)) {
 		//m_sys->set_plain_wind_speed(d1);
 	} else {
 		cerr << "warning : no plainWindSpeed attribute given" << endl;
 	}
-	if (f.attributeValue("plainTemperature", &d1)) {
+	if (e.attributeValue("plainTemperature", &d1)) {
 		//m_sys->set_plain_temperature(d1);
 	} else {
 		cerr << "warning : no plainTemperature attribute given" << endl;
 	}
-	if (f.attributeValue("plainPressure", &d1)) {
+	if (e.attributeValue("plainPressure", &d1)) {
 		//m_sys->set_plain_pressure(d1);
 	} else {
 		cerr << "warning : no plainPressure attribute given" << endl;
 	}
-	if (f.attributeValue("humidity", &d1)) {
+	if (e.attributeValue("humidity", &d1)) {
 		//m_sys->set_humidity(d1);
 	} else {
 		cerr << "warning : no humidity attribute given" << endl;
 	}
-	if (f.attributeValue("epsilon", &d1)) {
+	if (e.attributeValue("epsilon", &d1)) {
 		//m_sys->set_epsilon(d1);
 	} else {
 		cerr << "warning : no epsilon attribute given" << endl;
 	}
-	if (f.attributeValue("precision", &d1)) {
+	if (e.attributeValue("precision", &d1)) {
 		//m_sys->set_plain_precision(d1);
 	} else {
 		cerr << "warning : no precision attribute given" << endl;
 	}
-	if (f.attributeValue("maxiter", &i1)) {
+	if (e.attributeValue("maxiter", &i1)) {
 		//m_sys->set_plain_maxiter(i1);
 	} else {
 		cerr << "warning : no maxiter attribute given" << endl;
@@ -87,11 +87,11 @@ bool Parser::parse(std::string fileName)
 	
 	
 	
-	if (f.childrenCount() == 0) {
+	if (e.childrenCount() == 0) {
 		cerr << "error : nothing in the system element" << endl;
 		return false;
 	}
-	XmlElement m = f.child(0);
+	XmlElement m = e.child(0);
 	if (m.tagname() == "mountrange" || m.tagname() == "mountsimple" || m.tagname() == "mountraw")
 		if (!parseMount(m, nullptr))
 			return false;
@@ -256,7 +256,11 @@ XmlElement::~XmlElement()
 
 XmlElement& XmlElement::operator =(XmlElement other)
 {
-	std::swap(*this, other);
+	//using std::swap; // eable ADL
+	swap(m_tagname, other.m_tagname);
+	swap(m_attribs, other.m_attribs);
+	swap(m_children, other.m_children);
+	swap(m_CDSect, other.m_CDSect);
 	return *this;
 }
 
