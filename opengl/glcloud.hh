@@ -1,15 +1,15 @@
-#ifndef __CLOUD__
-#define __CLOUD__
+#ifndef __GLCLOUD_HH__
+#define __GLCLOUD_HH__
 
-#include "shader.hh"
+#include "glshader.hh"
 #include "array3d.hh"
 
-class Cloud
+class GLCloud
 {
 public:
-	Cloud();
-	Cloud(const Cloud &) = delete;
-	~Cloud();
+	GLCloud();
+	GLCloud(const GLCloud &) = delete;
+	~GLCloud();
 	void setLambda(float lambda);
 	void setLayerCount(int layerCount);
 	void setVision(float near, float fare);
@@ -22,7 +22,7 @@ private:
 	void uploadTexture();
 
 	GLuint _textureId;
-	Shader *_program;
+	GLShader *_program;
 	
 	int _layerCount;
 	float _near, _fare;

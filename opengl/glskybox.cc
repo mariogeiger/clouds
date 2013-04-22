@@ -1,6 +1,6 @@
 #include <wx/mstream.h>
-#include "skybox.hh"
-#include "texture.hh"
+#include "glskybox.hh"
+#include "gltexture.hh"
 
 // ------------------------- GLSL shaders ------------------------------
 static const GLchar *vsrc = GLSL(120,
@@ -21,26 +21,26 @@ void main (void)
 }
 ); 
 
-Skybox::Skybox()
+GLSkybox::GLSkybox()
 {
 }
 
-Skybox::~Skybox() 
+GLSkybox::~GLSkybox() 
 {
 	glDeleteTextures(6, textures);
 }
 
-void Skybox::loadTexture(int faceId, unsigned int size, const unsigned char *data) 
+void GLSkybox::loadTexture(int faceId, unsigned int size, const unsigned char *data) 
 {
 	wxMemoryInputStream input(data, size);
 	glBindTexture(GL_TEXTURE_CUBE_MAP_POSITIVE_X + faceId, textures[faceId]);
-	Texture::loadTexture(input, GL_TEXTURE_CUBE_MAP_POSITIVE_X + faceId, Texture::LinearFiltering);
+	GLTexture::loadTexture(input, GL_TEXTURE_CUBE_MAP_POSITIVE_X + faceId, GLTexture::LinearFiltering);
 	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_REPEAT);
 }
 
-void Skybox::init()
+void GLSkybox::init()
 {
 	glGenTextures(6, textures);
 	_program.init();
@@ -52,7 +52,7 @@ void Skybox::init()
 	_program.release();
 }
 
-void Skybox::draw()
+void GLSkybox::draw()
 {
 	glPushAttrib(GL_ENABLE_BIT);
 	glEnable(GL_TEXTURE_CUBE_MAP);

@@ -1,4 +1,4 @@
-#include "cloud.hh"
+#include "glcloud.hh"
 
 static const GLchar *vsrc = GLSL(120,
 void main(void) 
@@ -18,52 +18,52 @@ void main(void)
 }
 );
 
-Cloud::Cloud()
+GLCloud::GLCloud()
 	: _layerCount(10)
 	, _near(1.0)
 	, _fare(100.0)
 	, _lambda(1.0)
-	, _program(new Shader())
+	, _program(new GLShader())
 	, _data()
 	, _updated(false)
 {
 }
 
-Cloud::~Cloud()
+GLCloud::~GLCloud()
 {
 	glDeleteTextures(1, &_textureId);
 	delete _program;
 }
 
-void Cloud::setLambda(float lambda)
+void GLCloud::setLambda(float lambda)
 {
 	_lambda = lambda;
 }
 
-void Cloud::setLayerCount(int layerCount)
+void GLCloud::setLayerCount(int layerCount)
 {
 	_layerCount = layerCount;
 }
 
-void Cloud::setVision(float near, float fare)
+void GLCloud::setVision(float near, float fare)
 {
 	_near = near;
 	_fare = fare;
 }
 
-void Cloud::setSize(int sizex, int sizey, int sizez)
+void GLCloud::setSize(int sizex, int sizey, int sizez)
 {
 	_data.resize(sizex, sizey, sizez);
 	_updated = false;
 }
 
-void Cloud::setVoxel(int x, int y, int z, GLuint voxel)
+void GLCloud::setVoxel(int x, int y, int z, GLuint voxel)
 {
 	_data(x, y, z) = voxel;
 	_updated = false;
 }
 
-void Cloud::init()
+void GLCloud::init()
 {
 	_program->init();
 	_program->addVertexSourceCode(vsrc);
@@ -75,7 +75,7 @@ void Cloud::init()
 	glGenTextures(1, &_textureId);
 }
 
-void Cloud::draw()
+void GLCloud::draw()
 {
 	glPushAttrib(GL_ENABLE_BIT);
 	glEnable(GL_DEPTH_TEST);   
@@ -114,7 +114,7 @@ void Cloud::draw()
 	glPopAttrib();
 }
 
-void Cloud::uploadTexture()
+void GLCloud::uploadTexture()
 {
 	glTexImage3D(GL_TEXTURE_3D, 0, 4, _data.sizex(), _data.sizey(), _data.sizez(), 
 	             0, GL_RGBA, GL_UNSIGNED_BYTE, _data.data());

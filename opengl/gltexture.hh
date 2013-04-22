@@ -4,7 +4,7 @@
 #include <GL/gl.h>
 #include <wx/wx.h>
 
-class Texture
+class GLTexture
 {
 public:
 	enum Options {

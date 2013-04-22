@@ -7,9 +7,9 @@
 #include <wx/wx.h>
 #include <wx/glcanvas.h>
 
-#include "shader.hh"
-#include "cloud.hh"
-#include "skybox.hh"
+#include "glshader.hh"
+#include "glcloud.hh"
+#include "glskybox.hh"
 #include "matrix4.hh"
 #include "mountrange.hh"
 #include "mountsimple.hh"
@@ -32,10 +32,10 @@ public:
 	void setLayerCount(long layerCount);
 private:
 	wxGLContext *_context;
-	Shader *_prog;
+	GLShader *_prog;
 	GLuint _tex1, _tex2;
-	Cloud *_cloud;
-	Skybox* _skybox;
+	GLCloud *_cloud;
+	GLSkybox* _skybox;
 	wxTimer* _timer;
 	static int TIMER_ID;
 	

@@ -1,15 +1,15 @@
-#ifndef __SHADER__
-#define __SHADER__
+#ifndef __GLSHADER_HH__
+#define __GLSHADER_HH__
 #include <GL/glew.h>
 
 #define GLSL(version, shader)  "#version " #version "\n" #shader
 
-class Shader
+class GLShader
 {
 public:
-	Shader();
-	Shader(const Shader &) = delete;
-	~Shader();
+	GLShader();
+	GLShader(const GLShader &) = delete;
+	~GLShader();
 	
 	void init();
 	
