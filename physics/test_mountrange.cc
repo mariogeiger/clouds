@@ -17,6 +17,11 @@ int main()
 	MountRange r2;
 	r2.addMount(std::move(m1));
 	r2.addMount(std::move(r1));
-	
-	cout << r2;
+
+	for (int i = 0; i < 30; ++i) {
+		for (int j = 0; j < 30; ++j) {
+			cout << i << ' ' << j << ' ' << r2.alt(i, j) << endl;
+		}
+		cout << endl;
+	}
 }

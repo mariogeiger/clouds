@@ -1,0 +1,5 @@
+<system lambda="0.689655172" size="30,30,30" plainWindSpeed="20.0" 
+        plainTemperature="284.5" plainPressure="101325" humidity="8e-3" 
+        epsilon="0.1" precision="0.000022622" maxiter="5000">
+	<mountsimple position="15,15" alt="15" spread="5,5" />
+</system>

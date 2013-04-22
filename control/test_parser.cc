@@ -11,7 +11,7 @@ int main()
 	if (!p.parse("simple.xml"))
 		return 1;
 	
-	s.init();
+	s.init(false);
 	
 	cout << s.sky();
 	//View v(&s);

@@ -1,19 +1,19 @@
 CXX = g++
 CC = g++
 
-CXXFLAGS = -g `wx-config --cxxflags` -std=c++11 -I math -I opengl -I images -I util -I physics -I view -I control
+CXXFLAGS = -g `wx-config --cxxflags` -std=c++11 -I math -I opengl -I rsc -I util -I physics -I view -I control
 LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
 
-VPATH=opengl math images util physics view control
+VPATH=opengl math rsc util physics view control
 
 TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_wind test_sky test_gl test_xml test_system test_mountrange test_parser test_progressbar
-GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf
+GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf graph_wind.pdf
 
 all: $(TESTS)
 graphs: $(GRAPHS)
 
 clean:
-	rm -f *.o $(TESTS) $(GRAPHS)
+	rm -f *.o *.dat $(TESTS)
 
 test_vecteur2D: test_vecteur2D.o vecteur2D.o
 
@@ -48,12 +48,6 @@ potential.dat: test_potential
 
 graph_potential.pdf: graph_potential.gnu potential.dat
 	gnuplot graph_potential.gnu
-
-solve.dat: test_laplacian
-	./test_laplacian -mount > solve.dat
-	
-graph_wind.pdf:
-	gnuplot graph_solve.gnu
 
 sky.dat: test_sky
 	./test_sky > sky.dat
