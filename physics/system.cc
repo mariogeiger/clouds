@@ -14,6 +14,21 @@ double System::get_cloud_at(const int i, const int j, const int k) const { retur
 
 double System::altitude_at(const int i, const int j) const { return _mount->alt(i,j); }
 
+const PotentialField& System::potential_field() const
+{
+	return _potentialField;
+}
+
+const Sky& System::sky() const
+{
+	return _sky;
+}
+
+const Mount& System::mount() const
+{
+	return *_mount;
+}
+
 
 void System::set_mount(const Mount& mountain) { _mount = mountain.copy(); }
 void System::set_mount(Mount&& mountain) { _mount = mountain.move(); }

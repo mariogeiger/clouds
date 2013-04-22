@@ -8,12 +8,12 @@ int main()
 	System s;
 	
 	Parser p(&s);
-	if (!p.parse("example.xml"))
+	if (!p.parse("simple.xml"))
 		return 1;
 	
-	cout << s << endl;
 	s.init();
 	
+	cout << s.sky();
 	//View v(&s);
 	
 	return 0;
