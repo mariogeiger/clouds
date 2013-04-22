@@ -24,7 +24,7 @@ MountSimple* MountSimple::move()
 
 void MountSimple::draw(std::ostream& out) const 
 {
-	out << "Simple mountain at (" << _xCenter << ", " << _yCenter 
-	    << ") spread (" << std::sqrt(_xSpread2/2.0) << ", " << std::sqrt(_ySpread2/2.0) 
-	    << ") height " << _amplitude << std::endl;
+	out << "A simple mountain at (" << _xCenter << ", " << _yCenter 
+	    << "), spread (" << std::sqrt(_xSpread2/2.0) << ", " << std::sqrt(_ySpread2/2.0) 
+	    << "), height " << _amplitude << "." << std::endl;
 }

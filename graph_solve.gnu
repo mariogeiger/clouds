@@ -1,3 +1,6 @@
+	set terminal pdf
+	set output 'graph_wind.pdf'
+
 	file = 'solve.dat'
 	z = 5
 	y = 15
