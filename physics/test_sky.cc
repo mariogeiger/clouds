@@ -18,7 +18,7 @@ int main()
 	//               |         +---------------------------- pression dans la plaine
 	//               |         |      +--------------------- vitesse du vent dans la plaine
 	//               v         v      v       v------------- humidite
-	sky.initialize(284.5, 101325.0, 15.0, 8.0e-3);
+	sky.initialize(284.5, 101325.0, 20.0, 8.0e-3);
 
 	cout << sky;
 	return 0;
