@@ -6,7 +6,7 @@ LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
 
 VPATH=opengl math images util physics view control
 
-TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_laplacian test_sky test_gl test_xml test_system test_mountrange test_parser test_progressbar
+TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_wind test_sky test_gl test_xml test_system test_mountrange test_parser test_progressbar
 GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf
 
 all: $(TESTS)
@@ -27,7 +27,7 @@ test_mount: test_mount.o mountsimple.o mount.o
 
 test_potential: test_potential.o potential.o mountsimple.o mount.o vec2.o progressbar.o
 
-test_laplacian: test_laplacian.o potential.o mountsimple.o mount.o vec2.o progressbar.o 
+test_wind: test_wind.o potential.o mountsimple.o mount.o vec2.o progressbar.o 
 
 test_sky: test_sky.o sky.o potential.o vec2.o mountsimple.o mount.o progressbar.o
 
@@ -44,7 +44,7 @@ test_progressbar: test_progressbar.o progressbar.o
 test_parser: test_parser.o parser.o xml.o mountrange.o mountsimple.o mountraw.o system.o vec2.o sky.o potential.o progressbar.o
 
 potential.dat: test_potential
-	./test_potential > potential.dat
+	./test_potential -mount > potential.dat
 
 graph_potential.pdf: graph_potential.gnu potential.dat
 	gnuplot graph_potential.gnu
@@ -66,3 +66,9 @@ mountrange.dat: test_mountrange
 	
 graph_mountrange.pdf: graph_mountrange.gnu mountrange.dat
 	gnuplot graph_mountrange.gnu
+
+wind.dat: test_wind
+	./test_wind -mount > wind.dat
+	
+graph_wind.pdf: graph_wind.gnu wind.dat
+	gnuplot graph_wind.gnu

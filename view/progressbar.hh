@@ -4,6 +4,7 @@
 class ProgressBar
 {
 public:
+	ProgressBar();
 	void setMinimum(double minimum);
 	void setMaximum(double maximum);
 	void display(double value);
@@ -11,6 +12,7 @@ public:
 private:
 	double m_minimum;
 	double m_maximum;
+	int m_count;
 };
 
 #endif 

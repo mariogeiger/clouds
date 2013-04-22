@@ -18,14 +18,14 @@ void CubeAir::initialize(double x, double y, double z
 			            , double plainEnthalpy, double bernouilliConstant)
 {
 	_enthalpy = bernouilliConstant - Physique::g * z - 0.5 * _windSpeedSquared;
-	_temperature = 2.0 / 7.0 * Physique::airMolecularWeight / Physique::R * _enthalpy;
+	_temperature = 2.0 / 7.0 * Physique::airMolecularWeight * _enthalpy / Physique::R;
 	_pressure = plainPressure * pow(_temperature / plainTemperature, 7.0 / 2.0);
 	update();
 }
 
 void CubeAir::update()
 {
-	_partialPressure = _humidity / (Physique::waterMolecularWeight / Physique::airMolecularWeight + _humidity) * _pressure;
+	_partialPressure = _humidity * _pressure / (Physique::waterMolecularWeight / Physique::airMolecularWeight + _humidity);
 	_vaporPressure = Physique::pressureRef * exp(13.96 - 5208.0 / _temperature);
 	_liquidState = _partialPressure / _vaporPressure;
 }
@@ -70,7 +70,7 @@ Sky::Sky(const PotentialField& pot) :
 
 void Sky::initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity)
 {
-	_plainEnthalpy = 7.0 / 2.0 * Physique::R / Physique::airMolecularWeight * plainTemperature;
+	_plainEnthalpy = 7.0 / 2.0 * Physique::R * plainTemperature / Physique::airMolecularWeight;
 	_bernouilliConstant = 0.5 * plainWindSpeed * plainWindSpeed + _plainEnthalpy;
 	
 	for(size_t i = 0; i < sizei(); ++i) {
