@@ -17,9 +17,7 @@ void Potential::laplacian(const Vec2& other) {
 }
 
 PotentialField::PotentialField(size_t nx, size_t ny, size_t nz, double lambda) : WorldCube<Potential>(nx, ny, nz, lambda), _v(0.0) {};
-	
-void PotentialField::resize(const size_t i, const size_t j, const size_t k) { _d.resize(i,j,k); }
-	
+
 void PotentialField::init(const double v, const Mount* mountain) {
 	_v = v;
 	for(size_t i(0); i<_d.sizex(); i++) {
@@ -73,7 +71,7 @@ Vec2 PotentialField::finite_diff(const size_t i, const size_t j, const size_t k)
 	return _d(i-1,j,k).potential() + _d(i,j-1,k).potential() + _d(i,j,k-1).potential() -6*_d(i,j,k).potential() + _d(i+1,j,k).potential() + _d(i,j+1,k).potential() + _d(i,j,k+1).potential();
 }
 
-void PotentialField::solve(const double epsilon, const double precision, const int max_iter, const bool verbal, const Mount* mountain) {
+void PotentialField::solve(const double epsilon, const double precision, const int max_iter, const Mount* mountain, const bool verbal = true) {
 	int counter(1);
 	calculate_laplacian(mountain);
 	double err = error();

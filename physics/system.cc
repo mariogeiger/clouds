@@ -29,11 +29,12 @@ void System::set_max_iter(const unsigned int maxIter) { _maxIter = maxIter; }
 
 
 void System::init() {
-	_potentialField.setSize(_nx, _ny, _nz);		//!J'ai ici défini une méthode resize pour PotentialField, utilisant celle l'attribut _d de WorldCube dont elle hérite. Faire pareil pour Sky ?
-	_potentialField.setLambda(_lambda);		//!Besoin de cette méthode dans WorldCube..?
+	_potentialField.setSize(_nx, _ny, _nz);
+	_potentialField.setLambda(_lambda);
 	_potentialField.init(_plainWindSpeed, _mount);
-	_potentialField.solve(_epsilon, _precision, _maxIter, true, _mount); //!Comment on indique si on veut ou non que solve soit verbeuse ? Encore un attribut ?
+	_potentialField.solve(_epsilon, _precision, _maxIter, _mount, true);
 	_sky.setSize(_ny, _ny, _nz);
+	_sky.setLambda(_lambda);
 	_sky.setWindSpeeds(_potentialField);
 	_sky.initialize(_plainTemperature, _plainPressure, _plainWindSpeed, _humidity);
 	//draw();			En suspens

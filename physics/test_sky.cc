@@ -10,7 +10,7 @@ int main()
 	MountSimple m(15.0, 15.0, 15.0, 5.0, 5.0);
 	PotentialField pot(30, 30, 30, 20.0/29.0);
 	pot.init(20.0, &m);
-	pot.solve(0.1, pow(20.0/29.0, 4)*0.0001, 5000, false, &m);
+	pot.solve(0.1, pow(20.0/29.0, 4)*0.0001, 5000, &m, false);
 
 	Sky sky(pot);
 	
