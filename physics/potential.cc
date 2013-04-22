@@ -23,7 +23,7 @@ void PotentialField::init(const double v, const Mount* mountain) {
 	for(size_t i(0); i<_d.sizex(); i++) {
 		for(size_t j(0); j<_d.sizey(); j++) {
 			for(size_t k(0); k<_d.sizez(); k++) {
-				if(k <= mountain->alt(i, j)) {
+				if(k < mountain->alt(i, j)) {
 					_d(i,j,k).potential(Vec2(0.0, 0.0));
 				} else {
 					_d(i,j,k).potential(Vec2(-kToZ(k)*_v/2.0, jToY(j)*_v/2.0));
@@ -37,7 +37,7 @@ void PotentialField::calculate_laplacian(const Mount* mountain) {
 	for(size_t i(1); i<_d.sizex()-1; i++) {
 		for(size_t j(1); j<_d.sizey()-1; j++) {
 			for(size_t k(1); k<_d.sizez()-1; k++) {
-				if(k <= mountain->alt(i, j)) {
+				if(k < mountain->alt(i, j)) {
 					_d(i,j,k).laplacian( Vec2(0.0, 0.0) );
 				} else {
 					_d(i,j,k).laplacian(finite_diff(i,j,k));
@@ -59,9 +59,9 @@ double PotentialField::error() const {
 }
 void PotentialField::iteration(const double epsilon, const Mount* mountain) {
 	calculate_laplacian(mountain);
-	for(size_t i(1); i<_d.sizex()-1; i++) {
-		for(size_t j(1); j<_d.sizey()-1; j++) {
-			for(size_t k(1); k<_d.sizez()-1; k++) {
+	for(size_t i(0); i<_d.sizex(); i++) {
+		for(size_t j(0); j<_d.sizey(); j++) {
+			for(size_t k(0); k<_d.sizez(); k++) {
 				_d(i,j,k).potential(_d(i,j,k).potential() + epsilon*_d(i,j,k).laplacian());
 			}
 		}
@@ -71,7 +71,7 @@ Vec2 PotentialField::finite_diff(const size_t i, const size_t j, const size_t k)
 	return _d(i-1,j,k).potential() + _d(i,j-1,k).potential() + _d(i,j,k-1).potential() -6*_d(i,j,k).potential() + _d(i+1,j,k).potential() + _d(i,j+1,k).potential() + _d(i,j,k+1).potential();
 }
 
-void PotentialField::solve(const double epsilon, const double precision, const int max_iter, const Mount* mountain, const bool verbal = true) {
+void PotentialField::solve(const double epsilon, const double precision, const int max_iter, const Mount* mountain, const bool verbal) {
 	int counter(1);
 	calculate_laplacian(mountain);
 	double err = error();
@@ -79,7 +79,7 @@ void PotentialField::solve(const double epsilon, const double precision, const i
 	ProgressBar pb;
 	pb.setMinimum(-std::log(err / 100.0));
 	pb.setMaximum(-std::log(precision));
-	do {
+	while(err > precision && counter <= max_iter) {
 		if(verbal) {
 			pb.display(-std::log(err));
 			//cout << counter << " " << error() << endl;
@@ -92,7 +92,7 @@ void PotentialField::solve(const double epsilon, const double precision, const i
 		iteration(epsilon, mountain);
 		err = error();
 		counter++;
-	} while(err > precision && counter <= max_iter);
+	}
 	if(verbal)
 		pb.clearline();
 }
@@ -101,7 +101,7 @@ Vec3d PotentialField::wind_speed(const size_t i, const size_t j, const size_t k)
 	Vec3d speed(0.0, 0.0, 0.0);
 	if(i==0 || j==0 || k==0 || i==_d.sizex()-1 || j==_d.sizey()-1 || k==_d.sizez()-1) {
 		Vec3d pos(iToX(i), jToY(j), kToZ(k));
-		speed = pos*(1/pos.length())*_v;
+		speed = pos*(1/pos.length())*_v;	
 	} else {
 		speed.x(  (_d(i,j+1,k).potential().y()
 				  - _d(i,j-1,k).potential().y()

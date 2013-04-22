@@ -33,10 +33,10 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		void set_precision(const double precision);
 		void set_max_iter(const unsigned int maxIter);
 		
-		void init();
+		void init(bool verbal = false);
 		void evolve();
 		
-		void draw(std::ostream& out) const { out << *_mount << std::endl; } //!TODO implémenter
+		void draw(std::ostream& out) const override;//!TODO implémenter
 		
 	private:
 		PotentialField _potentialField;

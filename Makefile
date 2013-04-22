@@ -49,6 +49,12 @@ potential.dat: test_potential
 graph_potential.pdf: graph_potential.gnu potential.dat
 	gnuplot graph_potential.gnu
 
+solve.dat: test_laplacian
+	./test_laplacian -mount > solve.dat
+	
+graph_wind.pdf:
+	gnuplot graph_solve.gnu
+
 sky.dat: test_sky
 	./test_sky > sky.dat
 

@@ -1,5 +1,6 @@
 #include "system.hh"
 #include <cmath>
+#include <iostream>
 using namespace std;
 
 System::System() : _potentialField(0.0, 0.0, 0.0, 0.0), _sky(0.0, 0.0, 0.0, 0.0), _mount(nullptr),
@@ -43,17 +44,15 @@ void System::set_precision(const double precision) { _precision = precision; }
 void System::set_max_iter(const unsigned int maxIter) { _maxIter = maxIter; }
 
 
-void System::init() {
+void System::init(bool verbal) {
 	_potentialField.setSize(_nx, _ny, _nz);
 	_potentialField.setLambda(_lambda);
 	_potentialField.init(_plainWindSpeed, _mount);
-	_potentialField.solve(_epsilon, _precision, _maxIter, _mount, true);
+	_potentialField.solve(_epsilon, _precision, _maxIter, _mount, verbal);
 	_sky.setSize(_ny, _ny, _nz);
 	_sky.setLambda(_lambda);
 	_sky.setWindSpeeds(_potentialField);
 	_sky.initialize(_plainTemperature, _plainPressure, _plainWindSpeed, _humidity);
-	//draw();			En suspens
-	evolve();
 }
 
 void System::evolve() {
@@ -61,17 +60,10 @@ void System::evolve() {
 	//draw();
 }
 
-/*ostream& operator<<(const ostream& out, const System& syst) {
-	out << "Le système est constitué de :" << endl << endl
-		<< "une montagne :" << endl
-		<< "x0 = " << syst._mount.x0 << endl
-		<< "y0 = " << syst._mount.y0 << endl
-		<< "H = " << syst._mount.h << endl
-		<< "sigma_x = " << syst._mount.sigma_x << endl
-		<< "sigma_y = " << syst._mount.sigma_y << endl << endl
-		<< "un champ de potentiels :" << endl
-		<< "Nx = " << syst._potentialField.sizei() << endl
-		<< "Ny = " << syst._potentialField.sizej() << endl
-		<< "Nz = " << syst._potentialField.sizek() << endl;
-	aff_potential();
-}*/
+void System::draw(ostream& out) const {
+	out << "\tThe system is composed of :" << endl
+		
+		<< *_mount << endl
+		
+		;
+}
