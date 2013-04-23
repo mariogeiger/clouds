@@ -7,7 +7,7 @@ LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
 VPATH=opengl math images util physics view control
 
 TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_wind test_sky test_gl test_xml test_system test_mountrange test_parser test_progressbar
-GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf
+GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf graph_wind.pdf
 
 all: $(TESTS)
 graphs: $(GRAPHS)
@@ -48,12 +48,6 @@ potential.dat: test_potential
 
 graph_potential.pdf: graph_potential.gnu potential.dat
 	gnuplot graph_potential.gnu
-
-solve.dat: test_laplacian
-	./test_laplacian -mount > solve.dat
-	
-graph_wind.pdf:
-	gnuplot graph_solve.gnu
 
 sky.dat: test_sky
 	./test_sky > sky.dat
