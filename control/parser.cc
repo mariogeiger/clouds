@@ -39,48 +39,48 @@ bool Parser::parse(std::string fileName)
 	}
 	double d1;
 	if (e.attributeValue("lambda", &d1)) {
-		//m_sys->set_lambda(d1);
+		m_sys->set_lambda(d1);
 	} else {
 		cerr << "warning : no lambda attribute given" << endl;
 	}
 	int i1, i2, i3;
 	if (e.attributeValue("size", &i1, &i2, &i3)) {
-		//m_sys->set_size(i1, i2, i3);
+		m_sys->set_size(i1, i2, i3);
 	} else {
 		cerr << "warning : no size attribute given" << endl;
 	}
 	if (e.attributeValue("plainWindSpeed", &d1)) {
-		//m_sys->set_plain_wind_speed(d1);
+		m_sys->set_plain_wind_speed(d1);
 	} else {
 		cerr << "warning : no plainWindSpeed attribute given" << endl;
 	}
 	if (e.attributeValue("plainTemperature", &d1)) {
-		//m_sys->set_plain_temperature(d1);
+		m_sys->set_plain_temperature(d1);
 	} else {
 		cerr << "warning : no plainTemperature attribute given" << endl;
 	}
 	if (e.attributeValue("plainPressure", &d1)) {
-		//m_sys->set_plain_pressure(d1);
+		m_sys->set_plain_pressure(d1);
 	} else {
 		cerr << "warning : no plainPressure attribute given" << endl;
 	}
 	if (e.attributeValue("humidity", &d1)) {
-		//m_sys->set_humidity(d1);
+		m_sys->set_humidity(d1);
 	} else {
 		cerr << "warning : no humidity attribute given" << endl;
 	}
 	if (e.attributeValue("epsilon", &d1)) {
-		//m_sys->set_epsilon(d1);
+		m_sys->set_epsilon(d1);
 	} else {
 		cerr << "warning : no epsilon attribute given" << endl;
 	}
 	if (e.attributeValue("precision", &d1)) {
-		//m_sys->set_plain_precision(d1);
+		m_sys->set_precision(d1);
 	} else {
 		cerr << "warning : no precision attribute given" << endl;
 	}
 	if (e.attributeValue("maxiter", &i1)) {
-		//m_sys->set_plain_maxiter(i1);
+		m_sys->set_max_iter(i1);
 	} else {
 		cerr << "warning : no maxiter attribute given" << endl;
 	}
@@ -256,7 +256,7 @@ XmlElement::~XmlElement()
 
 XmlElement& XmlElement::operator =(XmlElement other)
 {
-	//using std::swap; // eable ADL
+	using std::swap; // enable ADL
 	swap(m_tagname, other.m_tagname);
 	swap(m_attribs, other.m_attribs);
 	swap(m_children, other.m_children);

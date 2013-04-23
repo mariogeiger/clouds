@@ -1,9 +1,9 @@
-#include "shader.hh"
+#include "glshader.hh"
 #include <iostream>
 #include <cstring>
 using namespace std;
 
-Shader::Shader()
+GLShader::GLShader()
 	: _vertex(0)
 	, _fragment(0)
 	, _program(0)
@@ -11,7 +11,7 @@ Shader::Shader()
 {
 }
 
-Shader::~Shader()
+GLShader::~GLShader()
 {
 	if (_init) {
 		glDetachShader(_program, _vertex);
@@ -22,7 +22,7 @@ Shader::~Shader()
 	}
 }
 
-void Shader::init()
+void GLShader::init()
 {
 	if (_init)
 		cerr << "sahder already initialized" << endl;
@@ -34,7 +34,7 @@ void Shader::init()
 	_init = true;
 }
 
-bool Shader::addVertexSourceCode(const GLchar *src)
+bool GLShader::addVertexSourceCode(const GLchar *src)
 {
 	if (!_init) {
 		cerr << "shader not initialized" << endl;
@@ -65,7 +65,7 @@ bool Shader::addVertexSourceCode(const GLchar *src)
 	return false;
 }
 
-bool Shader::addFragmentSourceCode(const GLchar *src)
+bool GLShader::addFragmentSourceCode(const GLchar *src)
 {
 	if (!_init) {
 		cerr << "shader not initialized" << endl;
@@ -96,7 +96,7 @@ bool Shader::addFragmentSourceCode(const GLchar *src)
 	return false;
 }
 
-bool Shader::link()
+bool GLShader::link()
 {
 	if (!_init) {
 		cerr << "shader not initialized" << endl;
@@ -114,37 +114,37 @@ bool Shader::link()
 	return linked == GL_TRUE;
 }
 
-void Shader::bind()
+void GLShader::bind()
 {
 	glUseProgram(_program);
 }
 
-void Shader::release()
+void GLShader::release()
 {
 	glUseProgram(0);
 }
 
-GLint Shader::uniformLocation(const GLchar *name) const
+GLint GLShader::uniformLocation(const GLchar *name) const
 {
 	return glGetUniformLocation(_program, name);
 }
 
-void Shader::setUniformValue(const GLchar *name, GLfloat value)
+void GLShader::setUniformValue(const GLchar *name, GLfloat value)
 {
 	setUniformValue(uniformLocation(name), value);
 }
 
-void Shader::setUniformValue(GLint location, GLfloat value)
+void GLShader::setUniformValue(GLint location, GLfloat value)
 {
 	glUniform1fv(location, 1, &value);
 }
 
-void Shader::setUniformValue(const GLchar *name, GLint value)
+void GLShader::setUniformValue(const GLchar *name, GLint value)
 {
 	setUniformValue(uniformLocation(name), value);
 }
 
-void Shader::setUniformValue(GLint location, GLint value)
+void GLShader::setUniformValue(GLint location, GLint value)
 {
 	glUniform1i(location, value);
 }

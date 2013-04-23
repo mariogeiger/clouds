@@ -1,13 +1,13 @@
-#include "texture.hh"
+#include "gltexture.hh"
 #include <wx/image.h>
 #include <string>
 #include <iostream>
 
 using namespace std;
 
-bool Texture::handlersInitialized = false;
+bool GLTexture::handlersInitialized = false;
 
-void Texture::loadTexture(const wxString &path, GLenum target, int option)
+void GLTexture::loadTexture(const wxString &path, GLenum target, int option)
 {
 	if (!handlersInitialized) {
 		wxInitAllImageHandlers();
@@ -21,7 +21,7 @@ void Texture::loadTexture(const wxString &path, GLenum target, int option)
 	loadTexture(image, target, option);
 }
 
-void Texture::loadTexture(wxInputStream &inputStream, GLenum target, int option)
+void GLTexture::loadTexture(wxInputStream &inputStream, GLenum target, int option)
 {
 	if (!handlersInitialized) {
 		wxInitAllImageHandlers();
@@ -32,7 +32,7 @@ void Texture::loadTexture(wxInputStream &inputStream, GLenum target, int option)
 	loadTexture(image, target, option);
 }
 
-void Texture::loadTexture(const wxImage &image, GLenum target, int option)
+void GLTexture::loadTexture(const wxImage &image, GLenum target, int option)
 {
 	int width = image.GetWidth();
 	int height = image.GetHeight();

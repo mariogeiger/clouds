@@ -1,5 +1,5 @@
 #include "glview.hh"
-#include "texture.hh"
+#include "gltexture.hh"
 #include "rsc.hh"
 #include "sky30.hh"
 #include <wx/mstream.h>
@@ -21,9 +21,9 @@ GLView::GLView(wxFrame* parent, int* args)
 	: wxGLCanvas(parent, wxID_ANY, args, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE)
 	, _context(nullptr)
 	, _timer(new wxTimer(this, TIMER_ID))
-	, _prog(new Shader())
-	, _cloud(new Cloud())
-	, _skybox(new Skybox())
+	, _prog(new GLShader())
+	, _cloud(new GLCloud())
+	, _skybox(new GLSkybox())
 	, _pressed(0x0)
 	, _origin(0.0, 0.0, 0.0)
 	, _right(1.0, 0.0, 0.0)
@@ -112,7 +112,7 @@ void GLView::initGL()
 	glGenTextures(1, &_tex2);
 	glBindTexture(GL_TEXTURE_2D, _tex2);
 	wxMemoryInputStream input(posy_jpg, posy_jpg_size);
-	Texture::loadTexture(input, GL_TEXTURE_2D, Texture::InvertedY | Texture::LinearFiltering | Texture::Mipmap);
+	GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::InvertedY | GLTexture::LinearFiltering | GLTexture::Mipmap);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);	
 	

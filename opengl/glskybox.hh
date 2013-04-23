@@ -3,12 +3,12 @@
 
 #include <GL/glew.h>
 #include <GL/gl.h>
-#include "shader.hh"
+#include "glshader.hh"
 
-class Skybox {
+class GLSkybox {
 public :
-	Skybox();
-	~Skybox();
+	GLSkybox();
+	~GLSkybox();
 	
 	void loadTexture(int faceId, unsigned int size, const unsigned char *data);
 	void init();
@@ -16,7 +16,7 @@ public :
 
 private :
 	GLuint textures[6];
-	Shader _program;
+	GLShader _program;
 };
 
 #endif
