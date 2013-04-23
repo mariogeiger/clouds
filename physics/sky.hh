@@ -10,7 +10,7 @@ class Sky;
 class CubeAir : public TextDrawable {
 public:
 	CubeAir();
-	void initialize(double x, double y, double z
+	void initialize(double z
 	              , double plainTemperature, double plainPressure
 	              , double plainEnthalpy, double bernouilliConstant);
 	void update();

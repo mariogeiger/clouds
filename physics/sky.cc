@@ -13,7 +13,7 @@ CubeAir::CubeAir() :
 {
 }
 
-void CubeAir::initialize(double x, double y, double z
+void CubeAir::initialize(double z
 			            , double plainTemperature, double plainPressure
 			            , double plainEnthalpy, double bernouilliConstant)
 {
@@ -77,7 +77,7 @@ void Sky::initialize(double plainTemperature, double plainPressure, double plain
 	for(size_t j = 0; j < sizej(); ++j) {
 	for(size_t k = 0; k < sizek(); ++k) {
 		_d(i,j,k)._humidity = humidity;
-		_d(i,j,k).initialize(iToX(i), jToY(j), kToZ(k), plainTemperature, plainPressure, _plainEnthalpy, _bernouilliConstant);
+		_d(i,j,k).initialize(kToZ(k), plainTemperature, plainPressure, _plainEnthalpy, _bernouilliConstant);
 	}}}
 }
 
