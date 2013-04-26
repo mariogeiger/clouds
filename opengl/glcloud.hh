@@ -10,7 +10,6 @@ public:
 	GLCloud();
 	GLCloud(const GLCloud &) = delete;
 	~GLCloud();
-	void setLambda(float lambda);
 	void setLayerCount(int layerCount);
 	void setVision(float near, float fare);
 	void setSize(int sizex, int sizey, int sizez);
@@ -26,9 +25,7 @@ private:
 	
 	int _layerCount;
 	float _near, _fare;
-	
-	float _lambda;
-	
+		
 	Array3D<GLuint> _data;
 	bool _updated;
 };

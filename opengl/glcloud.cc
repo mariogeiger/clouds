@@ -22,7 +22,6 @@ GLCloud::GLCloud()
 	: _layerCount(10)
 	, _near(1.0)
 	, _fare(100.0)
-	, _lambda(1.0)
 	, _program(new GLShader())
 	, _data()
 	, _updated(false)
@@ -33,11 +32,6 @@ GLCloud::~GLCloud()
 {
 	glDeleteTextures(1, &_textureId);
 	delete _program;
-}
-
-void GLCloud::setLambda(float lambda)
-{
-	_lambda = lambda;
 }
 
 void GLCloud::setLayerCount(int layerCount)
@@ -92,15 +86,13 @@ void GLCloud::draw()
 	glMatrixMode(GL_TEXTURE);
 	glPushMatrix();
 	glLoadIdentity();
-	glTranslatef(0.0, 0.5, 0.0);
 	glScalef(1.0 / _data.sizex(), 1.0 / _data.sizey(), 1.0 / _data.sizez());
-	glScalef(1.0 / _lambda, 1.0 / _lambda, 1.0 / _lambda);
 
 	_program->bind();
 	glBegin(GL_QUADS);
 	GLfloat z = - _fare;
 	for (int i = 0; i < _layerCount; ++i) {
-		const float big = 5.0;
+		const float big = 50.0;
 		glVertex3f(-big, -big, z);
 		glVertex3f(+big, -big, z);
 		glVertex3f(+big, +big, z);

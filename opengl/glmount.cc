@@ -1,6 +1,6 @@
 #include "glmount.hh"
 #include "gltexture.hh"
-#include "sky30.hh"
+#include "texground.hh"
 #include <wx/mstream.h>
 #include <cmath>
 
@@ -25,7 +25,10 @@ void main (void)
 	//gl_FragColor = 0.6 * gl_Color + 0.4 * texture2D(tex0, gl_TexCoord[0].st) + 0.4 * texture2D(tex1, gl_TexCoord[0].st);
 	//gl_FragColor = vec4(sin(z)*sin(z), sin(1.2*z)*sin(1.2*z), sin(1.4*z)*sin(1.4*z), 1.0);
 	
-	gl_FragColor = texture2D(tex0, mod(p.xy, 1.0)); 
+	vec4 t0 = texture2D(tex0, mod(p.xy, 1.0));
+	vec4 t1 = texture2D(tex1, mod(p.xy, 1.0));
+	float factor = smoothstep(6.0, 7.0, p.z);
+	gl_FragColor = mix(t0, t1, factor);
 }
 ); 
 
@@ -36,16 +39,13 @@ GLMount::GLMount() :
 
 GLMount::~GLMount()
 {
+	glDeleteTextures(1, &_tex0);
+	glDeleteTextures(2, &_tex1);
 	delete _prog;
 	m_vbo.destroy();
 }
 
-constexpr float e1x = 1.0f;
-constexpr float e1y = 0.0f;
-constexpr float e2x = 0.5f;
-constexpr float e2y = std::sqrt(0.75f);
-
-void GLMount::init(const Mount& mount, float radius, int division, float centerX, float centerY)
+void GLMount::init(const Mount& mount, int nx, int ny)
 {
 	_prog->init();
 	_prog->addVertexSourceCode(vsrc);
@@ -53,44 +53,35 @@ void GLMount::init(const Mount& mount, float radius, int division, float centerX
 	_prog->link();
 
 	// Texture 1
-	glGenTextures(1, &_tex1);
-	glBindTexture(GL_TEXTURE_2D, _tex1);
-	GLubyte data[8][8][4];
-	for (int x = 0; x < 8; ++x)
-		for (int y = 0; y < 8; ++y) {
-			data[x][y][0] = rand() % 256;
-			data[x][y][1] = rand() % 256;
-			data[x][y][2] = 255;
-			data[x][y][3] = 255;
-		}
-	glTexImage2D(GL_TEXTURE_2D, 0, 4, 8, 8, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); // GL_LINEAR
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); // GL_LINEAR
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);	
+	glGenTextures(1, &_tex0); {
+		glBindTexture(GL_TEXTURE_2D, _tex0);
+		wxMemoryInputStream input(grass_jpg, grass_jpg_size);
+		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);	
+	}
 
 	// Texture 2
-	glGenTextures(1, &_tex2);
-	glBindTexture(GL_TEXTURE_2D, _tex2);
-	wxMemoryInputStream input(posy_jpg, posy_jpg_size);
-	GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::InvertedY | GLTexture::LinearFiltering | GLTexture::Mipmap);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);	
-	
+	glGenTextures(1, &_tex1); {
+		glBindTexture(GL_TEXTURE_2D, _tex1);
+		wxMemoryInputStream input(rock_jpg, rock_jpg_size);
+		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);	
+	}
 	_prog->bind();
 	_prog->setUniformValue("tex0", 0);
 	_prog->setUniformValue("tex1", 1);
 	_prog->release();
 
 	std::vector<Vec3f> vertices;
-	float c = radius / division;
-	for (int i = -division; i < division; ++i) {
-		for (int j = std::max(-division, -division - i); j < std::min(division, division - i); ++j) {
-			float x = centerX + c * e2x * i + c * e1x * j;
-			float y = centerY + c * e2y * i + c * e1y * j;
-			addTriangle(mount, vertices, x, y, c);
-		}
-	}
+	for (int i = 0; i < nx; ++i) {
+	for (int j = 0; j < ny; ++j) {
+		addVertex(vertices, mount, i - 0.5, j - 0.5);
+		addVertex(vertices, mount, i + 0.5, j - 0.5);
+		addVertex(vertices, mount, i + 0.5, j + 0.5);
+		addVertex(vertices, mount, i - 0.5, j + 0.5);
+	}}
 	
 	m_vbo.create();
 	m_vbo.bind();
@@ -100,12 +91,17 @@ void GLMount::init(const Mount& mount, float radius, int division, float centerX
 	m_count = vertices.size();
 }
 
+void GLMount::addVertex(std::vector<Vec3f>& vs, const Mount& m, float x, float y)
+{
+	vs.push_back(Vec3f(x, y, m.alt(x, y)));
+}
+
 void GLMount::draw()
 {
 	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, _tex1);
+	glBindTexture(GL_TEXTURE_2D, _tex0);
 	glActiveTexture(GL_TEXTURE1);
-	glBindTexture(GL_TEXTURE_2D, _tex2);
+	glBindTexture(GL_TEXTURE_2D, _tex1);
 	
 	_prog->bind();
 	m_vbo.bind();
@@ -119,16 +115,4 @@ void GLMount::draw()
 
 	m_vbo.release();
 	_prog->release();
-}
-
-void GLMount::addTriangle(const Mount& mount, std::vector<Vec3f> &vertices, float x, float y, float c)
-{
-	Vec3f v0(x, y, mount.alt(x, y));
-	Vec3f v1(x + c * e1x, y + c * e1y, mount.alt(x + c * e1x, y + c * e1y));
-	Vec3f v2(x + c * e2x, y + c * e2y, mount.alt(x + c * e2x, y + c * e2y));
-	Vec3f v3(x + c * e2x + c * e1x, y + c * e2y + c * e1y, mount.alt(x + c * e2x + c * e1x, y + c * e2y + c * e1y));
-	vertices.push_back(v0);
-	vertices.push_back(v1);
-	vertices.push_back(v3);
-	vertices.push_back(v2);
 }

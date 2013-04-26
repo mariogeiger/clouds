@@ -30,6 +30,20 @@ const Mount& System::mount() const
 	return *_mount;
 }
 
+int System::nx() const
+{
+	return _nx;
+}
+
+int System::ny() const
+{
+	return _ny;
+}
+
+int System::nz() const
+{
+	return _nz;
+}
 
 void System::set_mount(const Mount& mountain) { _mount = mountain.copy(); }
 void System::set_mount(Mount&& mountain) { _mount = mountain.move(); }
