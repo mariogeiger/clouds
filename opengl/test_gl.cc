@@ -33,10 +33,9 @@ bool MyApp::OnInit()
 	
 	Parser p(&s);
 	if (!p.parse(std::string(_xmlFile.mb_str())))
-		return 1;
+		return false;
 	
 	s.init(true);
-
 	
 	wxBoxSizer* sizer = new wxBoxSizer(wxHORIZONTAL);
 	_frame = new wxFrame((wxFrame *)NULL, -1,  wxT("clouds"), wxPoint(50,50), wxSize(500,500));

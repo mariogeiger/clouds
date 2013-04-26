@@ -55,8 +55,8 @@ void GLView::initGL()
 	
 	_cloud->setSize(_system->nx(), _system->ny(), _system->nz());
 	for (int i = 0; i < _system->nx(); ++i) {
-	for (int j = 0; j < _system->nx(); ++j) {
-	for (int k = 0; k < _system->nx(); ++k) {
+	for (int j = 0; j < _system->ny(); ++j) {
+	for (int k = 0; k < _system->nz(); ++k) {
 		GLuint voxel = 0x00FFFFFF; // ABGR
 		float min = 0.99;
 		float max = 1.02;
