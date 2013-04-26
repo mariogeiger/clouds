@@ -10,14 +10,14 @@
 #include "glshader.hh"
 #include "glcloud.hh"
 #include "glskybox.hh"
+#include "glmount.hh"
 #include "matrix4.hh"
-#include "mountrange.hh"
-#include "mountsimple.hh"
+#include "system.hh"
 
 class GLView : public wxGLCanvas
 {
 public:
-	GLView(wxFrame* parent, int* args);
+	GLView(System* system, wxFrame* parent, int* args);
 	~GLView();
 
 	void initGL();
@@ -31,11 +31,12 @@ public:
 
 	void setLayerCount(long layerCount);
 private:
+	System* _system;
+
 	wxGLContext *_context;
-	GLShader *_prog;
-	GLuint _tex1, _tex2;
 	GLCloud *_cloud;
 	GLSkybox* _skybox;
+	GLMount* _mount;
 	wxTimer* _timer;
 	static int TIMER_ID;
 	
@@ -53,8 +54,6 @@ private:
 	uint _pressed;
 	long _mouseLastX, _mouseLastY;
 	
-	MountRange _mount;
-
 DECLARE_EVENT_TABLE()
 };
 

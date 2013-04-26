@@ -1,4 +1,6 @@
 #include "glview.hh"
+#include "system.hh"
+#include "parser.hh"
 #include <wx/wx.h>
 #include <wx/cmdline.h>
 #include <iostream>
@@ -26,13 +28,22 @@ bool MyApp::OnInit()
 {
 	if (!wxApp::OnInit())
 		return false;
-		
+	
+	System s;
+	
+	Parser p(&s);
+	if (!p.parse(std::string(_xmlFile.mb_str())))
+		return 1;
+	
+	s.init(true);
+
+	
 	wxBoxSizer* sizer = new wxBoxSizer(wxHORIZONTAL);
 	_frame = new wxFrame((wxFrame *)NULL, -1,  wxT("clouds"), wxPoint(50,50), wxSize(500,500));
 
 	int args[] = {WX_GL_RGBA, WX_GL_DOUBLEBUFFER, WX_GL_DEPTH_SIZE, 16, 0};
 
-	_glPane = new GLView(_frame, args);
+	_glPane = new GLView(&s, _frame, args);
 	sizer->Add(_glPane, 1, wxEXPAND);
 
 	_frame->SetSizer(sizer);
@@ -46,7 +57,7 @@ bool MyApp::OnInit()
 
 void MyApp::OnInitCmdLine(wxCmdLineParser& parser)
 {
-	parser.AddParam(wxT("xml file"), wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL);
+	parser.AddParam(wxT("xml file"), wxCMD_LINE_VAL_STRING);
 	parser.AddSwitch(wxT("h"), wxT("help"), wxT("displays help on the command line parameters"), wxCMD_LINE_OPTION_HELP);
 	parser.AddOption(wxT("l"), wxT("layers"), wxT("number of layers for the clouds"), wxCMD_LINE_VAL_NUMBER, wxCMD_LINE_PARAM_OPTIONAL);
 }
