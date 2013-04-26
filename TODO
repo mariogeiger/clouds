@@ -6,3 +6,6 @@ LISTE DES CHOSES A FAIRE
 + faire hériter PotentialField par WorldCube<Potential>
 - améliorer Vec2
 
+- Faire toutes les méthodes draw mode texte
+- Sauvegarder état antérieur de system.cc et mettre à jour réponses
+

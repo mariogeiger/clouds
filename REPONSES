@@ -41,25 +41,35 @@
 [Question P8.2] Parmi les grandeurs citées ci-dessus, lesquelles représentez vous sous forme d'attributs et lesquelles sous forme de méthodes ?
 	En en ayant un maximum en attribut sela évite de devoir en recalculer au fur et à mesure. Pour l'instant elles sont toutes en attribut et accéssibles à l'aide de getters
 
-
+NOTE : Les réponses pour l'exercice 10 données ici correspontent à la section 
 [Question P10.1] Comment représentez vous la classe Systeme ?
-	Cette classe contient en attributs privés un champ de potentiels et un ciel. Elle a les méthodes publiques suivantes : le constructeur, le constructeur par défaut, (on supprime le constructeur de copie et l'opérateur d'affectation), des méthodes pour la résolution des vents et l'initialisation du ciel et des méthodes getter qui seront utiles pour la portie graphique.
+	Cette classe contient en attributs privés un champ de potentiels et un ciel, ainsi qu'un pointeur sur une montagne (afin d'utiliser le polymorphisme). On donne aussi des attributs pour tous les paramètres de la simulation.
+	Il est prévu que le système sera créé et initialisé par le parser XML en fonction des données que ce dernier lira.
+	On lui donne un constructeur par défaut uniquement, qui crée un champ et un ciel vides, un nulpointeur pour la montagne et attribue des valeurs par défaut aux paramètres de la simulation.
+	Les tailles et attributs du ciel et du champ de potentiels sont réglés par des méthodes set, ainsi que les valeurs des paramètres de la simulation.
+	Cela permettra au parser XML de donner petit à petit ces valeurs à mesure qu'il les lit, puis de lancer la simulation.
+	La méthode d'initialisation du système utilisera alors en premier lieu les attributs du système pour redimensionner et initialiser le champ de potentiels et le ciel.
+	On supprime le constructeur de copie et l'opérateur d'affectation. Bien sûr il y a une méthode pour l'initialisation du ciel et le calcul des vents, et une autre pour l'évolution des nuages. On donne aussi des méthodes get utiles à la partie graphique.
+
+ //? Et si on mettait aussi une taille par défaut au champ de potentiels ? Et une montagne ?
 
 [Question P10.2] Quelle est la bonne façon de le faire dans un cadre de programmation orientée-objets ?
 	Il faut employer le polymorphisme. Le polymorphisme sur la méthode de dessin a été géré à l'exercice précédent, grâce à la classe abstraite des Desinable.
- //?
+	Voir question [P10.5].
+ //!!!!!!
 
 [Question P10.3] A quoi faut-il faire attention pour les classes contenant des pointeurs ? Quelles solutions peut-on envisager ?
 	Nous n'avons pas de classe contenant de pointeurs. Mais si ça avait été le cas, il aurai fallu gérer attentivement l'allocation de la mémoire dans les constructeurs, destructeurs et constructeurs de copie.
- //?
+	Par contre, la classe système contient un pointeur sur une montagne. Nous avons fait deux méthodes pour changer ce pointeur : une méthode qui fait une copie profonde de la montagne et une autre qui la déplace en utilisant la move semantics, utilisant respectivement les méthodes copy() et move() de la classe montagne.
+	Le setructeur de System procède au delete de la montagne.
  
 [Question P10.4] Pourquoi fait-on cela ? A quoi sert de «delete» ces deux méthodes ?
 	Ces deux méthodes sont superflues, car il n'y aura pas besoin de copier le système. 
-	C'est particulèrement interessant si on fait de la gestion dynamique de la mémoire, sa évite de se prendre la tête avec un constructeur de copie.
+	C'est particulèrement interessant si on fait de la gestion dynamique de la mémoire, sa évite de se compliquer la tâche avec un constructeur de copie.
 	De plus nous avions déjà deleted les constructeurs de copie de nos classes Sky et PotentialField et donc le contructeur de copie par défaut aurait eu de la peine à se faire.
 	
 [Question P10.5] Qu'est ce que cela implique dans votre conception ?
-	Rien. Il ne nous serait jamais venu à l'esprit de faire des copies du système.
+	La méthode dessine pour le mode texte du système appellera celles de son champ de potentiels, de son ciel et de sa montagne, elles-mêmes définies dans les classes correspondantes. La méthode draw de la montagne est polymorphique.
 
 [Question P12.1] Comment représentez vous ces nouveaux objets «chaînes de montagnes» ? 
 	Les chaînes de montagnes contiennent des montagnes. Par contre les montagnes simples ne sont pas des chaines de montagnes chez nous.
@@ -70,6 +80,7 @@
 	Oui, Les montagnes construites jusqu'ici sont devenue des MountSimple
 //On rend la méthode alt polymorphique. Les méthodes qui l'appellent doivent donc maintenant recevoir un pointeur sur une montagne pour avoir ce fonctionnement polymorphique.
 	
+[Question P14.1] Comment (à quel degré / quel niveau ?) avez-vous intégré les couleurs dans votre projet ?
 	
 	
 	
