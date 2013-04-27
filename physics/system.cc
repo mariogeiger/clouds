@@ -63,14 +63,14 @@ void System::init(bool verbal) {
 	_potentialField.setLambda(_lambda);
 	_potentialField.init(_plainWindSpeed, _mount);
 	_potentialField.solve(_epsilon, _precision, _maxIter, _mount, verbal);
-	_sky.setSize(_ny, _ny, _nz);
+	_sky.setSize(_nx, _ny, _nz);
 	_sky.setLambda(_lambda);
 	_sky.setWindSpeeds(_potentialField);
 	_sky.initialize(_plainTemperature, _plainPressure, _plainWindSpeed, _humidity);
 }
 
 void System::evolve() {
-	//_sky.evolve();
+	_sky.evolve();
 	//draw();
 }
 

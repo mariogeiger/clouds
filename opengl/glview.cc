@@ -54,21 +54,10 @@ void GLView::initGL()
 	int radius = std::max(std::max(_system->nx(), _system->ny()), _system->nz());
 	
 	_cloud->setSize(_system->nx(), _system->ny(), _system->nz());
-	for (int i = 0; i < _system->nx(); ++i) {
-	for (int j = 0; j < _system->ny(); ++j) {
-	for (int k = 0; k < _system->nz(); ++k) {
-		GLuint voxel = 0x00FFFFFF; // ABGR
-		float min = 0.99;
-		float max = 1.02;
-		float alpha = (_system->sky().at(i, j, k).liquidState() - min) / (max - min);
-		if (alpha < 0.0) alpha = 0.0;
-		if (alpha > 1.0) alpha = 1.0;
-		voxel += int(0xFF000000 * alpha) & 0xFF000000;
-		_cloud->setVoxel(i, j, k, voxel);
-	}}}
 	_cloud->init();
 	_cloud->setVision(1.0, radius);
-	
+	loadSky();
+
 	_skybox->init();
 	_skybox->loadTexture(0, posx_jpg_size, posx_jpg);
 	_skybox->loadTexture(1, negx_jpg_size, negx_jpg);
@@ -243,6 +232,11 @@ void GLView::keyPressed(wxKeyEvent& event)
 	case 'F':
 		_pressed |= (uint)Key::F;
 		break;
+	case ' ':
+		_system->evolve();
+		loadSky();
+		Refresh(false);
+		break;
 	}
 
 	event.Skip();
@@ -283,4 +277,20 @@ void GLView::keyReleased(wxKeyEvent& event)
 void GLView::setLayerCount(long layerCount)
 {
 	_cloud->setLayerCount(static_cast<int>(layerCount));
+}
+
+void GLView::loadSky()
+{
+	for (int i = 0; i < _system->nx(); ++i) {
+	for (int j = 0; j < _system->ny(); ++j) {
+	for (int k = 0; k < _system->nz(); ++k) {
+		GLuint voxel = 0x00FFFFFF; // ABGR
+		float min = 0.99;
+		float max = 1.02;
+		float alpha = (_system->sky().at(i, j, k).liquidState() - min) / (max - min);
+		if (alpha < 0.0) alpha = 0.0;
+		if (alpha > 1.0) alpha = 1.0;
+		voxel += int(0xFF000000 * alpha) & 0xFF000000;
+		_cloud->setVoxel(i, j, k, voxel);
+	}}}
 }

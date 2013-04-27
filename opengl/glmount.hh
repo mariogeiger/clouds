@@ -16,10 +16,11 @@ public:
 	void draw();
 private:
 	void addVertex(std::vector<Vec3f>& vs, const Mount& m, float x, float y);
-	GLShader *_prog;
-	GLuint _tex0, _tex1;
+	GLShader *m_prog;
+	GLuint m_tex0, m_tex1;
 
 	GLBuffer m_vbo;
+	GLBuffer m_ibo;
 	int m_count;
 };
 

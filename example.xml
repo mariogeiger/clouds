@@ -1,4 +1,4 @@
-<system lambda="0.689655172" size="35,35,30" plainWindSpeed="20.0" 
+<system lambda="0.689655172" size="12,10,30" plainWindSpeed="20.0" 
         plainTemperature="284.5" plainPressure="101325" humidity="8e-3" 
         epsilon="0.1" precision="100" maxiter="5000">
 <mountrange>

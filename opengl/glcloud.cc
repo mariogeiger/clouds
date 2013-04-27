@@ -1,4 +1,6 @@
 #include "glcloud.hh"
+#include <iostream>
+using namespace std;
 
 static const GLchar *vsrc = GLSL(120,
 void main(void) 
@@ -72,7 +74,7 @@ void GLCloud::init()
 void GLCloud::draw()
 {
 	glPushAttrib(GL_ENABLE_BIT);
-	glEnable(GL_DEPTH_TEST);   
+	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glEnable(GL_CULL_FACE);

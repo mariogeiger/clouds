@@ -14,6 +14,8 @@ private:
 	void OnInitCmdLine(wxCmdLineParser& parser) override;
 	bool OnCmdLineParsed(wxCmdLineParser& parser) override;
 
+	System s;
+
 	wxFrame *_frame;
 	GLView *_glPane;
 	
@@ -28,9 +30,7 @@ bool MyApp::OnInit()
 {
 	if (!wxApp::OnInit())
 		return false;
-	
-	System s;
-	
+		
 	Parser p(&s);
 	if (!p.parse(std::string(_xmlFile.mb_str())))
 		return false;

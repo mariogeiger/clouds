@@ -33,28 +33,31 @@ void main (void)
 ); 
 
 GLMount::GLMount() :
-	_prog(new GLShader())
+	m_prog(new GLShader()),
+	m_vbo(GL_ARRAY_BUFFER),
+	m_ibo(GL_ELEMENT_ARRAY_BUFFER)
 {
 }
 
 GLMount::~GLMount()
 {
-	glDeleteTextures(1, &_tex0);
-	glDeleteTextures(2, &_tex1);
-	delete _prog;
+	glDeleteTextures(1, &m_tex0);
+	glDeleteTextures(2, &m_tex1);
+	delete m_prog;
 	m_vbo.destroy();
+	m_ibo.destroy();
 }
 
 void GLMount::init(const Mount& mount, int nx, int ny)
 {
-	_prog->init();
-	_prog->addVertexSourceCode(vsrc);
-	_prog->addFragmentSourceCode(fsrc);
-	_prog->link();
+	m_prog->init();
+	m_prog->addVertexSourceCode(vsrc);
+	m_prog->addFragmentSourceCode(fsrc);
+	m_prog->link();
 
 	// Texture 1
-	glGenTextures(1, &_tex0); {
-		glBindTexture(GL_TEXTURE_2D, _tex0);
+	glGenTextures(1, &m_tex0); {
+		glBindTexture(GL_TEXTURE_2D, m_tex0);
 		wxMemoryInputStream input(grass_jpg, grass_jpg_size);
 		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -62,25 +65,50 @@ void GLMount::init(const Mount& mount, int nx, int ny)
 	}
 
 	// Texture 2
-	glGenTextures(1, &_tex1); {
-		glBindTexture(GL_TEXTURE_2D, _tex1);
+	glGenTextures(1, &m_tex1); {
+		glBindTexture(GL_TEXTURE_2D, m_tex1);
 		wxMemoryInputStream input(rock_jpg, rock_jpg_size);
 		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
 	}
-	_prog->bind();
-	_prog->setUniformValue("tex0", 0);
-	_prog->setUniformValue("tex1", 1);
-	_prog->release();
+	m_prog->bind();
+	m_prog->setUniformValue("tex0", 0);
+	m_prog->setUniformValue("tex1", 1);
+	m_prog->release();
 
 	std::vector<Vec3f> vertices;
+	for (int i = 0; i <= nx; ++i) {
+	for (int j = 0; j <= ny; ++j) {
+		addVertex(vertices, mount, i - 0.5, j - 0.5);
+	}}
 	for (int i = 0; i < nx; ++i) {
 	for (int j = 0; j < ny; ++j) {
-		addVertex(vertices, mount, i - 0.5, j - 0.5);
-		addVertex(vertices, mount, i + 0.5, j - 0.5);
-		addVertex(vertices, mount, i + 0.5, j + 0.5);
-		addVertex(vertices, mount, i - 0.5, j + 0.5);
+		addVertex(vertices, mount, i, j);
+	}}
+	
+	GLuint mid = (nx + 1) * (ny + 1);
+	std::vector<GLuint> indices;
+	for (GLuint i = 0; i < nx; ++i) {
+	for (GLuint j = 0; j < ny; ++j) {
+		GLuint id = ny * i + j;
+		GLuint id2 = (ny + 1) * i + j;
+		// 1
+		indices.push_back(mid + id);
+		indices.push_back(id2);
+		indices.push_back(id2 + ny + 1);
+		// 2
+		indices.push_back(mid + id);
+		indices.push_back(id2 + ny + 1);
+		indices.push_back(id2 + ny + 2);
+		// 3
+		indices.push_back(mid + id);
+		indices.push_back(id2 + ny + 2);
+		indices.push_back(id2 + 1);
+		// 4
+		indices.push_back(mid + id);
+		indices.push_back(id2 + 1);
+		indices.push_back(id2);
 	}}
 	
 	m_vbo.create();
@@ -88,7 +116,12 @@ void GLMount::init(const Mount& mount, int nx, int ny)
 	m_vbo.allocate(vertices.data(), sizeof (Vec3f) * vertices.size());
 	m_vbo.release();
 	
-	m_count = vertices.size();
+	m_ibo.create();
+	m_ibo.bind();
+	m_ibo.allocate(indices.data(), sizeof (GLuint) * indices.size());
+	m_ibo.release();
+	
+	m_count = indices.size();
 }
 
 void GLMount::addVertex(std::vector<Vec3f>& vs, const Mount& m, float x, float y)
@@ -98,21 +131,30 @@ void GLMount::addVertex(std::vector<Vec3f>& vs, const Mount& m, float x, float y
 
 void GLMount::draw()
 {
+	glPushAttrib(GL_ENABLE_BIT);
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_CULL_FACE);
+
 	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, _tex0);
+	glBindTexture(GL_TEXTURE_2D, m_tex0);
 	glActiveTexture(GL_TEXTURE1);
-	glBindTexture(GL_TEXTURE_2D, _tex1);
+	glBindTexture(GL_TEXTURE_2D, m_tex1);
 	
-	_prog->bind();
+	m_prog->bind();
 	m_vbo.bind();
+	m_ibo.bind();
 
 	glEnableClientState(GL_VERTEX_ARRAY);
 	glVertexPointer(3, GL_FLOAT, 0, 0);
 	
-	glDrawArrays(GL_QUADS, 0, m_count);
+	glPolygonMode(GL_BACK, GL_LINE);
+	glDrawElements(GL_TRIANGLES, m_count, GL_UNSIGNED_INT, 0);
 	
 	glDisableClientState(GL_VERTEX_ARRAY);
 
+	m_ibo.release();
 	m_vbo.release();
-	_prog->release();
+	m_prog->release();
+
+	glPopAttrib();
 }
