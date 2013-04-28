@@ -9,7 +9,7 @@
 
 class System : public TextDrawable { //Classe textview pour l'affichage en mode texte...
 	public:
-		System();//Attributs vides,
+		System();//Attributs aux valeurs par défaut,
 				 //puis resizés par 'setDimensionDuMonde' ; ciel construit sur champ de potentiel etc.
 		~System(); //Doit détruire la montagne !
 		

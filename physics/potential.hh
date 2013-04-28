@@ -19,7 +19,7 @@ class Potential {
 		Vec2 _laplacian;
 };
 
-class PotentialField:public WorldCube<Potential> {
+class PotentialField:public WorldCube<Potential>, public TextDrawable {
 	public:
 		PotentialField(size_t nx, size_t ny, size_t nz, double lambda);
 		PotentialField operator=(const PotentialField&) = delete;
@@ -33,9 +33,11 @@ class PotentialField:public WorldCube<Potential> {
 		void solve(const double epsilon, const double precision, const int max_iter, const Mount* mountain, const bool verbal);
 		Vec3d wind_speed(const size_t i, const size_t j, const size_t k) const ;
 		
-		void aff_all() const;
+		void aff_all(std::ostream& out) const;
 		
 		void calculate_laplacian(const Mount* mountain);
+		
+		void draw(std::ostream& out) const override;
 		
 	private:
 		double _v;

@@ -10,7 +10,7 @@ int main() {
 	monde.set_lambda(20./29.);
 	MountSimple pelerin(15,15,15,5,5);
 	monde.set_mount(move(pelerin));
-	monde.init(true);
+	monde.init(false);
 	monde.draw(cout);
 	return 0;
 }

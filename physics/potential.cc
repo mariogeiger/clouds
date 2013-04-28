@@ -136,18 +136,23 @@ void PotentialField::aff_laplacian() const {
 	}
 }
 
-void PotentialField::aff_all() const {
+void PotentialField::aff_all(ostream& out) const {
 	Vec3d speed(0.0, 0.0, 0.0);
 	for(size_t i(0); i<_d.sizex(); i++) {
 		for(size_t j(0); j<_d.sizey(); j++) {
 			for(size_t k(0); k<_d.sizez(); k++) {
 				speed = wind_speed(i,j,k);
-				cout << i << " " << j << " " << k << " "
+				out << iToX(i) << " " << jToY(j) << " " << kToZ(k) << " "
 					 <<_d(i,j,k).potential().x() << " " << _d(i,j,k).potential().y() << " "
 					 << speed.x() << " " << speed.y() << " " << speed.z() << " "
 					 << speed.lengthSquared() << endl;
 			}
-			cout << endl;
+			out << endl;
 		}
 	}
+}
+
+void PotentialField::draw(ostream& out) const {
+	out << "A potential field; for each point, position(x,y,z), potential (x,y), wind speed (x,y,z) and wind speed norm :" << endl;
+	aff_all(out);
 }

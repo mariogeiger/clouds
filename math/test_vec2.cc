@@ -15,15 +15,15 @@ int main() {		/*Fichier de test de la classe vec2, exercice [P3]*/
 	
 	cout << "Le vecteur 1 est ";
 	if (vect1 == vect2) {
-	    cout << "‚gal au";
+	    cout << "Ã©gal au";
 	} else {
-	    cout << "diff‚rent du";
+	    cout << "diffÃ©rent du";
 	}
 	cout << " vecteur 2," << endl << "et est ";
 	if (vect1 != vect3) {
-	    cout << "diff‚rent du";
+	    cout << "diffÃ©rent du";
 	} else {
-	    cout << "‚gal au";
+	    cout << "Ã©gal au";
 	}
 	cout << " vecteur 3." << endl;
 	
@@ -38,6 +38,6 @@ int main() {		/*Fichier de test de la classe vec2, exercice [P3]*/
 	cout << "3 x " << vect1 << " = " << 3 * vect1 << endl;
 	cout << vect1 << " * " << vect2 << " = " << vect1 * vect2 << endl;
 	cout << vect2 << " * " << vect1 << " = " << vect2 * vect1 << endl;
-	cout << "||" << vect1 << "||ý = " << vect1.square_norm() << endl;
+	cout << "||" << vect1 << "||Â² = " << vect1.square_norm() << endl;
 	cout << "||" << vect1 << "|| = " << vect1.norm() << endl;
 }

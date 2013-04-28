@@ -12,5 +12,5 @@ int main(int argc, char* argv[]) {
 	champ.init(20.0, &montagne);
 	champ.solve(0.1, pow(20.0/29.0, 4)*0.0001, 5000, &montagne, false);
 	
-	champ.aff_all();
+	champ.aff_all(cout);
 }

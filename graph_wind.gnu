@@ -1,5 +1,5 @@
 set terminal pdf
-set output 'graph_wind.pdf'
+set output 'graph_wind1.pdf'
 
 a = 5e-2
 unset key

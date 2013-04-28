@@ -117,10 +117,11 @@ void Sky::evolve()
 
 void Sky::draw(std::ostream& out) const
 {
+	out << "A sky; for each point, position (x,y,z), norm of wind speed, enthalpy, temperature, pressure, partial pressure, vapor pressure, liquid state :" << endl;
 	for (size_t i = 0; i < sizei(); ++i) { 
 	for (size_t j = 0; j < sizej(); ++j) {
 	for (size_t k = 0; k < sizek(); ++k) {
-		out << i+1 << ' ' << j+1 << ' ' << k+1 << ' ';
+		out << iToX(i) << ' ' << jToY(j) << ' ' << kToZ(k) << ' ';
 		out << _d(i, j, k) << endl;
-	}}}
+	} out << endl; }}
 }

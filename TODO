@@ -4,8 +4,10 @@ LISTE DES CHOSES A FAIRE
 + supprimer les tutos opengl
 + mettre les regles de compilation de testvecteur2D et testMount dans le Makefile principal
 + faire hériter PotentialField par WorldCube<Potential>
-- améliorer Vec2
++ améliorer Vec2
+	//Dans Vec3, si on appelle ton operator/= du genre : Vec3d v(1.,1.); v/=0;  on a une exception pas gérée ?
 
-- Faire toutes les méthodes draw mode texte
-- Sauvegarder état antérieur de system.cc et mettre à jour réponses
++ Faire toutes les méthodes draw mode texte
++ Sauvegarder état antérieur de system.cc et mettre à jour réponses
+- Modifier le graph_wind.gnu pour sortir plusieurs graphiques
 

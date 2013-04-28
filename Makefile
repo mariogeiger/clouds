@@ -17,7 +17,7 @@ clean:
 
 test_vecteur2D: test_vecteur2D.o vecteur2D.o
 
-test_vec2: test_vec2.o vec2.o
+test_vec2: test_vec2.o
 
 test_vec3: test_vec3.o
 
@@ -25,23 +25,23 @@ test_array3d: test_array3d.o
 
 test_mount: test_mount.o mountsimple.o mount.o
 
-test_potential: test_potential.o potential.o mountsimple.o mount.o vec2.o progressbar.o
+test_potential: test_potential.o potential.o mountsimple.o mount.o progressbar.o
 
-test_wind: test_wind.o potential.o mountsimple.o mount.o vec2.o progressbar.o 
+test_wind: test_wind.o potential.o mountsimple.o mount.o progressbar.o 
 
-test_sky: test_sky.o sky.o potential.o vec2.o mountsimple.o mount.o progressbar.o
+test_sky: test_sky.o sky.o potential.o mountsimple.o mount.o progressbar.o
 
-test_gl: test_gl.o glview.o glcloud.o glshader.o matrix4.o glskybox.o gltexture.o rsc.o sky30.o mountsimple.o mountrange.o mountraw.o mount.o glbuffer.o glmount.o system.o parser.o xml.o vec2.o sky.o potential.o progressbar.o
+test_gl: test_gl.o glview.o glcloud.o glshader.o matrix4.o glskybox.o gltexture.o rsc.o sky30.o mountsimple.o mountrange.o mountraw.o mount.o glbuffer.o glmount.o system.o parser.o xml.o sky.o potential.o progressbar.o
 
 test_xml: test_xml.o xml.o
 
-test_system: test_system.o system.o potential.o sky.o vec2.o mountsimple.o progressbar.o
+test_system: test_system.o system.o potential.o sky.o mountsimple.o progressbar.o
 
 test_mountrange: test_mountrange.o mountsimple.o mountrange.o mountraw.o mount.o
 
 test_progressbar: test_progressbar.o progressbar.o
 
-test_parser: test_parser.o parser.o xml.o mountrange.o mountsimple.o mountraw.o system.o vec2.o sky.o potential.o progressbar.o
+test_parser: test_parser.o parser.o xml.o mountrange.o mountsimple.o mountraw.o system.o sky.o potential.o progressbar.o
 
 potential.dat: test_potential
 	./test_potential -mount > potential.dat
