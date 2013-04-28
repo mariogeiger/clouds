@@ -36,6 +36,11 @@ GLCloud::~GLCloud()
 	delete _program;
 }
 
+int GLCloud::layerCount() const
+{
+	return _layerCount;
+}
+
 void GLCloud::setLayerCount(int layerCount)
 {
 	_layerCount = layerCount;
@@ -93,13 +98,14 @@ void GLCloud::draw()
 	_program->bind();
 	glBegin(GL_QUADS);
 	GLfloat z = - _fare;
+	GLfloat coeff = (_fare - _near) / (0.5 * _layerCount * (_layerCount + 1));
 	for (int i = 0; i < _layerCount; ++i) {
 		const float big = 50.0;
 		glVertex3f(-big, -big, z);
 		glVertex3f(+big, -big, z);
 		glVertex3f(+big, +big, z);
 		glVertex3f(-big, +big, z);
-		z += (_fare - _near) / (_layerCount - 1.0);
+		z += (_layerCount - i) * coeff;
 	}
 	glEnd();
 	_program->release();

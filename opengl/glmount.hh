@@ -12,7 +12,7 @@ class GLMount
 public:
 	GLMount();
 	~GLMount();
-	void init(const Mount& mount, int nx, int ny);
+	void init(const Mount& mount, float x, float y, int nx, int ny);
 	void draw();
 private:
 	void addVertex(std::vector<Vec3f>& vs, const Mount& m, float x, float y);

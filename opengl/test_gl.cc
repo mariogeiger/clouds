@@ -49,8 +49,10 @@ bool MyApp::OnInit()
 	_frame->SetAutoLayout(true);
 
 	_frame->Show();
+
 	_glPane->initGL();
 	_glPane->setLayerCount(_layerCount);
+	
 	return true;
 }
 

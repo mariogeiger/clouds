@@ -48,7 +48,7 @@ GLMount::~GLMount()
 	m_ibo.destroy();
 }
 
-void GLMount::init(const Mount& mount, int nx, int ny)
+void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
 {
 	m_prog->init();
 	m_prog->addVertexSourceCode(vsrc);
@@ -80,11 +80,11 @@ void GLMount::init(const Mount& mount, int nx, int ny)
 	std::vector<Vec3f> vertices;
 	for (int i = 0; i <= nx; ++i) {
 	for (int j = 0; j <= ny; ++j) {
-		addVertex(vertices, mount, i - 0.5, j - 0.5);
+		addVertex(vertices, mount, x + i - 0.5, x + j - 0.5);
 	}}
 	for (int i = 0; i < nx; ++i) {
 	for (int j = 0; j < ny; ++j) {
-		addVertex(vertices, mount, i, j);
+		addVertex(vertices, mount, x + i, x + j);
 	}}
 	
 	GLuint mid = (nx + 1) * (ny + 1);

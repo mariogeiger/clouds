@@ -10,6 +10,9 @@ public:
 	GLCloud();
 	GLCloud(const GLCloud &) = delete;
 	~GLCloud();
+	
+	int layerCount() const;
+	
 	void setLayerCount(int layerCount);
 	void setVision(float near, float fare);
 	void setSize(int sizex, int sizey, int sizez);

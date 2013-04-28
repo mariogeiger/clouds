@@ -55,7 +55,7 @@ void GLView::initGL()
 	
 	_cloud->setSize(_system->nx(), _system->ny(), _system->nz());
 	_cloud->init();
-	_cloud->setVision(1.0, radius);
+	_cloud->setVision(4.0, 2.0 * radius);
 	loadSky();
 
 	_skybox->init();
@@ -66,7 +66,7 @@ void GLView::initGL()
 	_skybox->loadTexture(4, posz_jpg_size, posz_jpg);
 	_skybox->loadTexture(5, negz_jpg_size, negz_jpg);
 
-	_mount->init(_system->mount(), _system->nx(), _system->ny());
+	_mount->init(_system->mount(), -_system->nx() / 2.0, -_system->ny() / 2.0, 2 * _system->nx(), 2 * _system->ny());
 
 	wxSizeEvent evt;
 	resized(evt);
@@ -111,7 +111,7 @@ void GLView::render(wxPaintEvent& evt)
 	_skybox->draw();
 	glPopMatrix();
 
-
+/*
 	glEnable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
 	glEnable(GL_BLEND);
@@ -124,7 +124,7 @@ void GLView::render(wxPaintEvent& evt)
 	glTexCoord2i(0,1);glVertex3f(+1000, +1000, +0.1);
 	glTexCoord2i(0,0);glVertex3f(-1000, +1000, +0.1);
 	glEnd();
-
+*/
 	_mount->draw();
 
 	_cloud->draw();
@@ -235,6 +235,16 @@ void GLView::keyPressed(wxKeyEvent& event)
 	case ' ':
 		_system->evolve();
 		loadSky();
+		Refresh(false);
+		break;
+	case 'L':
+		_cloud->setLayerCount(_cloud->layerCount() + 1);
+		cout << "the layer count was increased : " << _cloud->layerCount() << endl;
+		Refresh(false);
+		break;
+	case 'K':
+		_cloud->setLayerCount(_cloud->layerCount() - 1);
+		cout << "the layer count was reduced : " << _cloud->layerCount() << endl;
 		Refresh(false);
 		break;
 	}

@@ -2,7 +2,7 @@ CXX = g++
 CC = g++
 
 CXXFLAGS = -g `wx-config --cxxflags` -std=c++11 -I math -I opengl -I rsc -I util -I physics -I view -I control
-LDLIBS   = `wx-config --libs gl,core,base` -lGLU -lGLEW
+LDLIBS   = `wx-config --libs gl,core,base` -lGL -lGLU -lGLEW
 
 VPATH=opengl math rsc util physics view control
 
