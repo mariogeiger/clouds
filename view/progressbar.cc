@@ -51,7 +51,7 @@ void ProgressBar::display(double value)
 		if (i < p) {
 			if (i == p-1) {
 				cout << "\033[1;33m";
-				if ((i+1) % 4 == 0)
+				if ((i+1) % 4 == 0 || (i+1) % 4 == 1)
 					cout << 'C';
 				else
 					cout << 'c';
@@ -81,5 +81,5 @@ void ProgressBar::display(double value)
 
 void ProgressBar::clearline()
 {
-	cout << "\033[999D\033[K";
+	cout << "\033[999D\033[K" << flush;
 }

@@ -50,30 +50,14 @@ void GLView::initGL()
 	//cout << "exts : " << glGetString(GL_EXTENSIONS) << endl;
 
 	glClearColor(0.0, 0.0, 0.0, 1.0);
-		
-	_cloud->setSize(16, 16, 16);
-	for (int x = 0; x < 16; ++x) {
-		for (int y = 0; y < 16; ++y) {
-			for (int z = 0; z < 16; ++z) {
-				GLuint voxel = 0x00000000; // ABGR
-				if ((x-5)*(x-5) + (y-5)*(y-5) + (z-5)*(z-5) < 20) {
-					voxel += (rand() % 0x100) * 0x01000000; // alpha
-					voxel += (rand() % 0x001) * 0x00010000; // R
-					voxel += (rand() % 0x001) * 0x00000100; // G
-					voxel += (rand() % 0x100) * 0x00010101; // B
-				}
-				if (x == 15) voxel |= 0x200000FF;
-				if (y == 15) voxel |= 0x2000FF00;
-				if (z == 15) voxel |= 0x20FF0000;
-				_cloud->setVoxel(x, y, z, voxel);
-			}
-		}
-	}
-	_cloud->init();
-	_cloud->setVision(1.0, 5.0);
-	_cloud->setLayerCount(50);
-	_cloud->setLambda(0.2);
 	
+	int radius = std::max(std::max(_system->nx(), _system->ny()), _system->nz());
+	
+	_cloud->setSize(_system->nx(), _system->ny(), _system->nz());
+	_cloud->init();
+	_cloud->setVision(4.0, 2.0 * radius);
+	loadSky();
+
 	_skybox->init();
 	_skybox->loadTexture(0, posx_jpg_size, posx_jpg);
 	_skybox->loadTexture(1, negx_jpg_size, negx_jpg);
@@ -82,7 +66,7 @@ void GLView::initGL()
 	_skybox->loadTexture(4, posz_jpg_size, posz_jpg);
 	_skybox->loadTexture(5, negz_jpg_size, negz_jpg);
 
-	_mount->init(_system->mount(), 40.0, 50, 15.0, 15.0);
+	_mount->init(_system->mount(), -_system->nx() / 2.0, -_system->ny() / 2.0, 2 * _system->nx(), 2 * _system->ny());
 
 	wxSizeEvent evt;
 	resized(evt);
@@ -127,71 +111,21 @@ void GLView::render(wxPaintEvent& evt)
 	_skybox->draw();
 	glPopMatrix();
 
-
+/*
 	glEnable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	
-	//glDisable(GL_TEXTURE_2D);
-
-
-/*	glBegin(GL_QUADS);
-
-	glColor3f(1.0, 0.0, 0.0);
-	glTexCoord2i(0,0);glVertex3i(-1,-1,-1);
-	glTexCoord2i(1,0);glVertex3i(+1,-1,-1);
-	glTexCoord2i(1,1);glVertex3i(+1,+1,-1); 
-	glTexCoord2i(0,1);glVertex3i(-1,+1,-1);
-
-	//1 face
-	glColor3f(0.0, 1.0, 0.0);
-	glTexCoord2i(0,0);glVertex3i(-1,-1,+1);
-	glTexCoord2i(1,0);glVertex3i(+1,-1,+1); 
-	glTexCoord2i(1,1);glVertex3i(+1,+1,+1); 
-	glTexCoord2i(0,1);glVertex3i(-1,+1,+1);
-
-	//2 faces
 	glColor3f(0.0, 0.0, 1.0);
-	glTexCoord2i(0,0);glVertex3i(+1,-1,-1); 
-	glTexCoord2i(1,0);glVertex3i(+1,-1,+1);
-	glTexCoord2i(1,1);glVertex3i(+1,+1,+1);
-	glTexCoord2i(0,1);glVertex3i(+1,+1,-1);
-
-	//3 faces
-	glColor3f(1.0, 1.0, 0.0);
-	glTexCoord2i(0,0);glVertex3i(-1,-1,-1); 
-	glTexCoord2i(1,0);glVertex3i(-1,-1,+1); 
-	glTexCoord2i(1,1);glVertex3i(-1,+1,+1);
-	glTexCoord2i(0,1);glVertex3i(-1,+1,-1);
-
-	//4 faces
-	glColor3f(0.0, 1.0, 1.0);
-	glTexCoord2i(1,0);glVertex3i(-1,+1,-1); 
-	glTexCoord2i(1,1);glVertex3i(+1,+1,-1); 
-	glTexCoord2i(0,1);glVertex3i(+1,+1,+1);
-	glTexCoord2i(0,0);glVertex3i(-1,+1,+1);
-
-	//5 faces
-	glColor3f(1.0, 0.0, 1.0);
-	glTexCoord2i(1,0);glVertex3i(-1,-1,+1);
-	glTexCoord2i(1,1);glVertex3i(+1,-1,+1);
-	glTexCoord2i(0,1);glVertex3i(+1,-1,-1);
-	glTexCoord2i(0,0);glVertex3i(-1,-1,-1);
+	glBegin(GL_QUADS);
+	glTexCoord2i(1,0);glVertex3f(-1000, -1000, +0.1);
+	glTexCoord2i(1,1);glVertex3f(+1000, -1000, +0.1);
+	glTexCoord2i(0,1);glVertex3f(+1000, +1000, +0.1);
+	glTexCoord2i(0,0);glVertex3f(-1000, +1000, +0.1);
 	glEnd();
 */
-/*	glBegin(GL_QUADS);
-	for (int i = 0; i < 30; ++i) {
-		for (int j = 0; j < 30; ++j) {
-			glTexCoord2i(1,0); glVertex3f(i,   j,   _mount.alt(i,   j));
-			glTexCoord2i(1,1); glVertex3f(i+1, j,   _mount.alt(i+1, j));
-			glTexCoord2i(0,1); glVertex3f(i+1, j+1, _mount.alt(i+1, j+1));
-			glTexCoord2i(0,0); glVertex3f(i,   j+1, _mount.alt(i,   j+1));
-		}
-	}
-	glEnd();*/
 	_mount->draw();
-//	glDisable(GL_TEXTURE_2D);
 
 	_cloud->draw();
 
@@ -254,7 +188,7 @@ void GLView::mouseMoved(wxMouseEvent& event)
 	if (event.LeftIsDown()) {
 		Vec3f rot = - (float)dx * _up - (float)dy * _right;
 		Matrix4 m;
-		m.rotate(rot.length() * 0.1, rot.x(), rot.y(), rot.z());
+		m.rotate(rot.length() * 0.2, rot.x(), rot.y(), rot.z());
 		_up = m * _up;
 		_right = m * _right;
 		_forward = m * _forward;
@@ -298,6 +232,21 @@ void GLView::keyPressed(wxKeyEvent& event)
 	case 'F':
 		_pressed |= (uint)Key::F;
 		break;
+	case ' ':
+		_system->evolve();
+		loadSky();
+		Refresh(false);
+		break;
+	case 'L':
+		_cloud->setLayerCount(_cloud->layerCount() + 1);
+		cout << "the layer count was increased : " << _cloud->layerCount() << endl;
+		Refresh(false);
+		break;
+	case 'K':
+		_cloud->setLayerCount(_cloud->layerCount() - 1);
+		cout << "the layer count was reduced : " << _cloud->layerCount() << endl;
+		Refresh(false);
+		break;
 	}
 
 	event.Skip();
@@ -338,4 +287,20 @@ void GLView::keyReleased(wxKeyEvent& event)
 void GLView::setLayerCount(long layerCount)
 {
 	_cloud->setLayerCount(static_cast<int>(layerCount));
+}
+
+void GLView::loadSky()
+{
+	for (int i = 0; i < _system->nx(); ++i) {
+	for (int j = 0; j < _system->ny(); ++j) {
+	for (int k = 0; k < _system->nz(); ++k) {
+		GLuint voxel = 0x00FFFFFF; // ABGR
+		float min = 0.99;
+		float max = 1.02;
+		float alpha = (_system->sky().at(i, j, k).liquidState() - min) / (max - min);
+		if (alpha < 0.0) alpha = 0.0;
+		if (alpha > 1.0) alpha = 1.0;
+		voxel += int(0xFF000000 * alpha) & 0xFF000000;
+		_cloud->setVoxel(i, j, k, voxel);
+	}}}
 }

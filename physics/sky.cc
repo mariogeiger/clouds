@@ -97,9 +97,10 @@ void Sky::evolve()
 		CubeAir& c = _d(i,j,k);
 		Vec3d v = c.windSpeed().normalized();
 		size_t ii = std::trunc(i + v.x());
-		size_t jj = std::trunc(j + v.x());
-		size_t kk = std::trunc(k + v.x());
-		if (ii != i || jj != j || kk != k) {
+		size_t jj = std::trunc(j + v.y());
+		size_t kk = std::trunc(k + v.z());
+		if ((ii != i || jj != j || kk != k)
+		   && (ii >= 0 && ii < sizei() && jj >= 0 && jj < sizej() && kk >= 0 && kk < sizek())) {
 			CubeAir& p = _d(ii,jj,kk);
 			// si C est nuageuse mais P ne l’est pas
 			if (c.liquidState() > 1.0 && p.liquidState() <= 1.0)
@@ -111,8 +112,11 @@ void Sky::evolve()
 				c._humidity *= 1.05;
 		}
 	}}}
-	for (auto& c : _d)
-		c.update();
+	for (size_t i = 0; i < sizei(); ++i) {
+	for (size_t j = 0; j < sizej(); ++j) {
+	for (size_t k = 0; k < sizek(); ++k) {
+		_d(i,j,k).update();
+	}}}
 }
 
 void Sky::draw(std::ostream& out) const

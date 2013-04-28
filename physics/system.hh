@@ -19,6 +19,9 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		const PotentialField& potential_field() const;
 		const Sky& sky() const;
 		const Mount& mount() const;
+		int nx() const;
+		int ny() const;
+		int nz() const;
 		
 		//Setters
 		void set_mount(const Mount& mountain); //copie ! utilise méthide copy de Mount

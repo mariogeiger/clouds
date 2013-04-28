@@ -36,7 +36,7 @@ void GLTexture::loadTexture(const wxImage &image, GLenum target, int option)
 {
 	int width = image.GetWidth();
 	int height = image.GetHeight();
-	cout << width << " " << height << ", ";
+//	cout << width << " " << height << ", ";
 	
 	// glPixelStorei sets pixel storage modes that affect glTexImage2D
 	// 1 (byte-alignment)
@@ -61,11 +61,11 @@ void GLTexture::loadTexture(const wxImage &image, GLenum target, int option)
 	 * -------------------------------------------------------------- */
 	if (!image.HasAlpha()) {
 		if (option & InvertedY) {
-			cout << "no alpha, inv" << endl;
+//			cout << "no alpha, inv" << endl;
 			wxImage mirrored = image.Mirror();
 			glTexImage2D(target, 0, 3, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, mirrored.GetData());
 		} else {
-			cout << "no alpha, not inv" << endl;
+//			cout << "no alpha, not inv" << endl;
 			glTexImage2D(target, 0, 3, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, image.GetData());
 		}
 	/* -----------------------------------------------------------------
@@ -74,7 +74,7 @@ void GLTexture::loadTexture(const wxImage &image, GLenum target, int option)
 	} else {
 		GLubyte data[height][width][4];
 		if (option & InvertedY) {
-			cout << "alpha, inv" << endl;
+//			cout << "alpha, inv" << endl;
 			for (int y = 0; y < height; ++y) {
 				for (int x = 0; x < width; ++x) {
 					data[height - y - 1][x][0] = image.GetRed(x, y);
@@ -84,7 +84,7 @@ void GLTexture::loadTexture(const wxImage &image, GLenum target, int option)
 				}
 			}
 		} else {
-			cout << "alpha, not inv" << endl;
+//			cout << "alpha, not inv" << endl;
 			for (int y = 0; y < height; ++y) {
 				for (int x = 0; x < width; ++x) {
 					data[y][x][0] = image.GetRed(x, y);

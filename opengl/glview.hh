@@ -31,6 +31,8 @@ public:
 
 	void setLayerCount(long layerCount);
 private:
+	void loadSky();
+
 	System* _system;
 
 	wxGLContext *_context;

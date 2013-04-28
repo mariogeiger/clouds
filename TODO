@@ -11,3 +11,4 @@ LISTE DES CHOSES A FAIRE
 + Sauvegarder état antérieur de system.cc et mettre à jour réponses
 - Modifier le graph_wind.gnu pour sortir plusieurs graphiques
 
+- le for auto de array3d ne fonctionne pas

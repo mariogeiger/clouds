@@ -158,7 +158,8 @@ bool Parser::parseMount(const XmlElement& m, MountRange *range)
 	if (m.tagname() == "mountrange") {
 		MountRange range2;
 		for (size_t i = 0; i < m.childrenCount(); ++i) {
-			parseMount(m.child(i), &range2);
+			if (!parseMount(m.child(i), &range2))
+				return false;
 		}
 		if (range == nullptr)
 			m_sys->set_mount(range2);

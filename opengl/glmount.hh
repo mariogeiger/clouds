@@ -12,15 +12,15 @@ class GLMount
 public:
 	GLMount();
 	~GLMount();
-	void init(const Mount& mount, float radius, int division, float centerX, float centerY);
+	void init(const Mount& mount, float x, float y, int nx, int ny);
 	void draw();
 private:
-	void addTriangle(const Mount& mount, std::vector<Vec3f> &vertices, float x, float y, float c);
-
-	GLShader *_prog;
-	GLuint _tex1, _tex2;
+	void addVertex(std::vector<Vec3f>& vs, const Mount& m, float x, float y);
+	GLShader *m_prog;
+	GLuint m_tex0, m_tex1;
 
 	GLBuffer m_vbo;
+	GLBuffer m_ibo;
 	int m_count;
 };
 

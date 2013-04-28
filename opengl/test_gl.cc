@@ -14,6 +14,8 @@ private:
 	void OnInitCmdLine(wxCmdLineParser& parser) override;
 	bool OnCmdLineParsed(wxCmdLineParser& parser) override;
 
+	System s;
+
 	wxFrame *_frame;
 	GLView *_glPane;
 	
@@ -28,15 +30,12 @@ bool MyApp::OnInit()
 {
 	if (!wxApp::OnInit())
 		return false;
-	
-	System s;
-	
+		
 	Parser p(&s);
 	if (!p.parse(std::string(_xmlFile.mb_str())))
-		return 1;
+		return false;
 	
 	s.init(true);
-
 	
 	wxBoxSizer* sizer = new wxBoxSizer(wxHORIZONTAL);
 	_frame = new wxFrame((wxFrame *)NULL, -1,  wxT("clouds"), wxPoint(50,50), wxSize(500,500));
@@ -50,8 +49,10 @@ bool MyApp::OnInit()
 	_frame->SetAutoLayout(true);
 
 	_frame->Show();
+
 	_glPane->initGL();
 	_glPane->setLayerCount(_layerCount);
+	
 	return true;
 }
 
