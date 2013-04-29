@@ -12,7 +12,7 @@ public:
 	CubeAir();
 	void initialize(double z
 	              , double plainTemperature, double plainPressure
-	              , double plainEnthalpy, double bernouilliConstant);
+	              , double bernouilliConstant);
 	void update();
 
 	void draw(std::ostream& out) const override;
@@ -57,7 +57,6 @@ public:
 	void draw(std::ostream& out) const override;
 
 private:
-	double _plainEnthalpy;
 	double _bernouilliConstant;
 };
 

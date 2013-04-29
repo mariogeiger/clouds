@@ -15,7 +15,7 @@ CubeAir::CubeAir() :
 
 void CubeAir::initialize(double z
 			            , double plainTemperature, double plainPressure
-			            , double plainEnthalpy, double bernouilliConstant)
+			            , double bernouilliConstant)
 {
 	_enthalpy = bernouilliConstant - Physique::g * z - 0.5 * _windSpeedSquared;
 	_temperature = 2.0 / 7.0 * Physique::airMolecularWeight * _enthalpy / Physique::R;
@@ -42,14 +42,12 @@ void CubeAir::draw(std::ostream& out) const
 }
 
 Sky::Sky() : 
-	_plainEnthalpy(0.0),
 	_bernouilliConstant(0.0)
 {
 }
 
 Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
 	WorldCube<CubeAir>(nx, ny, nz, lambda),
-	_plainEnthalpy(0.0),
 	_bernouilliConstant(0.0)
 {
 	for (auto c : _d) c.setWindSpeed(Vec3d(1.0, 0.0, 0.0) * windSpeed);
@@ -57,7 +55,6 @@ Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
 
 Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda) :
 	WorldCube<CubeAir>(nx, ny, nz, lambda),
-	_plainEnthalpy(0.0),
 	_bernouilliConstant(0.0)
 {
 }
@@ -70,14 +67,14 @@ Sky::Sky(const PotentialField& pot) :
 
 void Sky::initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity)
 {
-	_plainEnthalpy = 7.0 / 2.0 * Physique::R * plainTemperature / Physique::airMolecularWeight;
-	_bernouilliConstant = 0.5 * plainWindSpeed * plainWindSpeed + _plainEnthalpy;
+	double plainEnthalpy = 7.0 / 2.0 * Physique::R * plainTemperature / Physique::airMolecularWeight;
+	_bernouilliConstant = 0.5 * plainWindSpeed * plainWindSpeed + plainEnthalpy;
 	
 	for(size_t i = 0; i < sizei(); ++i) {
 	for(size_t j = 0; j < sizej(); ++j) {
 	for(size_t k = 0; k < sizek(); ++k) {
 		_d(i,j,k)._humidity = humidity;
-		_d(i,j,k).initialize(kToZ(k), plainTemperature, plainPressure, _plainEnthalpy, _bernouilliConstant);
+		_d(i,j,k).initialize(kToZ(k), plainTemperature, plainPressure, _bernouilliConstant);
 	}}}
 }
 
@@ -100,7 +97,7 @@ void Sky::evolve()
 		size_t jj = std::trunc(j + v.y());
 		size_t kk = std::trunc(k + v.z());
 		if ((ii != i || jj != j || kk != k)
-		   && (ii >= 0 && ii < sizei() && jj >= 0 && jj < sizej() && kk >= 0 && kk < sizek())) {
+		   && (/*ii >= 0 &&*/ ii < sizei() && /*jj >= 0 &&*/ jj < sizej() && /*kk >= 0 &&*/ kk < sizek())) {
 			CubeAir& p = _d(ii,jj,kk);
 			// si C est nuageuse mais P ne l’est pas
 			if (c.liquidState() > 1.0 && p.liquidState() <= 1.0)

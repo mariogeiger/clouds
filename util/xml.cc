@@ -814,11 +814,11 @@ void XmlReader::getNext()
 
 void XmlReader::getCharType()
 {
-	static const char NBNB = NameBegin | NameNotBegin;
-	static const char NotB = NameNotBegin;
-	static const char WSpa = WhiteSpace;
-	static const char Unkn = Unknown;
-	static const char charTypeTable[128] = {
+	constexpr int NBNB = NameBegin | NameNotBegin;
+	constexpr int NotB = NameNotBegin;
+	constexpr int WSpa = WhiteSpace;
+	constexpr int Unkn = Unknown;
+	constexpr int charTypeTable[128] = {
 		// 0-7
 		Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn, Unkn,
 		// 8-15   TAB(9), LF(10), CR(13)
@@ -854,7 +854,7 @@ void XmlReader::getCharType()
 	};
 
 	if (!(_c & ~0x7f))
-		_ctype = charTypeTable[_c];
+		_ctype = charTypeTable[int(_c)];
 	else
 		_ctype = Unkn;
 }

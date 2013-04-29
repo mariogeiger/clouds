@@ -1,7 +1,8 @@
 #include "glbuffer.hh"
 
 GLBuffer::GLBuffer(GLenum target) :
-	m_target(target), m_id(0)
+	m_id(0),
+	m_target(target)
 {
 }
 

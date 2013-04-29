@@ -16,17 +16,17 @@ END_EVENT_TABLE()
 
 GLView::GLView(System* system, wxFrame* parent, int* args)
 	: wxGLCanvas(parent, wxID_ANY, args, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE)
+	, _system(system)
 	, _context(nullptr)
-	, _timer(new wxTimer(this, TIMER_ID))
 	, _cloud(new GLCloud())
 	, _skybox(new GLSkybox())
 	, _mount(new GLMount())
-	, _system(system)
-	, _pressed(0x0)
+	, _timer(new wxTimer(this, TIMER_ID))
 	, _origin(0.0, 0.0, 10.0)
 	, _right(1.0, 0.0, 0.0)
 	, _forward(0.0, 1.0, 0.0)
 	, _up(0.0, 0.0, 1.0)
+	, _pressed(0x0)
 {
 }
 
@@ -88,7 +88,7 @@ void GLView::resized(wxSizeEvent& evt)
 	}
 }
 
-void GLView::render(wxPaintEvent& evt)
+void GLView::render(wxPaintEvent& )
 {
 	if (!_context) return;
 
@@ -289,18 +289,31 @@ void GLView::setLayerCount(long layerCount)
 	_cloud->setLayerCount(static_cast<int>(layerCount));
 }
 
+namespace {
+float clamp(float x, float min, float max)
+{
+	return std::max(std::min(x, max), min);
+}
+
+float step(float x, float min, float max)
+{
+	return clamp((x - min) / (max - min), 0.0, 1.0);
+}
+}
+
 void GLView::loadSky()
 {
 	for (int i = 0; i < _system->nx(); ++i) {
 	for (int j = 0; j < _system->ny(); ++j) {
 	for (int k = 0; k < _system->nz(); ++k) {
 		GLuint voxel = 0x00FFFFFF; // ABGR
-		float min = 0.99;
-		float max = 1.02;
-		float alpha = (_system->sky().at(i, j, k).liquidState() - min) / (max - min);
-		if (alpha < 0.0) alpha = 0.0;
-		if (alpha > 1.0) alpha = 1.0;
+		float alpha = step(_system->sky().at(i, j, k).liquidState(), 0.99, 1.02);
 		voxel += int(0xFF000000 * alpha) & 0xFF000000;
+		
+		float wet = step(_system->sky().at(i, j, k).liquidState(), 0.6, 1.5);
+		voxel -= int(0x000000FF * wet) & 0x000000FF;
+		voxel -= int(0x0000FF00 * wet) & 0x0000FF00;
+		voxel -= int(0x00FF0000 * wet) & 0x00FF0000;
 		_cloud->setVoxel(i, j, k, voxel);
 	}}}
 }

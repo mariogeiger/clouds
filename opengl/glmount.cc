@@ -80,17 +80,17 @@ void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
 	std::vector<Vec3f> vertices;
 	for (int i = 0; i <= nx; ++i) {
 	for (int j = 0; j <= ny; ++j) {
-		addVertex(vertices, mount, x + i - 0.5, x + j - 0.5);
+		addVertex(vertices, mount, x + i - 0.5, y + j - 0.5);
 	}}
 	for (int i = 0; i < nx; ++i) {
 	for (int j = 0; j < ny; ++j) {
-		addVertex(vertices, mount, x + i, x + j);
+		addVertex(vertices, mount, x + i, y + j);
 	}}
 	
 	GLuint mid = (nx + 1) * (ny + 1);
 	std::vector<GLuint> indices;
-	for (GLuint i = 0; i < nx; ++i) {
-	for (GLuint j = 0; j < ny; ++j) {
+	for (int i = 0; i < nx; ++i) {
+	for (int j = 0; j < ny; ++j) {
 		GLuint id = ny * i + j;
 		GLuint id2 = (ny + 1) * i + j;
 		// 1

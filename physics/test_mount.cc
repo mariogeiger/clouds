@@ -4,6 +4,7 @@
 using namespace std;
 
 int main(int argc, char* argv[]) {
+	if (argc < 2) return 1;
 	MountSimple mountain(15.0, 15.0, 18.0, 5.0, 10.0);
 	ofstream out;
 	out.open(argv[1]);
