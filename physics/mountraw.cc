@@ -19,8 +19,8 @@ double MountRaw::alt(double x, double y) const
 	int cy = std::ceil(y);
 		
 	// (x,y) est hors du carde (bord compris)
-	if (fx < 0 || cx >= _d.sizex() || 
-	    fy < 0 || cy >= _d.sizey())
+	if (fx < 0 || cx >= (int)_d.sizex() || 
+	    fy < 0 || cy >= (int)_d.sizey())
 		return 0.0;
 	
 	// pas besoin d'interpolation

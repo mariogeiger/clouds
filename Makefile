@@ -1,12 +1,12 @@
 CXX = g++
 CC = g++
 
-CXXFLAGS = -g `wx-config --cxxflags` -std=c++11 -I math -I opengl -I rsc -I util -I physics -I view -I control
-LDLIBS   = `wx-config --libs gl,core,base` -lGL -lGLU -lGLEW
+CXXFLAGS = -Werror -m64 -pipe -O2 -Wall -W `wx-config --cxxflags` -std=c++11 -I math -I opengl -I rsc -I util -I physics -I view -I control
+LDLIBS   = -Werror -m64 -pipe -O2 -Wall -W `wx-config --libs gl,core,base` -lGL -lGLU -lGLEW
 
 VPATH=opengl math rsc util physics view control
 
-TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_wind test_sky test_gl test_xml test_system test_mountrange test_parser test_progressbar
+TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_wind test_sky test_gl test_xml test_system test_mountrange test_parser test_progressbar test_color
 GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf graph_wind.pdf
 
 all: $(TESTS)
@@ -23,25 +23,27 @@ test_vec3: test_vec3.o
 
 test_array3d: test_array3d.o
 
-test_mount: test_mount.o mountsimple.o mount.o
+test_mount: test_mount.o mountsimple.o
 
-test_potential: test_potential.o potential.o mountsimple.o mount.o progressbar.o
+test_potential: test_potential.o potential.o mountsimple.o progressbar.o
 
-test_wind: test_wind.o potential.o mountsimple.o mount.o progressbar.o 
+test_wind: test_wind.o potential.o mountsimple.o progressbar.o 
 
-test_sky: test_sky.o sky.o potential.o mountsimple.o mount.o progressbar.o
+test_sky: test_sky.o sky.o potential.o mountsimple.o progressbar.o
 
-test_gl: test_gl.o glview.o glcloud.o glshader.o matrix4.o glskybox.o gltexture.o texground.o sky30.o mountsimple.o mountrange.o mountraw.o mount.o glbuffer.o glmount.o system.o parser.o xml.o sky.o potential.o progressbar.o
+test_gl: test_gl.o glview.o glcloud.o glshader.o matrix4.o glskybox.o gltexture.o texground.o sky30.o mountsimple.o mountrange.o mountraw.o glbuffer.o glmount.o system.o parser.o xml.o sky.o potential.o progressbar.o
 
 test_xml: test_xml.o xml.o
 
 test_system: test_system.o system.o potential.o sky.o mountsimple.o progressbar.o
 
-test_mountrange: test_mountrange.o mountsimple.o mountrange.o mountraw.o mount.o
+test_mountrange: test_mountrange.o mountsimple.o mountrange.o mountraw.o
 
 test_progressbar: test_progressbar.o progressbar.o
 
 test_parser: test_parser.o parser.o xml.o mountrange.o mountsimple.o mountraw.o system.o sky.o potential.o progressbar.o
+
+test_color: test_color.o
 
 potential.dat: test_potential
 	./test_potential -mount > potential.dat

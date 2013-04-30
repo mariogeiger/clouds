@@ -7,7 +7,6 @@ void main(void)
 {
 	gl_TexCoord[0] = gl_TextureMatrix[0] * gl_ModelViewMatrixInverse * gl_Vertex;
 	gl_Position = gl_ProjectionMatrix * gl_Vertex;
-	// il faut transformer les coord du monde en coord texture (-> [0,1])
 }
 );
 
@@ -15,18 +14,18 @@ static const GLchar *fsrc = GLSL(120,
 uniform sampler3D tex;
 void main(void)
 {
-	vec4 a = texture3D(tex, gl_TexCoord[0].stp);
-	gl_FragColor = a;
+	vec4 tx = texture3D(tex, gl_TexCoord[0].stp);
+	gl_FragColor = smoothstep(0.0, 0.7, tx); // smoothstep for more sharp clouds
 }
 );
 
-GLCloud::GLCloud()
-	: _layerCount(10)
-	, _near(1.0)
-	, _fare(100.0)
-	, _program(new GLShader())
-	, _data()
-	, _updated(false)
+GLCloud::GLCloud() :
+	_program(new GLShader()),
+	_layerCount(10),
+	_near(1.0),
+	_fare(100.0),
+	_data(),
+	_updated(false)
 {
 }
 
@@ -107,6 +106,15 @@ void GLCloud::draw()
 		glVertex3f(-big, +big, z);
 		z += (_layerCount - i) * coeff;
 	}
+	/*
+	for (size_t i = 0; i < _data.sizex(); ++i) {
+	for (size_t j = 0; j < _data.sizey(); ++j) {
+	for (size_t k = 0; k < _data.sizez(); ++k) {
+		glVertex3f(i, j, k);
+		glVertex3f(+big, -big, z);
+		glVertex3f(+big, +big, z);
+		glVertex3f(-big, +big, z);
+	}}}*/
 	glEnd();
 	_program->release();
 

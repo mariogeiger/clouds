@@ -190,7 +190,7 @@ bool Parser::emptyTagParsed(const std::string& tagname, const std::map<std::stri
 	return true;
 }
 
-bool Parser::endTagParsed(const std::string& tagname) 
+bool Parser::endTagParsed(const std::string& ) 
 {
 	XmlElement elem = m_current.top();
 	m_current.pop();
@@ -198,17 +198,17 @@ bool Parser::endTagParsed(const std::string& tagname)
 	return true;
 }
 
-bool Parser::contentParsed(const std::string& content) 
+bool Parser::contentParsed(const std::string& ) 
 {
 	return true;
 }
 
-bool Parser::commentParsed(const std::string& comment) 
+bool Parser::commentParsed(const std::string& ) 
 {
 	return true;
 }
 
-bool Parser::processingInstructionParsed(const std::string& target, const std::string& data) 
+bool Parser::processingInstructionParsed(const std::string& , const std::string& ) 
 {
 	return true;
 }
@@ -302,7 +302,7 @@ bool XmlElement::attributeValue(const std::string& name, double* val1) const
 bool XmlElement::attributeValue(const std::string& name, double* val1, double* val2) const
 {
 	bool ok;
-	vector<string> v = split(attribute(name, &ok), ',');
+	vector<string> v = split(attribute(name, &ok), ';');
 	if (!ok) return false;
 	if (v.size() != 2) return false;
 	*val1 = stringtonumber(v[0], &ok);
@@ -314,7 +314,7 @@ bool XmlElement::attributeValue(const std::string& name, double* val1, double* v
 bool XmlElement::attributeValue(const std::string& name, double* val1, double* val2, double* val3) const
 {
 	bool ok;
-	vector<string> v = split(attribute(name, &ok), ',');
+	vector<string> v = split(attribute(name, &ok), ';');
 	if (!ok) return false;
 	if (v.size() != 3) return false;
 	*val1 = stringtonumber(v[0], &ok);
@@ -337,7 +337,7 @@ bool XmlElement::attributeValue(const std::string& name, int* val1) const
 bool XmlElement::attributeValue(const std::string& name, int* val1, int* val2) const
 {
 	bool ok;
-	vector<string> v = split(attribute(name, &ok), ',');
+	vector<string> v = split(attribute(name, &ok), ';');
 	if (!ok) return false;
 	if (v.size() != 2) return false;
 	*val1 = stringtointeger(v[0], &ok);
@@ -349,7 +349,7 @@ bool XmlElement::attributeValue(const std::string& name, int* val1, int* val2) c
 bool XmlElement::attributeValue(const std::string& name, int* val1, int* val2, int* val3) const
 {
 	bool ok;
-	vector<string> v = split(attribute(name, &ok), ',');
+	vector<string> v = split(attribute(name, &ok), ';');
 	if (!ok) return false;
 	if (v.size() != 3) return false;
 	*val1 = stringtointeger(v[0], &ok);

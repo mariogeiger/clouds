@@ -72,7 +72,7 @@ public:
 	const T* end() const;
 
 private:
-	inline constexpr size_t xyz2i(size_t x, size_t y, size_t z, size_t sx, size_t sy, size_t sz) const;
+	inline constexpr size_t xyz2i(size_t x, size_t y, size_t z, size_t sx, size_t sy) const;
 	inline constexpr void i2xyz(size_t i, size_t sx, size_t sy, size_t sz, size_t &x, size_t &y, size_t &z) const;
 	
 	void checkI(size_t i, size_t si) const;
@@ -159,7 +159,7 @@ void Array3D<T>::resize(size_t sx, size_t sy, size_t sz)
 	for (size_t x = 0; x < sx && x < _sx; ++x) {
 		for (size_t y = 0; y < sy && y < _sy; ++y) {
 			for (size_t z = 0; z < sz && z < _sz; ++z) {
-				d[xyz2i(x, y, z, sx, sy, sz)] = _d[xyz2i(x, y, z, _sx, _sy, _sz)];
+				d[xyz2i(x, y, z, sx, sy)] = _d[xyz2i(x, y, z, _sx, _sy)];
 			}
 		}
 	}
@@ -168,7 +168,7 @@ void Array3D<T>::resize(size_t sx, size_t sy, size_t sz)
 	for (size_t x = _sx; x < sx; ++x) {
 		for (size_t y = _sy; y < sy; ++y) {
 			for (size_t z = _sz; z < sz; ++z) {
-				d[xyz2i(x, y, z, sx, sy, sz)] = T();
+				d[xyz2i(x, y, z, sx, sy)] = T();
 			}
 		}
 	}
@@ -185,14 +185,14 @@ template<typename T>
 const T &Array3D<T>::at(size_t x, size_t y, size_t z) const
 {
 	checkXYZ(x, y, z, _sx, _sy, _sz);
-	return _d[xyz2i(x, y, z, _sx, _sy, _sz)];
+	return _d[xyz2i(x, y, z, _sx, _sy)];
 }
 
 template<typename T>
 T &Array3D<T>::at(size_t x, size_t y, size_t z)
 {
 	checkXYZ(x, y, z, _sx, _sy, _sz);
-	return _d[xyz2i(x, y, z, _sx, _sy, _sz)];
+	return _d[xyz2i(x, y, z, _sx, _sy)];
 }
 
 template<typename T>
@@ -310,7 +310,7 @@ size_t Array3D<T>::sizez() const
 }
 
 template<typename T>
-inline constexpr size_t Array3D<T>::xyz2i(size_t x, size_t y, size_t z, size_t sx, size_t sy, size_t sz) const
+inline constexpr size_t Array3D<T>::xyz2i(size_t x, size_t y, size_t z, size_t sx, size_t sy) const
 {
 	return x + y * sx + z * sx * sy;
 }

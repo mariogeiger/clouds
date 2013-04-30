@@ -133,4 +133,5 @@ Matrix4 &Matrix4::operator *=(const Matrix4 &other)
 	m[0][3] = m0;
 	m[1][3] = m1;
 	m[2][3] = m2;
+	return *this;
 }
