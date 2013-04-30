@@ -92,10 +92,16 @@ void Sky::evolve()
 	for (size_t j = 0; j < sizej(); ++j) {
 	for (size_t k = 0; k < sizek(); ++k) {
 		CubeAir& c = _d(i,j,k);
-		Vec3d v = c.windSpeed().normalized();
-		size_t ii = std::trunc(i + v.x());
-		size_t jj = std::trunc(j + v.y());
-		size_t kk = std::trunc(k + v.z());
+		Vec3d v = c.windSpeed().normalized();	//!On ne prend donc pas en compte l'intensité de la vitesse du vent, donc pas de déplacement 'progressif' des nuages ?!
+		size_t ii = std::trunc(i - v.x());		//!On ne devrait pas faire trunc(1 - v.x()) ? Pour prendre la case précédente ?
+		size_t jj = std::trunc(j - v.y());		//!ça évolue mieux en prenant trunc(1 - v.y())... Essaie.
+		size_t kk = std::trunc(k - v.z());
+												/*!J'ai la réponse pour le pas de temps : on doit effectivement le mettre, mais pas en laisser
+												 * le choix à l'utilisateur. Il doit en fait correspondre à la temporalité de notre simulation
+												 * temps réel. Donc si le vent est à 20 [m s⁻¹], les nuages doivent bien avancer de 20 [m] chaque
+												 * seconde. Donc sa valeur est déterminée par la fréquence de refresh du système. Mais on reste
+												 * un peu embêtés par la granularité des nos cubes...
+												 */
 		if ((ii != i || jj != j || kk != k)
 		   && (/*ii >= 0 &&*/ ii < sizei() && /*jj >= 0 &&*/ jj < sizej() && /*kk >= 0 &&*/ kk < sizek())) {
 			CubeAir& p = _d(ii,jj,kk);
@@ -109,7 +115,7 @@ void Sky::evolve()
 				c._humidity *= 1.05;
 		}
 	}}}
-	for (size_t i = 0; i < sizei(); ++i) {
+	for (size_t i = 0; i < sizei(); ++i) { 
 	for (size_t j = 0; j < sizej(); ++j) {
 	for (size_t k = 0; k < sizek(); ++k) {
 		_d(i,j,k).update();
