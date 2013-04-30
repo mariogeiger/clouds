@@ -43,7 +43,10 @@ Samedi 13 avril :
 Vendredi 19 avril :
 	- Rediscuté de la conception générale du system et du parser XML, modifications pendant le week-end à venir...
 	
-Lundi 21 avril :
+Lundi 22 avril :
 	- Système et parser XML opérationnels. Bonne convergence obtenue. La suite maintentant...
+	
+Dimanche 28 avril :
+	- Classe Vec2 optimisée. Création du dossier "rendu".
 
 
