@@ -22,10 +22,6 @@ GLView::GLView(System* system, wxFrame* parent, int* args)
 	, _skybox(new GLSkybox())
 	, _mount(new GLMount())
 	, _timer(new wxTimer(this, TIMER_ID))
-	, _origin(0.0, 0.0, 10.0)
-	, _right(1.0, 0.0, 0.0)
-	, _forward(0.0, 1.0, 0.0)
-	, _up(0.0, 0.0, 1.0)
 	, _pressed(0x0)
 {
 }
@@ -41,6 +37,7 @@ GLView::~GLView()
 
 void GLView::initGL()
 {
+	cout << "OpenGL Initialisation .................." << flush;
 	_context = new wxGLContext(this);
 	SetCurrent(*_context);
 	glewInit();
@@ -71,6 +68,7 @@ void GLView::initGL()
 	wxSizeEvent evt;
 	resized(evt);
 	_timer->Start(20);
+	cout << "ok" << endl;
 }
 	
 void GLView::resized(wxSizeEvent& evt)
@@ -94,17 +92,12 @@ void GLView::render(wxPaintEvent& )
 
 	SetCurrent(*_context);
 
+	glPolygonMode(GL_BACK, GL_LINE);
 
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-
-	gluLookAt(_origin.x(), _origin.y(), _origin.z()
-			, _origin.x() + _forward.x()
-			, _origin.y() + _forward.y()
-			, _origin.z() + _forward.z()
-			, _up.x(), _up.y(), _up.z());
+	glLoadMatrixf(_viewMatrix.data());
 
 	glPushMatrix();
 	glRotatef(90.0, 1.0, 0.0, 0.0);
@@ -136,38 +129,24 @@ void GLView::render(wxPaintEvent& )
 // EVENTS
 void GLView::timerElapsed(wxTimerEvent& event)
 {
-	float speed = 0.5 / 20 * event.GetInterval();
-	float s = 0.017452406;
-	float c = 0.999847695;
+	float speed = 1.0 / 40.0 * event.GetInterval();
 
-	if (_pressed & (uint)Key::A) {
-		_origin -= speed * _right;
-	}
-	if (_pressed & (uint)Key::D) {
-		_origin += speed * _right;
-	}
-	if (_pressed & (uint)Key::W) {
-		_origin += speed * _forward;
-	}
-	if (_pressed & (uint)Key::S) {
-		_origin -= speed * _forward;
-	}
-	if (_pressed & (uint)Key::R) {
-		_origin += speed * _up;
-	}
-	if (_pressed & (uint)Key::F) {
-		_origin -= speed * _up;
-	}
-	if (_pressed & (uint)Key::Q) {
-		Vec3f tmp = c * _right + s * _up;
-		_up = c * _up - s * _right;
-		_right = tmp;
-	}
-	if (_pressed & (uint)Key::E) {
-		Vec3f tmp = c * _right - s * _up;
-		_up = c * _up + s * _right;
-		_right = tmp;
-	}
+	if (_pressed & (uint)Key::A)
+		_viewMatrix = Matrix4::translate(speed, 0.0, 0.0) * _viewMatrix;
+	if (_pressed & (uint)Key::D)
+		_viewMatrix = Matrix4::translate(-speed, 0.0, 0.0) * _viewMatrix;
+	if (_pressed & (uint)Key::W)
+		_viewMatrix = Matrix4::translate(0.0, 0.0, speed) * _viewMatrix;
+	if (_pressed & (uint)Key::S)
+		_viewMatrix = Matrix4::translate(0.0, 0.0, -speed) * _viewMatrix;
+	if (_pressed & (uint)Key::R)
+		_viewMatrix = Matrix4::translate(0.0, -speed, 0.0) * _viewMatrix;
+	if (_pressed & (uint)Key::F)
+		_viewMatrix = Matrix4::translate(0.0, speed, 0.0) * _viewMatrix;
+	if (_pressed & (uint)Key::Q)
+		_viewMatrix = Matrix4::rotate(-speed * 5.0, 0.0, 0.0, 1.0) * _viewMatrix;
+	if (_pressed & (uint)Key::E)
+		_viewMatrix = Matrix4::rotate(speed * 5.0, 0.0, 0.0, 1.0) * _viewMatrix;
 
 	if (_pressed)
 		Refresh(false);
@@ -176,7 +155,7 @@ void GLView::timerElapsed(wxTimerEvent& event)
 void GLView::mouseMoved(wxMouseEvent& event)
 {
 	int dx, dy;
-		
+	
 	long x, y;
 	event.GetPosition(&x, &y);
 	
@@ -186,23 +165,14 @@ void GLView::mouseMoved(wxMouseEvent& event)
 	_mouseLastY = y;
 
 	if (event.LeftIsDown()) {
-		Vec3f rot = - (float)dx * _up - (float)dy * _right;
-		Matrix4 m;
-		m.rotate(rot.length() * 0.2, rot.x(), rot.y(), rot.z());
-		_up = m * _up;
-		_right = m * _right;
-		_forward = m * _forward;
+		_viewMatrix = Matrix4::rotate(std::sqrt(dx*dx + dy*dy) * 0.2, dy, dx, 0.0) * _viewMatrix;
 		Refresh(false);
 	}
 	if (event.RightIsDown()) {
-		float s = sinf(0.01 * dx);
-		float c = cosf(0.01 * dx);
-		Vec3f tmp = c * _up + s * _right;
-		_right = c * _right - s * _up;
-		_up = tmp;
+		_viewMatrix = Matrix4::rotate(dx * 0.2, 0.0, 0.0, 1.0) * _viewMatrix;
 		Refresh(false);
 	}
-	event.Skip();
+	//event.Skip();
 }
 
 void GLView::keyPressed(wxKeyEvent& event)

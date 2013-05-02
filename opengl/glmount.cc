@@ -147,7 +147,6 @@ void GLMount::draw()
 	glEnableClientState(GL_VERTEX_ARRAY);
 	glVertexPointer(3, GL_FLOAT, 0, 0);
 	
-	glPolygonMode(GL_BACK, GL_LINE);
 	glDrawElements(GL_TRIANGLES, m_count, GL_UNSIGNED_INT, 0);
 	
 	glDisableClientState(GL_VERTEX_ARRAY);

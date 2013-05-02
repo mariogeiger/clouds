@@ -37,6 +37,8 @@ bool MyApp::OnInit()
 	
 	s.init(true);
 	
+	cout << "wxWidget Initialisation ................" << flush;
+
 	wxBoxSizer* sizer = new wxBoxSizer(wxHORIZONTAL);
 	_frame = new wxFrame((wxFrame *)NULL, -1,  wxT("clouds"), wxPoint(50,50), wxSize(500,500));
 
@@ -49,6 +51,7 @@ bool MyApp::OnInit()
 	_frame->SetAutoLayout(true);
 
 	_frame->Show();
+	cout << "ok" << endl;
 
 	_glPane->initGL();
 	_glPane->setLayerCount(_layerCount);
