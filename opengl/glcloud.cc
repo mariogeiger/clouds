@@ -1,5 +1,6 @@
 #include "glcloud.hh"
 #include <iostream>
+#include <vector>
 using namespace std;
 
 static const GLchar *vsrc = GLSL(120,
@@ -25,7 +26,8 @@ GLCloud::GLCloud() :
 	_near(1.0),
 	_fare(100.0),
 	_data(),
-	_updated(false)
+	_updated(false),
+	m_vbo(GL_ARRAY_BUFFER)
 {
 }
 
@@ -33,6 +35,7 @@ GLCloud::~GLCloud()
 {
 	glDeleteTextures(1, &_textureId);
 	delete _program;
+	m_vbo.destroy();
 }
 
 int GLCloud::layerCount() const
@@ -43,6 +46,7 @@ int GLCloud::layerCount() const
 void GLCloud::setLayerCount(int layerCount)
 {
 	_layerCount = layerCount;
+	_updated = false;
 }
 
 void GLCloud::setVision(float near, float fare)
@@ -73,6 +77,8 @@ void GLCloud::init()
 	_program->setUniformValue("tex", 0);
 	_program->release();
 	glGenTextures(1, &_textureId);
+
+	m_vbo.create();
 }
 
 void GLCloud::draw()
@@ -84,38 +90,45 @@ void GLCloud::draw()
 	glEnable(GL_CULL_FACE);
 	
 	// bind _textureId sur la texture 0
+	
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_3D, _textureId);
-	if (!_updated)
+	if (!_updated) {
 		uploadTexture();
+		std::vector<Vec3f> vertices;
+		GLfloat z = - _fare;
+		GLfloat coeff = (_fare - _near) / (0.5 * _layerCount * (_layerCount + 1));
+		for (int i = 0; i < _layerCount; ++i) {
+			const float big = 50.0;
+			vertices.push_back(Vec3f(-big, -big, z));
+			vertices.push_back(Vec3f(+big, -big, z));
+			vertices.push_back(Vec3f(+big, +big, z));
+			vertices.push_back(Vec3f(-big, +big, z));
+			z += (_layerCount - i) * coeff;
+		}
+		m_vbo.bind();
+		m_vbo.allocate(vertices.data(), sizeof (Vec3f) * vertices.size());
+		m_vbo.release();
+		_updated = true;
+	}
 
 	glMatrixMode(GL_TEXTURE);
 	glPushMatrix();
 	glLoadIdentity();
 	glScalef(1.0 / _data.sizex(), 1.0 / _data.sizey(), 1.0 / _data.sizez());
+	glMatrixMode(GL_MODELVIEW);
 
 	_program->bind();
-	glBegin(GL_QUADS);
-	GLfloat z = - _fare;
-	GLfloat coeff = (_fare - _near) / (0.5 * _layerCount * (_layerCount + 1));
-	for (int i = 0; i < _layerCount; ++i) {
-		const float big = 50.0;
-		glVertex3f(-big, -big, z);
-		glVertex3f(+big, -big, z);
-		glVertex3f(+big, +big, z);
-		glVertex3f(-big, +big, z);
-		z += (_layerCount - i) * coeff;
-	}
-	/*
-	for (size_t i = 0; i < _data.sizex(); ++i) {
-	for (size_t j = 0; j < _data.sizey(); ++j) {
-	for (size_t k = 0; k < _data.sizez(); ++k) {
-		glVertex3f(i, j, k);
-		glVertex3f(+big, -big, z);
-		glVertex3f(+big, +big, z);
-		glVertex3f(-big, +big, z);
-	}}}*/
-	glEnd();
+	m_vbo.bind();
+
+	glEnableClientState(GL_VERTEX_ARRAY);
+	glVertexPointer(3, GL_FLOAT, 0, 0);
+	
+	glDrawArrays(GL_QUADS, 0, _layerCount * 4);
+	
+	glDisableClientState(GL_VERTEX_ARRAY);
+
+	m_vbo.release();
 	_program->release();
 
 	glPopMatrix();
@@ -132,5 +145,4 @@ void GLCloud::uploadTexture()
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER);
-	_updated = true;
 }

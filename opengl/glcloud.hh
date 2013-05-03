@@ -3,6 +3,8 @@
 
 #include "glshader.hh"
 #include "array3d.hh"
+#include "matrix4.hh"
+#include "glbuffer.hh"
 
 class GLCloud
 {
@@ -31,6 +33,8 @@ private:
 		
 	Array3D<GLuint> _data;
 	bool _updated;
+
+	GLBuffer m_vbo;
 };
 
 #endif

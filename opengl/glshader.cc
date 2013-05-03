@@ -148,3 +148,13 @@ void GLShader::setUniformValue(GLint location, GLint value)
 {
 	glUniform1i(location, value);
 }
+
+void GLShader::setUniformValue(const GLchar *name, GLfloat value0, GLfloat value1, GLfloat value2)
+{
+	setUniformValue(uniformLocation(name), value0, value1, value2);
+}
+
+void GLShader::setUniformValue(GLint location, GLfloat value0, GLfloat value1, GLfloat value2)
+{
+	glUniform3f(location, value0, value1, value2);
+}
