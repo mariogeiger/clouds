@@ -7,4 +7,7 @@ extern const unsigned char grass_jpg[];
 extern const unsigned int rock_jpg_size;
 extern const unsigned char rock_jpg[];
 
+extern const unsigned int smoketex_jpg_size;
+extern const unsigned char smoketex_jpg[];
+
 #endif

@@ -55,7 +55,7 @@ int main(int argc, char *argv[])
         image = image.scaled(newWidth, newHeight, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
         QBuffer buffer(&data);
         buffer.open(QIODevice::WriteOnly);
-        image.save(&buffer, fileInfo.suffix().toAscii());
+        image.save(&buffer, fileInfo.suffix().toLatin1());
     }
 
     writeData(data, fileInfo.fileName());

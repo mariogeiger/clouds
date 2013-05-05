@@ -1,5 +1,6 @@
 #include "glview.hh"
 #include "sky30.hh"
+#include "oasisday.hh"
 #include <iostream>
 using namespace std;
 
@@ -19,6 +20,7 @@ GLView::GLView(System* system, wxFrame* parent, int* args)
 	, _system(system)
 	, _context(nullptr)
 	, _cloud(new GLCloud())
+	, _bill(new GLBillBoards())
 	, _skybox(new GLSkybox())
 	, _mount(new GLMount())
 	, _timer(new wxTimer(this, TIMER_ID))
@@ -30,6 +32,7 @@ GLView::~GLView()
 {
 	delete _mount;
 	delete _cloud;
+	delete _bill;
 	delete _skybox;
 	if (_context)
 		delete _context;
@@ -53,15 +56,26 @@ void GLView::initGL()
 	_cloud->setSize(_system->nx(), _system->ny(), _system->nz());
 	_cloud->init();
 	_cloud->setVision(4.0, 2.0 * radius);
+	
+	_bill->init(1.0, 1.0);
+	
 	loadSky();
 
 	_skybox->init();
+	/*
 	_skybox->loadTexture(0, posx_jpg_size, posx_jpg);
 	_skybox->loadTexture(1, negx_jpg_size, negx_jpg);
 	_skybox->loadTexture(2, posy_jpg_size, posy_jpg);
 	_skybox->loadTexture(3, negy_jpg_size, negy_jpg);
 	_skybox->loadTexture(4, posz_jpg_size, posz_jpg);
 	_skybox->loadTexture(5, negz_jpg_size, negz_jpg);
+	*/
+	_skybox->loadTexture(0, oasisday_right_jpg_size, oasisday_right_jpg);
+	_skybox->loadTexture(1, oasisday_left_jpg_size, oasisday_left_jpg);
+	_skybox->loadTexture(2, oasisday_top_jpg_size, oasisday_top_jpg);
+	_skybox->loadTexture(3, negy_jpg_size, negy_jpg);
+	_skybox->loadTexture(4, oasisday_front_jpg_size, oasisday_front_jpg);
+	_skybox->loadTexture(5, oasisday_back_jpg_size, oasisday_back_jpg);
 
 	_mount->init(_system->mount(), -_system->nx() / 2.0, -_system->ny() / 2.0, 2 * _system->nx(), 2 * _system->ny());
 
@@ -120,7 +134,8 @@ void GLView::render(wxPaintEvent& )
 */
 	_mount->draw();
 
-	_cloud->draw();
+	//_cloud->draw();
+	_bill->draw(_viewMatrix);
 
 	glFlush();
 	SwapBuffers();
@@ -273,17 +288,23 @@ float step(float x, float min, float max)
 
 void GLView::loadSky()
 {
+	_bill->clear();
 	for (int i = 0; i < _system->nx(); ++i) {
 	for (int j = 0; j < _system->ny(); ++j) {
 	for (int k = 0; k < _system->nz(); ++k) {
+		/*
 		GLuint voxel = 0x00FFFFFF; // ABGR
 		float alpha = step(_system->sky().at(i, j, k).liquidState(), 0.99, 1.02);
 		voxel += int(0xFF000000 * alpha) & 0xFF000000;
 		
-		float wet = step(_system->sky().at(i, j, k).liquidState(), 0.6, 1.5);
+		float wet = step(_system->sky().at(i, j, k).liquidState(), 0.6, 2.0);
 		voxel -= int(0x000000FF * wet) & 0x000000FF;
 		voxel -= int(0x0000FF00 * wet) & 0x0000FF00;
 		voxel -= int(0x00FF0000 * wet) & 0x00FF0000;
 		_cloud->setVoxel(i, j, k, voxel);
+		*/
+		if (_system->sky().at(i, j, k).liquidState() > 1.0) {
+			_bill->addBillBoard(GLBillBoard(i, j, k, step(_system->sky().at(i, j, k).liquidState(), 0.9, 1.02)));
+		}
 	}}}
 }

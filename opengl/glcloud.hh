@@ -5,6 +5,7 @@
 #include "array3d.hh"
 #include "matrix4.hh"
 #include "glbuffer.hh"
+#include <vector>
 
 class GLCloud
 {
@@ -24,6 +25,7 @@ public:
 	void draw();
 private:
 	void uploadTexture();
+	void updateVBO();
 
 	GLuint _textureId;
 	GLShader *_program;
@@ -32,7 +34,8 @@ private:
 	float _near, _fare;
 		
 	Array3D<GLuint> _data;
-	bool _updated;
+	bool _updatedTex;
+	bool _updatedVBO;
 
 	GLBuffer m_vbo;
 };

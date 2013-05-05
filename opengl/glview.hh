@@ -9,6 +9,7 @@
 
 #include "glshader.hh"
 #include "glcloud.hh"
+#include "glbillboard.hh"
 #include "glskybox.hh"
 #include "glmount.hh"
 #include "matrix4.hh"
@@ -37,6 +38,7 @@ private:
 
 	wxGLContext *_context;
 	GLCloud *_cloud;
+	GLBillBoards *_bill;
 	GLSkybox* _skybox;
 	GLMount* _mount;
 	wxTimer* _timer;

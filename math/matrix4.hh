@@ -34,13 +34,7 @@ inline Matrix4::Matrix4()
 	m[0][2] = 0.0; m[1][2] = 0.0; m[2][2] = 1.0; m[3][2] = 0.0;
 	m[0][3] = 0.0; m[1][3] = 0.0; m[2][3] = 0.0; m[3][3] = 1.0;
 }
-/*
-inline Matrix4 &Matrix4::operator =(const Matrix4& other)
-{
-	std::memcpy(*m, other.data(), sizeof (float) * 16);
-	return *this;
-}
-*/
+
 inline float &Matrix4::operator ()(int i, int j)
 {
 	return m[j][i];
