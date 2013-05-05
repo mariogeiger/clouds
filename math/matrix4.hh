@@ -6,9 +6,10 @@
 class Matrix4 {
 public:
 	Matrix4();
-	void scale(float x, float y, float z);
-	void translate(float x, float y, float z);
-	void rotate(float angle, float x, float y, float z);
+	//Matrix4 &operator =(const Matrix4& other);
+	static Matrix4 scale(float x, float y, float z);
+	static Matrix4 translate(float x, float y, float z);
+	static Matrix4 rotate(float angle, float x, float y, float z);
 	float &operator ()(int i, int j);
 	float operator ()(int i, int j) const;
 	const Vec3f operator *(const Vec3f &v) const;

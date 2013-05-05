@@ -9,6 +9,7 @@
 
 #include "glshader.hh"
 #include "glcloud.hh"
+#include "glbillboard.hh"
 #include "glskybox.hh"
 #include "glmount.hh"
 #include "matrix4.hh"
@@ -37,14 +38,14 @@ private:
 
 	wxGLContext *_context;
 	GLCloud *_cloud;
+	GLBillBoards *_bill;
 	GLSkybox* _skybox;
 	GLMount* _mount;
 	wxTimer* _timer;
 	static int TIMER_ID;
 	
 	// view control
-	Vec3f _origin;
-	Vec3f _right, _forward, _up;
+	Matrix4 _viewMatrix;
 	enum class Key : uint { W= (1u << 0)
 	                      , S= (1u << 1)
 	                      , A= (1u << 2)

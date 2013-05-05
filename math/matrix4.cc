@@ -1,25 +1,25 @@
 #include "matrix4.hh"
 #include <cmath>
 
-void Matrix4::scale(float x, float y, float z)
+Matrix4 Matrix4::scale(float x, float y, float z)
 {
 	Matrix4 sca;
 	sca.m[0][0] = x;
 	sca.m[1][1] = y;
 	sca.m[2][2] = z;
-	*this *= sca;
+	return sca;
 }
 
-void Matrix4::translate(float x, float y, float z)
+Matrix4 Matrix4::translate(float x, float y, float z)
 {
 	 Matrix4 tra;
 	 tra.m[3][0] = x;
 	 tra.m[3][1] = y;
 	 tra.m[3][2] = z;
-	 *this *= tra;
+	 return tra;
 }
 
-void Matrix4::rotate(float angle, float x, float y, float z)
+Matrix4 Matrix4::rotate(float angle, float x, float y, float z)
 {
 	// http://fr.wikipedia.org/wiki/Matrice_de_rotation#Matrices_de_rotation_dans_le_cas_g.C3.A9n.C3.A9ral
 	float a = angle * M_PI / 180.0;
@@ -48,7 +48,7 @@ void Matrix4::rotate(float angle, float x, float y, float z)
 	rot.m[1][2] = y * z * ic + x * s;
 	rot.m[2][2] = z * z * ic + c;
 
-	*this *= rot;
+	return rot;
 }
 
 Matrix4 &Matrix4::operator *=(const Matrix4 &other)

@@ -1,8 +1,8 @@
 CXX = g++
 CC = g++
 
-CXXFLAGS = -Werror -m64 -pipe -O2 -Wall -W `wx-config --cxxflags` -std=c++11 -I math -I opengl -I rsc -I util -I physics -I view -I control
-LDLIBS   = -Werror -m64 -pipe -O2 -Wall -W `wx-config --libs gl,core,base` -lGL -lGLU -lGLEW
+CXXFLAGS = -O3 -Werror -Wall -W `wx-config --cxxflags` -std=c++11 -I math -I opengl -I rsc -I util -I physics -I view -I control
+LDLIBS   = -O3 -Werror -Wall -W `wx-config --libs gl,core,base` -lGL -lGLU -lGLEW
 
 VPATH=opengl math rsc util physics view control
 
@@ -31,7 +31,7 @@ test_wind: test_wind.o potential.o mountsimple.o progressbar.o
 
 test_sky: test_sky.o sky.o potential.o mountsimple.o progressbar.o
 
-test_gl: test_gl.o glview.o glcloud.o glshader.o matrix4.o glskybox.o gltexture.o texground.o sky30.o mountsimple.o mountrange.o mountraw.o glbuffer.o glmount.o system.o parser.o xml.o sky.o potential.o progressbar.o
+test_gl: test_gl.o glview.o glcloud.o glshader.o matrix4.o glskybox.o gltexture.o texground.o sky30.o mountsimple.o mountrange.o mountraw.o glbuffer.o glmount.o system.o parser.o xml.o sky.o potential.o progressbar.o oasisday.o glbillboard.o
 
 test_xml: test_xml.o xml.o
 

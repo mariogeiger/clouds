@@ -1,5 +1,6 @@
 #include "glview.hh"
 #include "sky30.hh"
+#include "oasisday.hh"
 #include <iostream>
 using namespace std;
 
@@ -19,13 +20,10 @@ GLView::GLView(System* system, wxFrame* parent, int* args)
 	, _system(system)
 	, _context(nullptr)
 	, _cloud(new GLCloud())
+	, _bill(new GLBillBoards())
 	, _skybox(new GLSkybox())
 	, _mount(new GLMount())
 	, _timer(new wxTimer(this, TIMER_ID))
-	, _origin(0.0, 0.0, 10.0)
-	, _right(1.0, 0.0, 0.0)
-	, _forward(0.0, 1.0, 0.0)
-	, _up(0.0, 0.0, 1.0)
 	, _pressed(0x0)
 {
 }
@@ -34,6 +32,7 @@ GLView::~GLView()
 {
 	delete _mount;
 	delete _cloud;
+	delete _bill;
 	delete _skybox;
 	if (_context)
 		delete _context;
@@ -41,6 +40,7 @@ GLView::~GLView()
 
 void GLView::initGL()
 {
+	cout << "OpenGL Initialisation .................." << flush;
 	_context = new wxGLContext(this);
 	SetCurrent(*_context);
 	glewInit();
@@ -56,21 +56,33 @@ void GLView::initGL()
 	_cloud->setSize(_system->nx(), _system->ny(), _system->nz());
 	_cloud->init();
 	_cloud->setVision(4.0, 2.0 * radius);
+	
+	_bill->init(1.0, 1.0);
+	
 	loadSky();
 
 	_skybox->init();
+	/*
 	_skybox->loadTexture(0, posx_jpg_size, posx_jpg);
 	_skybox->loadTexture(1, negx_jpg_size, negx_jpg);
 	_skybox->loadTexture(2, posy_jpg_size, posy_jpg);
 	_skybox->loadTexture(3, negy_jpg_size, negy_jpg);
 	_skybox->loadTexture(4, posz_jpg_size, posz_jpg);
 	_skybox->loadTexture(5, negz_jpg_size, negz_jpg);
+	*/
+	_skybox->loadTexture(0, oasisday_right_jpg_size, oasisday_right_jpg);
+	_skybox->loadTexture(1, oasisday_left_jpg_size, oasisday_left_jpg);
+	_skybox->loadTexture(2, oasisday_top_jpg_size, oasisday_top_jpg);
+	_skybox->loadTexture(3, negy_jpg_size, negy_jpg);
+	_skybox->loadTexture(4, oasisday_front_jpg_size, oasisday_front_jpg);
+	_skybox->loadTexture(5, oasisday_back_jpg_size, oasisday_back_jpg);
 
 	_mount->init(_system->mount(), -_system->nx() / 2.0, -_system->ny() / 2.0, 2 * _system->nx(), 2 * _system->ny());
 
 	wxSizeEvent evt;
 	resized(evt);
 	_timer->Start(20);
+	cout << "ok" << endl;
 }
 	
 void GLView::resized(wxSizeEvent& evt)
@@ -94,17 +106,12 @@ void GLView::render(wxPaintEvent& )
 
 	SetCurrent(*_context);
 
+	glPolygonMode(GL_BACK, GL_LINE);
 
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-
-	gluLookAt(_origin.x(), _origin.y(), _origin.z()
-			, _origin.x() + _forward.x()
-			, _origin.y() + _forward.y()
-			, _origin.z() + _forward.z()
-			, _up.x(), _up.y(), _up.z());
+	glLoadMatrixf(_viewMatrix.data());
 
 	glPushMatrix();
 	glRotatef(90.0, 1.0, 0.0, 0.0);
@@ -127,7 +134,8 @@ void GLView::render(wxPaintEvent& )
 */
 	_mount->draw();
 
-	_cloud->draw();
+	//_cloud->draw();
+	_bill->draw(_viewMatrix);
 
 	glFlush();
 	SwapBuffers();
@@ -136,38 +144,24 @@ void GLView::render(wxPaintEvent& )
 // EVENTS
 void GLView::timerElapsed(wxTimerEvent& event)
 {
-	float speed = 0.5 / 20 * event.GetInterval();
-	float s = 0.017452406;
-	float c = 0.999847695;
+	float speed = 1.0 / 40.0 * event.GetInterval();
 
-	if (_pressed & (uint)Key::A) {
-		_origin -= speed * _right;
-	}
-	if (_pressed & (uint)Key::D) {
-		_origin += speed * _right;
-	}
-	if (_pressed & (uint)Key::W) {
-		_origin += speed * _forward;
-	}
-	if (_pressed & (uint)Key::S) {
-		_origin -= speed * _forward;
-	}
-	if (_pressed & (uint)Key::R) {
-		_origin += speed * _up;
-	}
-	if (_pressed & (uint)Key::F) {
-		_origin -= speed * _up;
-	}
-	if (_pressed & (uint)Key::Q) {
-		Vec3f tmp = c * _right + s * _up;
-		_up = c * _up - s * _right;
-		_right = tmp;
-	}
-	if (_pressed & (uint)Key::E) {
-		Vec3f tmp = c * _right - s * _up;
-		_up = c * _up + s * _right;
-		_right = tmp;
-	}
+	if (_pressed & (uint)Key::A)
+		_viewMatrix = Matrix4::translate(speed, 0.0, 0.0) * _viewMatrix;
+	if (_pressed & (uint)Key::D)
+		_viewMatrix = Matrix4::translate(-speed, 0.0, 0.0) * _viewMatrix;
+	if (_pressed & (uint)Key::W)
+		_viewMatrix = Matrix4::translate(0.0, 0.0, speed) * _viewMatrix;
+	if (_pressed & (uint)Key::S)
+		_viewMatrix = Matrix4::translate(0.0, 0.0, -speed) * _viewMatrix;
+	if (_pressed & (uint)Key::R)
+		_viewMatrix = Matrix4::translate(0.0, -speed, 0.0) * _viewMatrix;
+	if (_pressed & (uint)Key::F)
+		_viewMatrix = Matrix4::translate(0.0, speed, 0.0) * _viewMatrix;
+	if (_pressed & (uint)Key::Q)
+		_viewMatrix = Matrix4::rotate(-speed * 5.0, 0.0, 0.0, 1.0) * _viewMatrix;
+	if (_pressed & (uint)Key::E)
+		_viewMatrix = Matrix4::rotate(speed * 5.0, 0.0, 0.0, 1.0) * _viewMatrix;
 
 	if (_pressed)
 		Refresh(false);
@@ -176,7 +170,7 @@ void GLView::timerElapsed(wxTimerEvent& event)
 void GLView::mouseMoved(wxMouseEvent& event)
 {
 	int dx, dy;
-		
+	
 	long x, y;
 	event.GetPosition(&x, &y);
 	
@@ -186,23 +180,14 @@ void GLView::mouseMoved(wxMouseEvent& event)
 	_mouseLastY = y;
 
 	if (event.LeftIsDown()) {
-		Vec3f rot = - (float)dx * _up - (float)dy * _right;
-		Matrix4 m;
-		m.rotate(rot.length() * 0.2, rot.x(), rot.y(), rot.z());
-		_up = m * _up;
-		_right = m * _right;
-		_forward = m * _forward;
+		_viewMatrix = Matrix4::rotate(std::sqrt(dx*dx + dy*dy) * 0.2, dy, dx, 0.0) * _viewMatrix;
 		Refresh(false);
 	}
 	if (event.RightIsDown()) {
-		float s = sinf(0.01 * dx);
-		float c = cosf(0.01 * dx);
-		Vec3f tmp = c * _up + s * _right;
-		_right = c * _right - s * _up;
-		_up = tmp;
+		_viewMatrix = Matrix4::rotate(dx * 0.2, 0.0, 0.0, 1.0) * _viewMatrix;
 		Refresh(false);
 	}
-	event.Skip();
+	//event.Skip();
 }
 
 void GLView::keyPressed(wxKeyEvent& event)
@@ -303,17 +288,23 @@ float step(float x, float min, float max)
 
 void GLView::loadSky()
 {
+	_bill->clear();
 	for (int i = 0; i < _system->nx(); ++i) {
 	for (int j = 0; j < _system->ny(); ++j) {
 	for (int k = 0; k < _system->nz(); ++k) {
+		/*
 		GLuint voxel = 0x00FFFFFF; // ABGR
 		float alpha = step(_system->sky().at(i, j, k).liquidState(), 0.99, 1.02);
 		voxel += int(0xFF000000 * alpha) & 0xFF000000;
 		
-		float wet = step(_system->sky().at(i, j, k).liquidState(), 0.6, 1.5);
+		float wet = step(_system->sky().at(i, j, k).liquidState(), 0.6, 2.0);
 		voxel -= int(0x000000FF * wet) & 0x000000FF;
 		voxel -= int(0x0000FF00 * wet) & 0x0000FF00;
 		voxel -= int(0x00FF0000 * wet) & 0x00FF0000;
 		_cloud->setVoxel(i, j, k, voxel);
+		*/
+		if (_system->sky().at(i, j, k).liquidState() > 1.0) {
+			_bill->addBillBoard(GLBillBoard(i, j, k, step(_system->sky().at(i, j, k).liquidState(), 0.9, 1.02)));
+		}
 	}}}
 }
