@@ -6,7 +6,7 @@ LDLIBS   = -O3 -Werror -Wall -W `wx-config --libs gl,core,base` -lGL -lGLU -lGLE
 
 VPATH=opengl math rsc util physics view control
 
-TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_wind test_sky test_gl test_xml test_system test_mountrange test_parser test_progressbar test_color
+TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_wind test_sky test_gl test_xml test_system test_mountrange test_parser test_progressbar test_color test_ground
 GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf graph_wind.pdf
 
 all: $(TESTS)
@@ -44,6 +44,8 @@ test_progressbar: test_progressbar.o progressbar.o
 test_parser: test_parser.o parser.o xml.o mountrange.o mountsimple.o mountraw.o system.o sky.o potential.o progressbar.o
 
 test_color: test_color.o
+
+test_ground: test_ground.o ground.o
 
 potential.dat: test_potential
 	./test_potential -mount > potential.dat

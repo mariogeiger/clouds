@@ -39,7 +39,7 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		void init(bool verbal = false);
 		void evolve();
 		
-		void draw(std::ostream& out) const override;//!TODO implémenter
+		void draw(std::ostream& out) const override;
 		
 	private:
 		PotentialField _potentialField;
