@@ -3,7 +3,6 @@
 #include "texground.hh"
 #include <wx/mstream.h>
 #include <algorithm>
-#include <chrono>
 #include <iostream>
 
 static const GLchar *vsrc = GLSL(120,
@@ -39,10 +38,10 @@ struct Compare {
 	bool operator ()(const GLBillBoard& l, const GLBillBoard& r) const
 	{
 		return
-			m_matrixView(2,0) * l.cx() + m_matrixView(2,1) * l.cy() + m_matrixView(2,2) * l.cz() /*+ m_matrixView(2,3)*/ <
-			m_matrixView(2,0) * r.cx() + m_matrixView(2,1) * r.cy() + m_matrixView(2,2) * r.cz() /*+ m_matrixView(2,3)*/;
+			mat(2,0) * l.cx() + mat(2,1) * l.cy() + mat(2,2) * l.cz() /*+ mat(2,3)*/ <
+			mat(2,0) * r.cx() + mat(2,1) * r.cy() + mat(2,2) * r.cz() /*+ mat(2,3)*/;
 	}
-	Matrix4 m_matrixView;
+	Matrix4 mat;
 };
 
 GLBillBoards::GLBillBoards()
@@ -87,12 +86,8 @@ void GLBillBoards::draw(const Matrix4& view)
 	glEnable(GL_TEXTURE_2D);
 
 	Compare comp;
-	comp.m_matrixView = view;
-	//std::chrono::steady_clock::time_point t1 = std::chrono::steady_clock::now();
+	comp.mat = view;
 	std::sort(m_billboards.begin(), m_billboards.end(), comp);
-	//std::chrono::steady_clock::time_point t2 = std::chrono::steady_clock::now();
-
-	//std::cout << "elapsed time: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 	
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, m_tex0);

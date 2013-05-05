@@ -15,9 +15,9 @@ public:
 	void init(const Mount& mount, float x, float y, int nx, int ny);
 	void draw();
 private:
-	void addVertex(std::vector<Vec3f>& vs, const Mount& m, float x, float y);
-	GLShader *m_prog;
-	GLuint m_tex0, m_tex1;
+	void addVertex(std::vector<float>& vs, const Mount& m, float x, float y);
+	GLShader m_prog;
+	GLuint m_tex[3];
 
 	GLBuffer m_vbo;
 	GLBuffer m_ibo;

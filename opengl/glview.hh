@@ -34,18 +34,18 @@ public:
 private:
 	void loadSky();
 
-	System* _system;
+	System* m_system;
 
-	wxGLContext *_context;
-	GLCloud *_cloud;
-	GLBillBoards *_bill;
-	GLSkybox* _skybox;
-	GLMount* _mount;
-	wxTimer* _timer;
+	wxGLContext *m_context;
+	GLCloud *m_cloud;
+	GLBillBoards *m_bill;
+	GLSkybox* m_skybox;
+	GLMount* m_mount;
+	wxTimer* m_timer;
 	static int TIMER_ID;
 	
 	// view control
-	Matrix4 _viewMatrix;
+	Matrix4 m_viewMatrix;
 	enum class Key : uint { W= (1u << 0)
 	                      , S= (1u << 1)
 	                      , A= (1u << 2)
@@ -54,8 +54,8 @@ private:
 	                      , E= (1u << 5)
 	                      , R= (1u << 6)
 	                      , F= (1u << 7) };
-	uint _pressed;
-	long _mouseLastX, _mouseLastY;
+	uint m_pressed;
+	long m_mouseLastX, m_mouseLastY;
 	
 DECLARE_EVENT_TABLE()
 };

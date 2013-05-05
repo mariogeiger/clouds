@@ -12,7 +12,7 @@ void main(void)
 	p = gl_Vertex.xyz;
 	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
 	gl_FrontColor = gl_Color;
-	gl_TexCoord[0] = gl_MultiTexCoord0;
+	//gl_TexCoord[0] = gl_MultiTexCoord0;
 }
 );
 
@@ -20,20 +20,19 @@ static const GLchar *fsrc = GLSL(120,
 varying vec3 p;
 uniform sampler2D tex0;
 uniform sampler2D tex1;
+uniform sampler2D tex2;
 void main (void)
 {
-	//gl_FragColor = 0.6 * gl_Color + 0.4 * texture2D(tex0, gl_TexCoord[0].st) + 0.4 * texture2D(tex1, gl_TexCoord[0].st);
-	//gl_FragColor = vec4(sin(z)*sin(z), sin(1.2*z)*sin(1.2*z), sin(1.4*z)*sin(1.4*z), 1.0);
-	
-	vec4 t0 = texture2D(tex0, p.xy / 5.0);
-	vec4 t1 = texture2D(tex1, p.xy / 5.0);
-	float factor = smoothstep(6.0, 7.0, p.z);
-	gl_FragColor = mix(t0, t1, factor);
+	vec3 t0 = texture2D(tex0, p.xy / 5.0).rgb; // grass
+	vec3 t1 = texture2D(tex1, p.xy / 5.0).rgb; // rock
+	vec3 t2 = texture2D(tex2, p.xy / 5.0).rgb; // arid
+	//float factor = smoothstep(6.0, 7.0, p.z);
+	//gl_FragColor = mix(t0, t1, factor);
+	gl_FragColor = vec4(gl_Color.r * t0 + gl_Color.g * t1 + gl_Color.b * t2, 1.0);
 }
 ); 
 
 GLMount::GLMount() :
-	m_prog(new GLShader()),
 	m_vbo(GL_ARRAY_BUFFER),
 	m_ibo(GL_ELEMENT_ARRAY_BUFFER)
 {
@@ -41,43 +40,51 @@ GLMount::GLMount() :
 
 GLMount::~GLMount()
 {
-	glDeleteTextures(1, &m_tex0);
-	glDeleteTextures(2, &m_tex1);
-	delete m_prog;
+	glDeleteTextures(2, m_tex);
 	m_vbo.destroy();
 	m_ibo.destroy();
 }
 
 void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
 {
-	m_prog->init();
-	m_prog->addVertexSourceCode(vsrc);
-	m_prog->addFragmentSourceCode(fsrc);
-	m_prog->link();
+	m_prog.init();
+	m_prog.addVertexSourceCode(vsrc);
+	m_prog.addFragmentSourceCode(fsrc);
+	m_prog.link();
 
-	// Texture 1
-	glGenTextures(1, &m_tex0); {
-		glBindTexture(GL_TEXTURE_2D, m_tex0);
+	glGenTextures(3, m_tex); 
+
+	// Texture 0
+	{
+		glBindTexture(GL_TEXTURE_2D, m_tex[0]);
 		wxMemoryInputStream input(grass_jpg, grass_jpg_size);
 		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
 	}
-
-	// Texture 2
-	glGenTextures(1, &m_tex1); {
-		glBindTexture(GL_TEXTURE_2D, m_tex1);
+	// Texture 1
+	{
+		glBindTexture(GL_TEXTURE_2D, m_tex[1]);
 		wxMemoryInputStream input(rock_jpg, rock_jpg_size);
 		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
 	}
-	m_prog->bind();
-	m_prog->setUniformValue("tex0", 0);
-	m_prog->setUniformValue("tex1", 1);
-	m_prog->release();
+	// Texture 2
+	{
+		glBindTexture(GL_TEXTURE_2D, m_tex[2]);
+		wxMemoryInputStream input(arid_jpg, arid_jpg_size);
+		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
+	}
+	m_prog.bind();
+	m_prog.setUniformValue("tex0", 0);
+	m_prog.setUniformValue("tex1", 1);
+	m_prog.setUniformValue("tex2", 2);
+	m_prog.release();
 
-	std::vector<Vec3f> vertices;
+	std::vector<float> vertices;
 	for (int i = 0; i <= nx; ++i) {
 	for (int j = 0; j <= ny; ++j) {
 		addVertex(vertices, mount, x + i - 0.5, y + j - 0.5);
@@ -113,7 +120,7 @@ void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
 	
 	m_vbo.create();
 	m_vbo.bind();
-	m_vbo.allocate(vertices.data(), sizeof (Vec3f) * vertices.size());
+	m_vbo.allocate(vertices.data(), sizeof (float) * vertices.size());
 	m_vbo.release();
 	
 	m_ibo.create();
@@ -124,11 +131,21 @@ void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
 	m_count = indices.size();
 }
 
-void GLMount::addVertex(std::vector<Vec3f>& vs, const Mount& m, float x, float y)
+void GLMount::addVertex(std::vector<float>& vs, const Mount& m, float x, float y)
 {
-	vs.push_back(Vec3f(x, y, m.alt(x, y)));
+	float alt = m.alt(x, y);
+	// position
+	vs.push_back(x);
+	vs.push_back(y);
+	vs.push_back(alt);
+	// color
+	vs.push_back(alt < 2.0 ? 1.0 : 0.0); // grass
+	vs.push_back(alt > 5.0 ? 1.0 : 0.0); // rock
+	vs.push_back(alt > 2.0 && alt < 5.0 ? 1.0 : 0.0); // arid
+	vs.push_back(0.0);
 }
 
+#define BUFFER_OFFSET(i) ((char*)NULL + (i))
 void GLMount::draw()
 {
 	glPushAttrib(GL_ENABLE_BIT);
@@ -136,24 +153,29 @@ void GLMount::draw()
 	glEnable(GL_CULL_FACE);
 
 	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, m_tex0);
+	glBindTexture(GL_TEXTURE_2D, m_tex[0]);
 	glActiveTexture(GL_TEXTURE1);
-	glBindTexture(GL_TEXTURE_2D, m_tex1);
+	glBindTexture(GL_TEXTURE_2D, m_tex[1]);
+	glActiveTexture(GL_TEXTURE2);
+	glBindTexture(GL_TEXTURE_2D, m_tex[2]);
 	
-	m_prog->bind();
+	m_prog.bind();
 	m_vbo.bind();
 	m_ibo.bind();
 
 	glEnableClientState(GL_VERTEX_ARRAY);
-	glVertexPointer(3, GL_FLOAT, 0, 0);
+	glEnableClientState(GL_COLOR_ARRAY);
+	glVertexPointer(3, GL_FLOAT, sizeof (float) * (3+4), 0);
+	glColorPointer(4, GL_FLOAT, sizeof (float) * (3+4), BUFFER_OFFSET(sizeof (float) * 3));
 	
 	glDrawElements(GL_TRIANGLES, m_count, GL_UNSIGNED_INT, 0);
 	
+	glDisableClientState(GL_COLOR_ARRAY);
 	glDisableClientState(GL_VERTEX_ARRAY);
 
 	m_ibo.release();
 	m_vbo.release();
-	m_prog->release();
+	m_prog.release();
 
 	glPopAttrib();
 }
