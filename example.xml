@@ -1,12 +1,11 @@
-<system lambda="0.689655172" size="30;30;30" plainWindSpeed="20.0" 
+<system lambda="0.689655172" size="50;50;30" plainWindSpeed="20.0" 
         plainTemperature="284.5" plainPressure="101325" humidity="8e-3" 
         epsilon="0.15" precision="1000" maxiter="5000">
 <mountrange>
-	<mountsimple position="15;15" alt="15" spread="5;5" />
-<!--	<mountsimple position="25;25" alt="8"  spread="5;10" />
+	<mountsimple position="25;25" alt="8"  spread="5;10" />
 	<mountsimple position="12;32"  alt="12" spread="12;3" />
 	<mountsimple position="30;12"  alt="15" spread="8;4" />
-
+<!--
 	<mountraw size="40,40">
 		<![CDATA[
 		2 2 0
