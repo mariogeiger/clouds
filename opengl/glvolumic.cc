@@ -1,4 +1,4 @@
-#include "glcloud.hh"
+#include "glvolumic.hh"
 #include <iostream>
 #include <vector>
 #include <cmath>
@@ -21,7 +21,7 @@ void main(void)
 }
 );
 
-GLCloud::GLCloud() :
+GLVolumic::GLVolumic() :
 	_program(new GLShader()),
 	_layerCount(10),
 	_near(1.0),
@@ -33,43 +33,43 @@ GLCloud::GLCloud() :
 {
 }
 
-GLCloud::~GLCloud()
+GLVolumic::~GLVolumic()
 {
 	glDeleteTextures(1, &_textureId);
 	delete _program;
 	m_vbo.destroy();
 }
 
-int GLCloud::layerCount() const
+int GLVolumic::layerCount() const
 {
 	return _layerCount;
 }
 
-void GLCloud::setLayerCount(int layerCount)
+void GLVolumic::setLayerCount(int layerCount)
 {
 	_layerCount = layerCount;
 	_updatedVBO = false;
 }
 
-void GLCloud::setVision(float near, float fare)
+void GLVolumic::setVision(float near, float fare)
 {
 	_near = near;
 	_fare = fare;
 }
 
-void GLCloud::setSize(int sizex, int sizey, int sizez)
+void GLVolumic::setSize(int sizex, int sizey, int sizez)
 {
 	_data.resize(sizex, sizey, sizez);
 	_updatedTex = false;
 }
 
-void GLCloud::setVoxel(int x, int y, int z, GLuint voxel)
+void GLVolumic::setVoxel(int x, int y, int z, GLuint voxel)
 {
 	_data(x, y, z) = voxel;
 	_updatedTex = false;
 }
 
-void GLCloud::init()
+void GLVolumic::init()
 {
 	_program->init();
 	_program->addVertexSourceCode(vsrc);
@@ -83,7 +83,7 @@ void GLCloud::init()
 	m_vbo.create();
 }
 
-void GLCloud::draw()
+void GLVolumic::draw()
 {	
 	// bind _textureId sur la texture 0
 	glActiveTexture(GL_TEXTURE0);
@@ -127,7 +127,7 @@ void GLCloud::draw()
 	//glPopAttrib();
 }
 
-void GLCloud::uploadTexture()
+void GLVolumic::uploadTexture()
 {
 	glTexImage3D(GL_TEXTURE_3D, 0, 4, _data.sizex(), _data.sizey(), _data.sizez(), 
 	             0, GL_RGBA, GL_UNSIGNED_BYTE, _data.data());
@@ -139,7 +139,7 @@ void GLCloud::uploadTexture()
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER);
 }
 
-void GLCloud::updateVBO()
+void GLVolumic::updateVBO()
 {
 	std::vector<Vec3f> vertices;
 	GLfloat z = - _fare;

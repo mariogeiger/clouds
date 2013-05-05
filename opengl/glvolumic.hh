@@ -1,5 +1,5 @@
-#ifndef __GLCLOUD_HH__
-#define __GLCLOUD_HH__
+#ifndef __GLVOLUMIC_HH__
+#define __GLVOLUMIC_HH__
 
 #include "glshader.hh"
 #include "array3d.hh"
@@ -7,12 +7,12 @@
 #include "glbuffer.hh"
 #include <vector>
 
-class GLCloud
+class GLVolumic
 {
 public:
-	GLCloud();
-	GLCloud(const GLCloud &) = delete;
-	~GLCloud();
+	GLVolumic();
+	GLVolumic(const GLVolumic &) = delete;
+	~GLVolumic();
 	
 	int layerCount() const;
 	

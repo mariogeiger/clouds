@@ -8,7 +8,7 @@
 #include <wx/glcanvas.h>
 
 #include "glshader.hh"
-#include "glcloud.hh"
+#include "glvolumic.hh"
 #include "glbillboard.hh"
 #include "glskybox.hh"
 #include "glmount.hh"
@@ -37,10 +37,12 @@ private:
 	System* m_system;
 
 	wxGLContext *m_context;
-	GLCloud *m_cloud;
-	GLBillBoards *m_bill;
-	GLSkybox* m_skybox;
-	GLMount* m_mount;
+	
+	GLVolumic m_volumic;
+	GLBillBoards m_bill;
+	GLSkybox m_skybox;
+	GLMount m_mount;
+	
 	wxTimer* m_timer;
 	static int TIMER_ID;
 	

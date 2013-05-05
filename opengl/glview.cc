@@ -20,10 +20,6 @@ GLView::GLView(System* system, wxFrame* parent, int* args)
 	: wxGLCanvas(parent, wxID_ANY, args, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE)
 	, m_system(system)
 	, m_context(nullptr)
-	, m_cloud(new GLCloud())
-	, m_bill(new GLBillBoards())
-	, m_skybox(new GLSkybox())
-	, m_mount(new GLMount())
 	, m_timer(new wxTimer(this, TIMER_ID))
 	, m_pressed(0x0)
 {
@@ -33,10 +29,6 @@ GLView::GLView(System* system, wxFrame* parent, int* args)
 
 GLView::~GLView()
 {
-	delete m_mount;
-	delete m_cloud;
-	delete m_bill;
-	delete m_skybox;
 	if (m_context)
 		delete m_context;
 }
@@ -56,31 +48,31 @@ void GLView::initGL()
 	
 	int radius = std::max(std::max(m_system->nx(), m_system->ny()), m_system->nz());
 	
-	m_cloud->setSize(m_system->nx(), m_system->ny(), m_system->nz());
-	m_cloud->init();
-	m_cloud->setVision(4.0, 2.0 * radius);
+	m_volumic.setSize(m_system->nx(), m_system->ny(), m_system->nz());
+	m_volumic.init();
+	m_volumic.setVision(4.0, 2.0 * radius);
 	
-	m_bill->init(1.0, 1.0);
+	m_bill.init(1.0, 1.0);
 	
 	loadSky();
 
-	m_skybox->init();
+	m_skybox.init();
 	/*
-	m_skybox->loadTexture(0, posx_jpg_size, posx_jpg);
-	m_skybox->loadTexture(1, negx_jpg_size, negx_jpg);
-	m_skybox->loadTexture(2, posy_jpg_size, posy_jpg);
-	m_skybox->loadTexture(3, negy_jpg_size, negy_jpg);
-	m_skybox->loadTexture(4, posz_jpg_size, posz_jpg);
-	m_skybox->loadTexture(5, negz_jpg_size, negz_jpg);
+	m_skybox.loadTexture(0, posx_jpg_size, posx_jpg);
+	m_skybox.loadTexture(1, negx_jpg_size, negx_jpg);
+	m_skybox.loadTexture(2, posy_jpg_size, posy_jpg);
+	m_skybox.loadTexture(3, negy_jpg_size, negy_jpg);
+	m_skybox.loadTexture(4, posz_jpg_size, posz_jpg);
+	m_skybox.loadTexture(5, negz_jpg_size, negz_jpg);
 	*/
-	m_skybox->loadTexture(0, oasisday_right_jpg_size, oasisday_right_jpg);
-	m_skybox->loadTexture(1, oasisday_left_jpg_size, oasisday_left_jpg);
-	m_skybox->loadTexture(2, oasisday_top_jpg_size, oasisday_top_jpg);
-	m_skybox->loadTexture(3, negy_jpg_size, negy_jpg);
-	m_skybox->loadTexture(4, oasisday_front_jpg_size, oasisday_front_jpg);
-	m_skybox->loadTexture(5, oasisday_back_jpg_size, oasisday_back_jpg);
+	m_skybox.loadTexture(0, oasisday_right_jpg_size, oasisday_right_jpg);
+	m_skybox.loadTexture(1, oasisday_left_jpg_size, oasisday_left_jpg);
+	m_skybox.loadTexture(2, oasisday_top_jpg_size, oasisday_top_jpg);
+	m_skybox.loadTexture(3, negy_jpg_size, negy_jpg);
+	m_skybox.loadTexture(4, oasisday_front_jpg_size, oasisday_front_jpg);
+	m_skybox.loadTexture(5, oasisday_back_jpg_size, oasisday_back_jpg);
 
-	m_mount->init(m_system->mount(), -m_system->nx() / 2.0, -m_system->ny() / 2.0, 2.0 * m_system->nx(), 2.0 * m_system->ny());
+	m_mount.init(m_system->mount(), -m_system->nx() / 2.0, -m_system->ny() / 2.0, 2.0 * m_system->nx(), 2.0 * m_system->ny());
 
 	wxSizeEvent evt;
 	resized(evt);
@@ -121,19 +113,19 @@ void GLView::render(wxPaintEvent& )
 	glPushMatrix();
 	glRotatef(90.0, 1.0, 0.0, 0.0);
 	t1 = std::chrono::steady_clock::now();
-	m_skybox->draw();
+	m_skybox.draw();
 	t2 = std::chrono::steady_clock::now();
 	std::cout << "skybox: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 	glPopMatrix();
 
 	t1 = std::chrono::steady_clock::now();
-	m_mount->draw();
+	m_mount.draw();
 	t2 = std::chrono::steady_clock::now();
 	std::cout << "mount: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 
 	t1 = std::chrono::steady_clock::now();
-	//m_cloud->draw();
-	m_bill->draw(m_viewMatrix);
+	//m_volumic.draw();
+	m_bill.draw(m_viewMatrix);
 	t2 = std::chrono::steady_clock::now();
 	std::cout << "clouds: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 
@@ -225,13 +217,13 @@ void GLView::keyPressed(wxKeyEvent& event)
 		Refresh(false);
 		break;
 	case 'L':
-		m_cloud->setLayerCount(m_cloud->layerCount() + 1);
-		cout << "the layer count was increased : " << m_cloud->layerCount() << endl;
+		m_volumic.setLayerCount(m_volumic.layerCount() + 1);
+		cout << "the layer count was increased : " << m_volumic.layerCount() << endl;
 		Refresh(false);
 		break;
 	case 'K':
-		m_cloud->setLayerCount(m_cloud->layerCount() - 1);
-		cout << "the layer count was reduced : " << m_cloud->layerCount() << endl;
+		m_volumic.setLayerCount(m_volumic.layerCount() - 1);
+		cout << "the layer count was reduced : " << m_volumic.layerCount() << endl;
 		Refresh(false);
 		break;
 	}
@@ -273,7 +265,7 @@ void GLView::keyReleased(wxKeyEvent& event)
 
 void GLView::setLayerCount(long layerCount)
 {
-	m_cloud->setLayerCount(static_cast<int>(layerCount));
+	m_volumic.setLayerCount(static_cast<int>(layerCount));
 }
 
 namespace {
@@ -290,7 +282,7 @@ float step(float x, float min, float max)
 
 void GLView::loadSky()
 {
-	m_bill->clear();
+	m_bill.clear();
 	for (int i = 0; i < m_system->nx(); ++i) {
 	for (int j = 0; j < m_system->ny(); ++j) {
 	for (int k = 0; k < m_system->nz(); ++k) {
@@ -303,10 +295,10 @@ void GLView::loadSky()
 		voxel -= int(0x000000FF * wet) & 0x000000FF;
 		voxel -= int(0x0000FF00 * wet) & 0x0000FF00;
 		voxel -= int(0x00FF0000 * wet) & 0x00FF0000;
-		m_cloud->setVoxel(i, j, k, voxel);
+		m_volumic.setVoxel(i, j, k, voxel);
 
 		if (m_system->sky().at(i, j, k).liquidState() > 1.0) {
-			m_bill->addBillBoard(GLBillBoard(i, j, k, step(m_system->sky().at(i, j, k).liquidState(), 0.9, 1.02)));
+			m_bill.addBillBoard(GLBillBoard(i, j, k, step(m_system->sky().at(i, j, k).liquidState(), 0.9, 1.02)));
 		}
 	}}}
 }
