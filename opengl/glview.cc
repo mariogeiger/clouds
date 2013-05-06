@@ -124,8 +124,10 @@ void GLView::render(wxPaintEvent& )
 	std::cout << "mount: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 
 	t1 = std::chrono::steady_clock::now();
-	//m_volumic.draw();
-	m_bill.draw(m_viewMatrix);
+	if (m_volumic.layerCount() == 0)
+		m_bill.draw(m_viewMatrix);
+	else
+		m_volumic.draw();
 	t2 = std::chrono::steady_clock::now();
 	std::cout << "clouds: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 

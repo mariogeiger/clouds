@@ -61,17 +61,32 @@ bool MyApp::OnInit()
 
 void MyApp::OnInitCmdLine(wxCmdLineParser& parser)
 {
+	wxApp::OnInitCmdLine(parser);
+
 	parser.AddParam(wxT("xml file"), wxCMD_LINE_VAL_STRING);
 	parser.AddSwitch(wxT("h"), wxT("help"), wxT("displays help on the command line parameters"), wxCMD_LINE_OPTION_HELP);
 	parser.AddOption(wxT("l"), wxT("layers"), wxT("number of layers for the clouds"), wxCMD_LINE_VAL_NUMBER, wxCMD_LINE_PARAM_OPTIONAL);
+	parser.AddSwitch(wxT("b"), wxT("billboards"), wxT("use billboards to render clouds"), wxCMD_LINE_PARAM_OPTIONAL);
 }
 
 bool MyApp::OnCmdLineParsed(wxCmdLineParser& parser)
 {
+	if (!wxApp::OnCmdLineParsed(parser))
+		return false;
+	
 	_xmlFile = parser.GetParam();
 
-	if (!parser.Found(wxT("layers"), &_layerCount))
+	if (parser.Found(wxT("layers"), &_layerCount)) {
+		if (_layerCount < 0) {
+			cerr << "option 'layers' must be a nonnegative number" << endl;
+			return false;
+		}
+	} else {
 		_layerCount = 5;
+	}
+
+	if (parser.Found(wxT("billboards")))
+		_layerCount = 0;
 
 	return true;
 }

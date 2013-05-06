@@ -19,7 +19,8 @@ private:
 	GLShader m_prog;
 	GLuint m_tex[3];
 
-	GLBuffer m_vbo;
+	GLBuffer m_vboRO;
+	GLBuffer m_vboRW;
 	GLBuffer m_ibo;
 	int m_count;
 };

@@ -33,7 +33,8 @@ void main (void)
 ); 
 
 GLMount::GLMount() :
-	m_vbo(GL_ARRAY_BUFFER),
+	m_vboRO(GL_ARRAY_BUFFER),
+	m_vboRW(GL_ARRAY_BUFFER),
 	m_ibo(GL_ELEMENT_ARRAY_BUFFER)
 {
 }
@@ -41,7 +42,8 @@ GLMount::GLMount() :
 GLMount::~GLMount()
 {
 	glDeleteTextures(2, m_tex);
-	m_vbo.destroy();
+	m_vboRO.destroy();
+	m_vboRW.destroy();
 	m_ibo.destroy();
 }
 
@@ -118,10 +120,15 @@ void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
 		indices.push_back(id2);
 	}}
 	
-	m_vbo.create();
-	m_vbo.bind();
-	m_vbo.allocate(vertices.data(), sizeof (float) * vertices.size());
-	m_vbo.release();
+	m_vboRO.create();
+	m_vboRO.bind();
+	m_vboRO.allocate(vertices.data(), sizeof (float) * vertices.size());
+	m_vboRO.release();
+	
+	m_vboRW.create();
+	m_vboRW.bind();
+	//m_vboRW.allocate(
+	m_vboRW.release();
 	
 	m_ibo.create();
 	m_ibo.bind();
@@ -142,7 +149,6 @@ void GLMount::addVertex(std::vector<float>& vs, const Mount& m, float x, float y
 	vs.push_back(alt < 2.0 ? 1.0 : 0.0); // grass
 	vs.push_back(alt > 5.0 ? 1.0 : 0.0); // rock
 	vs.push_back(alt > 2.0 && alt < 5.0 ? 1.0 : 0.0); // arid
-	vs.push_back(0.0);
 }
 
 #define BUFFER_OFFSET(i) ((char*)NULL + (i))
@@ -160,13 +166,18 @@ void GLMount::draw()
 	glBindTexture(GL_TEXTURE_2D, m_tex[2]);
 	
 	m_prog.bind();
-	m_vbo.bind();
 	m_ibo.bind();
 
 	glEnableClientState(GL_VERTEX_ARRAY);
 	glEnableClientState(GL_COLOR_ARRAY);
-	glVertexPointer(3, GL_FLOAT, sizeof (float) * (3+4), 0);
-	glColorPointer(4, GL_FLOAT, sizeof (float) * (3+4), BUFFER_OFFSET(sizeof (float) * 3));
+
+	m_vboRO.bind();
+	glVertexPointer(3, GL_FLOAT, sizeof (float) * (3+3), 0);
+	glColorPointer( 3, GL_FLOAT, sizeof (float) * (3+3), BUFFER_OFFSET(sizeof (float) * 3));
+	m_vboRO.release();
+	
+	m_vboRW.bind();
+	m_vboRW.release();
 	
 	glDrawElements(GL_TRIANGLES, m_count, GL_UNSIGNED_INT, 0);
 	
@@ -174,7 +185,6 @@ void GLMount::draw()
 	glDisableClientState(GL_VERTEX_ARRAY);
 
 	m_ibo.release();
-	m_vbo.release();
 	m_prog.release();
 
 	glPopAttrib();
