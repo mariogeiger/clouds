@@ -78,8 +78,8 @@ void System::init(bool verbal) {
 }
 
 void System::evolve() {
-	_ground.evolve(_sky);
 	_sky.evolve();
+	_ground.evolve(_sky);
 }
 
 void System::draw(ostream& out) const {

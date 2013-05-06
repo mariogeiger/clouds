@@ -57,8 +57,9 @@ void Ground::evolve(Sky& sky) {
 			switch(at(i,j,0).get_type()) {
 				case 1 :
 					for(size_t k(0); k<sky.sizek(); k++) {
-						if(sky.at(i,j,k).liquidState() > 1.)
-						tmp(i,j,0).set_vegetation(_d(i,j,0).get_vegetation() + 0.005);				//! La pluie devrait faire diminuer le taux d'humidité dans ce cube d'air... Une méthode pour ça ?
+						if(sky.at(i,j,k).liquidState() > 1.) {
+							tmp(i,j,0).set_vegetation(_d(i,j,0).get_vegetation() + 0.005);				//! La pluie devrait faire diminuer le taux d'humidité dans ce cube d'air... Une méthode pour ça ?
+						}
 					}
 					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.01);
 				break;
@@ -69,8 +70,9 @@ void Ground::evolve(Sky& sky) {
 					if(j == sizej()-1) sided-- ; else sidesTotal += _d(i,j+1,0).get_vegetation();
 					
 					for(size_t k(0); k<sky.sizek(); k++) {
-						if(sky.at(i,j,k).liquidState() > 1.)
-						tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation() + 0.0075*(sidesTotal + tmp(i,j,0).get_vegetation())/(sided+1));
+						if(sky.at(i,j,k).liquidState() > 1.) {
+							tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation() + 0.0075*(sidesTotal + tmp(i,j,0).get_vegetation())/(sided+1));
+						}
 					}
 					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.005);
 					sided = 4;
@@ -78,8 +80,9 @@ void Ground::evolve(Sky& sky) {
 				break;
 				case 3 :
 					for(size_t k(0); k<sky.sizek(); k++) {
-						if(sky.at(i,j,k).liquidState() > 1.)
-						tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation() * 1.005);
+						if(sky.at(i,j,k).liquidState() > 1.) {
+							tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation() * 1.005);
+						}
 					}
 					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.001);
 				break;
@@ -91,7 +94,7 @@ void Ground::evolve(Sky& sky) {
 }
 
 void Ground::draw(ostream& out) const {
-	out << "A ground; for each point, position, soil type and vegetation level :" << endl;
+	out << "A ground; for each point, position (x,y), soil type and vegetation level :" << endl;
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
 			out << iToX(i) << " " << jToY(j) << " " << (at(i,j,0).get_type() == 1 ? "rocky" : (at(i,j,0).get_type() == 2 ? "arid" : "fertile")) << " " << at(i,j,0).get_vegetation() << endl;

@@ -13,3 +13,5 @@ LISTE DES CHOSES A FAIRE
 
 - enlever le paramètre -l pour le lancement de test_gl
 - nouvel attribut pour la balise <system> XML : l'altitude maximale pour les sols non rocheux.
+- faire méthode pluie() sur le ciel.
+- vérifier sortie mode texte; 

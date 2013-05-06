@@ -1,11 +1,18 @@
 #include <iostream>
 #include "system.hh"
+#include "mountsimple.hh"
 using namespace std;
 
 int main() {
-	System monde();
+	MountSimple montagne(15,15,15,5,5);
+	System monde;
+	monde.set_mount(move(montagne));
 	monde.init(false);
-	monde.evolve();
-	monde.affiche();
+	for(int i(1); i <= 100; i++) {
+		monde.evolve();
+	}
+	
+	monde.draw(cout);
+	
 	return 0;
 }
