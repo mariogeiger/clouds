@@ -35,7 +35,7 @@ void Ground::set_vegetations() {
 }
 
 void Ground::evolve() {
-	Ground copie(*this);								//!Euh... Ça m'arrangerait que ce constructeur de copie existe en fait...
+	auto tmp = _d;
 	
 	int sided(4);
 	double sidesTotal(0.);
@@ -45,8 +45,8 @@ void Ground::evolve() {
 		for(size_t j(0); j<sizej(); j++) {
 			switch(at(i,j,0).get_type()) {
 				case 1 :
-					copie._d(i,j,0).set_vegetation(_d(i,j,0).get_vegetation() + 0.005);
-					copie._d(i,j,0).set_vegetation(copie._d(i,j,0).get_vegetation()/1.01);
+					tmp(i,j,0).set_vegetation(_d(i,j,0).get_vegetation() + 0.005);
+					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.01);
 				break;
 				case 2 :
 					if(i == 0) sided-- ; else sidesTotal += _d(i-1,j,0).get_vegetation();
@@ -54,20 +54,20 @@ void Ground::evolve() {
 					if(i == sizei()-1) sided-- ; else sidesTotal += _d(i+1,j,0).get_vegetation();
 					if(j == sizej()-1) sided-- ; else sidesTotal += _d(i,j+1,0).get_vegetation();
 					
-					copie._d(i,j,0).set_vegetation(0.0075*(sidesTotal + _d(i,j,0).get_vegetation())/(sided+1));
-					copie._d(i,j,0).set_vegetation(copie._d(i,j,0).get_vegetation()/1.005);
+					tmp(i,j,0).set_vegetation(0.0075*(sidesTotal + _d(i,j,0).get_vegetation())/(sided+1));			//TROP PEU !
+					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.005);
 					sided = 4;
 					sidesTotal = 0;
 				break;
 				case 3 :
-					copie._d(i,j,0).set_vegetation(at(i,j,0).get_vegetation() * 0.005);
-					copie._d(i,j,0).set_vegetation(copie._d(i,j,0).get_vegetation()/1.001);
+					tmp(i,j,0).set_vegetation(at(i,j,0).get_vegetation() * 0.005);									//TROP PEU !
+					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.001);
 				break;
 			}
 		}
 	}
 	
-	*this = copie;
+	_d = tmp;
 }
 
 void Ground::draw(ostream& out) const {
@@ -79,7 +79,7 @@ void Ground::draw(ostream& out) const {
 	}
 }
 
-GroundCell::GroundCell() : _type(1), _vegetation(0.) {}
+GroundCell::GroundCell() : _type(3), _vegetation(0.) {}
 
 void GroundCell::set_vegetation(double vege) {
 	if(vege <= 0.) _vegetation = 0.;

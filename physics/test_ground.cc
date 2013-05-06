@@ -3,8 +3,12 @@
 using namespace std;
 
 int main() {
-	Ground terrain(10,10);
+	Ground terrain(3,3,20./29.);
 	terrain.set_vegetations();
-	terrain.draw(cout);
+	for(int i(0); i <= 100; i++) {
+		terrain.evolve();
+		terrain.draw(cout);
+		cout << endl;
+	}
 	return 0;
 }

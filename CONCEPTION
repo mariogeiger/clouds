@@ -1,12 +1,12 @@
 On a décidé d'écrire en anglais dans le code sauf exeption des commentaire.
- En anglais y a pas d'acents le vocabulaire est plus riche et les mots sont gobalement plus courts et c'est la frime
+ En anglais y a pas d'acents le vocabulaire est plus riche et les mots sont gobalement plus courts et c'est la frime //! YEAH !
 	ChampPotentiels -> PotentialField
 	Ciel -> Sky
 
 La classe Ciel ici nommée Sky:
 	+ ajout d'un constructeur qui n'initialise pas la vitesse du vent Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda);
 	+ ajout d'une méthode qui initialise la vitesse du vent void Sky::setWindSpeeds(const PotentialField& pot);
-	Dans le but d'éviter l'utilisation de pointeurs dans la classe System. Car les pointeur on y comprend rien.
+	Dans le but d'éviter l'utilisation de pointeurs dans la classe System. Car les pointeur on y comprend rien.		//! C'est faux mario, ça c'est juste toi ! ;-)
 
 La classe dessinable ici nommée TextDrawable
 	+ n'implémente que une méthode texte.
@@ -15,3 +15,6 @@ La classe chaine de montagne ici nommée MountRange
 	+ Nous ne considèrons pas les MountSimple comme un cas particulier de MountRange
 	+ MountRange contient une liste de Mount
 	+ Mount est une classe abstraite
+
+
+//! On fait un schéma des classes (héritage) en ASCII trop pété ?

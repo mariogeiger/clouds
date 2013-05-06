@@ -49,7 +49,7 @@ protected:
 	virtual bool emptyTagParsed(const std::string& tagname, const std::map<std::string, std::string>& attribs) = 0;
 	virtual bool endTagParsed(const std::string& tagname) = 0;
 	
-	// supprime les éspaces superflux dus par exemple a l'incrémentation
+	// supprime les espaces superflux dus par exemple a l'incrémentation
 	// appelle contentParsed que si le contenu est non vide
 	// exemples:
 	//   <tag>   </tag>  n'envera aucun contenu

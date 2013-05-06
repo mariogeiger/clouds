@@ -1,8 +1,8 @@
 #ifndef __GROUND__
 #define __GROUND__
 
-#include "array3d.hh"
 #include "worldcube.hh"
+#include "textdrawable.hh"
 
 class GroundCell {
 	public:

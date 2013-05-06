@@ -1,5 +1,5 @@
-CXX = g++
-CC = g++
+CXX = g++-4.7
+CC = g++-4.7
 
 CXXFLAGS = -O3 -Werror -Wall -W `wx-config --cxxflags` -std=c++11 -I math -I opengl -I rsc -I util -I physics -I view -I control
 LDLIBS   = -O3 -Werror -Wall -W `wx-config --libs gl,core,base` -lGL -lGLU -lGLEW
