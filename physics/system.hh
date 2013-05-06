@@ -4,6 +4,7 @@
 #include "potential.hh"
 #include "sky.hh"
 #include "mount.hh"
+#include "ground.hh"
 #include "textdrawable.hh"
 #include <iostream>
 
@@ -19,6 +20,7 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		const PotentialField& potential_field() const;
 		const Sky& sky() const;
 		const Mount& mount() const;
+		const Ground& ground() const;
 		int nx() const;
 		int ny() const;
 		int nz() const;
@@ -48,6 +50,8 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		
 		Mount* _mount;
 		
+		Ground _ground;
+		
 		double _lambda;
 		size_t _nx;
 		size_t _ny;
@@ -56,6 +60,7 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		double _plainTemperature;
 		double _plainPressure;
 		double _humidity;
+		double _rockLimit;
 		
 		double _epsilon;
 		double _precision;

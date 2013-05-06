@@ -2,6 +2,8 @@
 #define __GROUND__
 
 #include "worldcube.hh"
+#include "sky.hh"
+#include "mount.hh"
 #include "textdrawable.hh"
 
 class GroundCell {
@@ -23,8 +25,8 @@ class Ground : public WorldCube<GroundCell>, public TextDrawable { //Used as 2D 
 		Ground(size_t Nx, size_t Ny, double lambda);
 		
 		void draw(std::ostream& out) const;
-		void set_vegetations();
-		void evolve();
+		void init(const Mount* mountain, double limit_alt);
+		void evolve(Sky& sky);
 	private:	
 };
 
