@@ -1,52 +1,67 @@
 #include "ground.hh"
 #include <random>
 #include <functional>
+#include <cmath>
 using namespace std;
 
 Ground::Ground(size_t Nx, size_t Ny, double lambda) : WorldCube(Nx, Ny, 1, lambda) {}
 
-void Ground::set_vegetations() {
+void Ground::init(const Mount* mountain, double limit_alt) {
 	random_device rd;
 	unsigned int seed(rd());
 	default_random_engine generator(seed);
+	
+	uniform_real_distribution<double> uniform(0,1);
+	auto u_param(bind(uniform,generator));
 	
 	normal_distribution<double> rocky_dist(0.3,0.01);
 	normal_distribution<double> arid_dist(0.5,0.03);
 	normal_distribution<double> fertile_dist(0.7,0.05);
 	auto rocky(bind(rocky_dist,generator));
 	auto arid(bind(arid_dist,generator));
-	auto fertile(bind(fertile_dist,generator));		//! A améliorer... Classe pour l'aléatoire ?
+	auto fertile(bind(fertile_dist,generator));
 	
+	double u(0.);
+	double curr_alt(0.);
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
-			switch(_d(i,j,0).get_type()) {
-				case 1 :
-					_d(i,j,0).set_vegetation(rocky());
-				break;
-				case 2 :
-					_d(i,j,0).set_vegetation(arid());
-				break;
-				case 3 :
+			curr_alt = mountain->alt(i,j);
+			if(curr_alt >= limit_alt) {
+				_d(i,j,0).set_type(1);
+				_d(i,j,0).set_vegetation(rocky());
+			} else {
+				u = u_param();
+				if(u < 1-sqrt(2*curr_alt/limit_alt - pow(curr_alt/limit_alt,2))) {
+					_d(i,j,0).set_type(3);
 					_d(i,j,0).set_vegetation(fertile());
-				break;
+				} else if(u < 2-sqrt(2*curr_alt/limit_alt - pow(curr_alt/limit_alt,2))-sqrt(1-pow(curr_alt/limit_alt,2))) {
+					_d(i,j,0).set_type(1);
+					_d(i,j,0).set_vegetation(rocky());
+				} else {
+					_d(i,j,0).set_type(2);
+					_d(i,j,0).set_vegetation(arid());
+				}
 			}
 		}
 	}
 }
 
-void Ground::evolve() {
-	Ground copie(*this);								//!Euh... Ça m'arrangerait que ce constructeur de copie existe en fait...
+void Ground::evolve(Sky& sky) {
+	auto tmp = _d;
 	
 	int sided(4);
 	double sidesTotal(0.);
 	
-	for(size_t i(0); i<sizei(); i++) {					//!A faire dépendre de la pluie... Et conception changera si le fait de pleuvoir est booléen ou une grandeur déterminée.
-														//! --> Une méthode ici pour savoir pour chaque parcelle de terrain combien (si) il pleut ? Demande un ciel.
+	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
 			switch(at(i,j,0).get_type()) {
 				case 1 :
-					copie._d(i,j,0).set_vegetation(_d(i,j,0).get_vegetation() + 0.005);
-					copie._d(i,j,0).set_vegetation(copie._d(i,j,0).get_vegetation()/1.01);
+					for(size_t k(0); k<sky.sizek(); k++) {
+						if(sky.at(i,j,k).liquidState() > 1.) {
+							tmp(i,j,0).set_vegetation(_d(i,j,0).get_vegetation() + 0.005);				//! La pluie devrait faire diminuer le taux d'humidité dans ce cube d'air... Une méthode pour ça ?
+						}
+					}
+					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.01);
 				break;
 				case 2 :
 					if(i == 0) sided-- ; else sidesTotal += _d(i-1,j,0).get_vegetation();
@@ -54,24 +69,32 @@ void Ground::evolve() {
 					if(i == sizei()-1) sided-- ; else sidesTotal += _d(i+1,j,0).get_vegetation();
 					if(j == sizej()-1) sided-- ; else sidesTotal += _d(i,j+1,0).get_vegetation();
 					
-					copie._d(i,j,0).set_vegetation(0.0075*(sidesTotal + _d(i,j,0).get_vegetation())/(sided+1));
-					copie._d(i,j,0).set_vegetation(copie._d(i,j,0).get_vegetation()/1.005);
+					for(size_t k(0); k<sky.sizek(); k++) {
+						if(sky.at(i,j,k).liquidState() > 1.) {
+							tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation() + 0.0075*(sidesTotal + tmp(i,j,0).get_vegetation())/(sided+1));
+						}
+					}
+					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.005);
 					sided = 4;
 					sidesTotal = 0;
 				break;
 				case 3 :
-					copie._d(i,j,0).set_vegetation(at(i,j,0).get_vegetation() * 0.005);
-					copie._d(i,j,0).set_vegetation(copie._d(i,j,0).get_vegetation()/1.001);
+					for(size_t k(0); k<sky.sizek(); k++) {
+						if(sky.at(i,j,k).liquidState() > 1.) {
+							tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation() * 1.005);
+						}
+					}
+					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.001);
 				break;
 			}
 		}
 	}
 	
-	*this = copie;
+	_d = tmp;
 }
 
 void Ground::draw(ostream& out) const {
-	out << "A ground; for each point, type and vegetation level :" << endl;
+	out << "A ground; for each point, position (x,y), soil type and vegetation level :" << endl;
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
 			out << iToX(i) << " " << jToY(j) << " " << (at(i,j,0).get_type() == 1 ? "rocky" : (at(i,j,0).get_type() == 2 ? "arid" : "fertile")) << " " << at(i,j,0).get_vegetation() << endl;
@@ -79,7 +102,7 @@ void Ground::draw(ostream& out) const {
 	}
 }
 
-GroundCell::GroundCell() : _type(1), _vegetation(0.) {}
+GroundCell::GroundCell() : _type(3), _vegetation(0.) {}
 
 void GroundCell::set_vegetation(double vege) {
 	if(vege <= 0.) _vegetation = 0.;

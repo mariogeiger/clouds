@@ -3,9 +3,9 @@
 #include <iostream>
 using namespace std;
 
-System::System() : _potentialField(0.0, 0.0, 0.0, 0.0), _sky(0.0, 0.0, 0.0, 0.0), _mount(nullptr),
+System::System() : _potentialField(0.0, 0.0, 0.0, 0.0), _sky(0.0, 0.0, 0.0, 0.0), _mount(nullptr), _ground(0.0,0.0,0.0),
 				   _lambda(20./29.), _nx(30), _ny(30), _nz(30),
-				   _plainWindSpeed(20.0), _plainTemperature(284.5), _plainPressure(101325.0), _humidity(8e-3),
+				   _plainWindSpeed(20.0), _plainTemperature(284.5), _plainPressure(101325.0), _humidity(8e-3), _rockLimit(12.0),
 				   _epsilon(0.1), _precision(pow(20./29, 4)*1e-4), _maxIter(5000) {}
 
 System::~System() { delete _mount; }
@@ -28,6 +28,11 @@ const Sky& System::sky() const
 const Mount& System::mount() const
 {
 	return *_mount;
+}
+
+const Ground& System::ground() const
+{
+	return _ground;
 }
 
 int System::nx() const
@@ -67,11 +72,14 @@ void System::init(bool verbal) {
 	_sky.setLambda(_lambda);
 	_sky.setWindSpeeds(_potentialField);
 	_sky.initialize(_plainTemperature, _plainPressure, _plainWindSpeed, _humidity);
+	_ground.setSize(_nx, _ny, 1);
+	_ground.setLambda(_lambda);
+	_ground.init(_mount, _rockLimit);
 }
 
 void System::evolve() {
 	_sky.evolve();
-	//draw();
+	_ground.evolve(_sky);
 }
 
 void System::draw(ostream& out) const {
@@ -89,5 +97,7 @@ void System::draw(ostream& out) const {
 		
 	<< _potentialField << endl
 		
-	<< _sky << endl;
+	<< _sky << endl
+	
+	<< _ground << endl;
 }
