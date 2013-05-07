@@ -8,11 +8,12 @@ int main() {
 	System monde;
 	monde.set_mount(move(montagne));
 	monde.init(false);
+	
 	for(int i(1); i <= 100; i++) {
 		monde.evolve();
 	}
 	
-	monde.draw(cout);
+	cout << monde;
 	
 	return 0;
 }

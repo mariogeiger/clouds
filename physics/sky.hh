@@ -53,6 +53,8 @@ public:
 	void initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity);
 	void setWindSpeeds(const PotentialField& pot);
 	
+	void rain(size_t i, size_t j, size_t k);
+	
 	void evolve();
 	void draw(std::ostream& out) const override;
 

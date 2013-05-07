@@ -27,18 +27,18 @@ void Ground::init(const Mount* mountain, double limit_alt) {
 		for(size_t j(0); j<sizej(); j++) {
 			curr_alt = mountain->alt(i,j);
 			if(curr_alt >= limit_alt) {
-				_d(i,j,0).set_type(1);
+				_d(i,j,0).set_type(GroundCell::rocky);
 				_d(i,j,0).set_vegetation(rocky());
 			} else {
 				u = u_param();
 				if(u < 1-sqrt(2*curr_alt/limit_alt - pow(curr_alt/limit_alt,2))) {
-					_d(i,j,0).set_type(3);
+					_d(i,j,0).set_type(GroundCell::fertile);
 					_d(i,j,0).set_vegetation(fertile());
 				} else if(u < 2-sqrt(2*curr_alt/limit_alt - pow(curr_alt/limit_alt,2))-sqrt(1-pow(curr_alt/limit_alt,2))) {
-					_d(i,j,0).set_type(1);
+					_d(i,j,0).set_type(GroundCell::rocky);
 					_d(i,j,0).set_vegetation(rocky());
 				} else {
-					_d(i,j,0).set_type(2);
+					_d(i,j,0).set_type(GroundCell::arid);
 					_d(i,j,0).set_vegetation(arid());
 				}
 			}
@@ -55,33 +55,36 @@ void Ground::evolve(Sky& sky) {
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
 			switch(at(i,j,0).get_type()) {
-				case 1 :
+				case GroundCell::rocky :
 					for(size_t k(0); k<sky.sizek(); k++) {
-						if(sky.at(i,j,k).liquidState() > 1.) {
-							tmp(i,j,0).set_vegetation(_d(i,j,0).get_vegetation() + 0.005);				//! La pluie devrait faire diminuer le taux d'humidité dans ce cube d'air... Une méthode pour ça ?
+						if(sky.at(i,j,k).liquidState() > 1.1) {
+							tmp(i,j,0).set_vegetation(_d(i,j,0).get_vegetation() + 0.005);
+							sky.rain(i,j,k);
 						}
 					}
 					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.01);
 				break;
-				case 2 :
+				case GroundCell::arid :
 					if(i == 0) sided-- ; else sidesTotal += _d(i-1,j,0).get_vegetation();
 					if(j == 0) sided-- ; else sidesTotal += _d(i,j-1,0).get_vegetation();
 					if(i == sizei()-1) sided-- ; else sidesTotal += _d(i+1,j,0).get_vegetation();
 					if(j == sizej()-1) sided-- ; else sidesTotal += _d(i,j+1,0).get_vegetation();
 					
 					for(size_t k(0); k<sky.sizek(); k++) {
-						if(sky.at(i,j,k).liquidState() > 1.) {
+						if(sky.at(i,j,k).liquidState() > 1.1) {
 							tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation() + 0.0075*(sidesTotal + tmp(i,j,0).get_vegetation())/(sided+1));
+							sky.rain(i,j,k);
 						}
 					}
 					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.005);
 					sided = 4;
 					sidesTotal = 0;
 				break;
-				case 3 :
+				case GroundCell::fertile :
 					for(size_t k(0); k<sky.sizek(); k++) {
-						if(sky.at(i,j,k).liquidState() > 1.) {
+						if(sky.at(i,j,k).liquidState() > 1.1) {
 							tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation() * 1.005);
+							sky.rain(i,j,k);
 						}
 					}
 					tmp(i,j,0).set_vegetation(tmp(i,j,0).get_vegetation()/1.001);
@@ -97,12 +100,13 @@ void Ground::draw(ostream& out) const {
 	out << "A ground; for each point, position (x,y), soil type and vegetation level :" << endl;
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
-			out << iToX(i) << " " << jToY(j) << " " << (at(i,j,0).get_type() == 1 ? "rocky" : (at(i,j,0).get_type() == 2 ? "arid" : "fertile")) << " " << at(i,j,0).get_vegetation() << endl;
+			out << iToX(i) << " " << jToY(j) << " " << (at(i,j,0).get_type() == GroundCell::rocky ? "rocky" : (at(i,j,0).get_type() == GroundCell::arid ? "arid" : "fertile")) << " " << at(i,j,0).get_vegetation() << endl;
 		}
+		out << endl;
 	}
 }
 
-GroundCell::GroundCell() : _type(3), _vegetation(0.) {}
+GroundCell::GroundCell() : _type(GroundCell::fertile), _vegetation(0.) {}
 
 void GroundCell::set_vegetation(double vege) {
 	if(vege <= 0.) _vegetation = 0.;
@@ -110,8 +114,6 @@ void GroundCell::set_vegetation(double vege) {
 	else _vegetation = vege;
 }
 
-void GroundCell::set_type(int t) {
-	if(t<=1) _type = 1;
-	else if(t>=3) _type = 3;
-	else _type = t;
+void GroundCell::set_type(GroundCell::Types t) {
+	_type = t;
 } 

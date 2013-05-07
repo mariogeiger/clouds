@@ -8,15 +8,17 @@
 
 class GroundCell {
 	public:
+		enum Types {rocky , arid, fertile};
+		
 		GroundCell();
 		
 		void set_vegetation(double vege);
 		double get_vegetation() const { return _vegetation; }
-		void set_type(int t);
-		int get_type() const { return _type; }
+		void set_type(Types t);
+		Types get_type() const { return _type; }
 		
 	private:
-		int _type; // in {1, 2, 3}; 1 means "rocky", 2 means "arid", 3 means "fertile".
+		Types _type;
 		double _vegetation;
 };
 

@@ -83,15 +83,16 @@ void System::evolve() {
 }
 
 void System::draw(ostream& out) const {
-	out << "\tParameters of the simulation :" << endl
-	<< "size of the world (x,y,z) :" << (_nx-1)*_lambda << " " << (_ny-1)*_lambda << " " << (_nz-1)*_lambda << " " << endl
+	out << endl << "\tParameters of the simulation :" << endl << endl
+	<< "size of the world (x,y,z) : " << (_nx-1)*_lambda << " " << (_ny-1)*_lambda << " " << (_nz-1)*_lambda << " " << endl
 	<< "world discretized in " << _nx << "x" << _ny << "x" << _nz << " cubes with a side of " << _lambda << endl
 	<< "plain wind speed : " << _plainWindSpeed << endl
 	<< "plain temperature : " << _plainTemperature << endl
 	<< "plain pressure : " << _plainPressure << endl
-	<< "humidity : " << _humidity << endl << endl
+	<< "humidity : " << _humidity << endl
+	<< "max altitude for non-rocky ground : " << _rockLimit << endl << endl << endl
 	
-	<< "\tThe system is composed of :" << endl
+	<< "\tThe system is composed of :" << endl << endl
 		
 	<< *_mount << endl
 		

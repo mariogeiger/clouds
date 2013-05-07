@@ -86,6 +86,12 @@ void Sky::setWindSpeeds(const PotentialField& pot)
 		_d(i,j,k).setWindSpeed(pot.wind_speed(i,j,k));
 }
 
+void Sky::rain(size_t i, size_t j, size_t k)
+{
+	_d(i,j,k)._humidity *= 0.95;
+	_d(i,j,k).update();
+}
+
 void Sky::evolve()
 {
 	for (size_t i = 0; i < sizei(); ++i) {
