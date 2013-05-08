@@ -54,7 +54,7 @@ void Ground::evolve(Sky& sky) {
 	
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
-			switch(at(i,j,0).get_type()) {
+			switch(at(i,j).get_type()) {
 				case GroundCell::rocky :
 					for(size_t k(0); k<sky.sizek(); k++) {
 						if(sky.at(i,j,k).liquidState() > 1.1) {
@@ -100,7 +100,7 @@ void Ground::draw(ostream& out) const {
 	out << "A ground; for each point, position (x,y), soil type and vegetation level :" << endl;
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
-			out << iToX(i) << " " << jToY(j) << " " << (at(i,j,0).get_type() == GroundCell::rocky ? "rocky" : (at(i,j,0).get_type() == GroundCell::arid ? "arid" : "fertile")) << " " << at(i,j,0).get_vegetation() << endl;
+			out << iToX(i) << " " << jToY(j) << " " << (at(i,j).get_type() == GroundCell::rocky ? "rocky" : (at(i,j).get_type() == GroundCell::arid ? "arid" : "fertile")) << " " << at(i,j).get_vegetation() << endl;
 		}
 		out << endl;
 	}
@@ -116,4 +116,8 @@ void GroundCell::set_vegetation(double vege) {
 
 void GroundCell::set_type(GroundCell::Types t) {
 	_type = t;
-} 
+}
+
+void GroundCell::plants_evolve() {
+	
+}

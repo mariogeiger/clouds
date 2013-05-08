@@ -143,9 +143,9 @@ void PotentialField::aff_all(ostream& out) const {
 			for(size_t k(0); k<_d.sizez(); k++) {
 				speed = wind_speed(i,j,k);
 				out << iToX(i) << " " << jToY(j) << " " << kToZ(k) << " "
-					 <<_d(i,j,k).potential().x() << " " << _d(i,j,k).potential().y() << " "
-					 << speed.x() << " " << speed.y() << " " << speed.z() << " "
-					 << speed.lengthSquared() << endl;
+					<< _d(i,j,k).potential().x() << " " << _d(i,j,k).potential().y() << " "
+					<< speed.x() << " " << speed.y() << " " << speed.z() << " "
+					<< speed.lengthSquared() << endl;
 			}
 			out << endl;
 		}
