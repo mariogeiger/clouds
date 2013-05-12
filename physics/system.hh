@@ -39,7 +39,7 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		void set_max_iter(const unsigned int maxIter);
 		
 		void init(bool verbal = false);
-		void evolve();
+		void evolve(double dt);
 		
 		void draw(std::ostream& out) const override;
 		

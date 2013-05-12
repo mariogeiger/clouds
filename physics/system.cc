@@ -77,8 +77,8 @@ void System::init(bool verbal) {
 	_ground.init(_mount, _rockLimit);
 }
 
-void System::evolve() {
-	_sky.evolve();
+void System::evolve(double dt) {
+	_sky.evolve(dt);
 	_ground.evolve(_sky);
 }
 

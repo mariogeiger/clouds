@@ -38,6 +38,8 @@ private:
 	double _vaporPressure;
 	double _liquidState; // > 1  => liquid
 	
+	double _traveltime;
+	
 	friend Sky;
 };
 
@@ -55,7 +57,7 @@ public:
 	
 	void rain(size_t i, size_t j, size_t k);
 	
-	void evolve();
+	void evolve(double dt);
 	void draw(std::ostream& out) const override;
 
 private:

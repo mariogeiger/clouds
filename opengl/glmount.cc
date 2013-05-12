@@ -23,9 +23,9 @@ uniform sampler2D tex1;
 uniform sampler2D tex2;
 void main (void)
 {
-	vec3 t0 = texture2D(tex0, p.xy / 5.0).rgb; // grass
-	vec3 t1 = texture2D(tex1, p.xy / 5.0).rgb; // rock
-	vec3 t2 = texture2D(tex2, p.xy / 5.0).rgb; // arid
+	vec3 t0 = texture2D(tex0, p.xy / 5.0).rgb; // rocky
+	vec3 t1 = texture2D(tex1, p.xy / 5.0).rgb; // arid
+	vec3 t2 = texture2D(tex2, p.xy / 5.0).rgb; // fertile
 	//float factor = smoothstep(6.0, 7.0, p.z);
 	//gl_FragColor = mix(t0, t1, factor);
 	gl_FragColor = vec4(gl_Color.r * t0 + gl_Color.g * t1 + gl_Color.b * t2, 1.0);
@@ -47,7 +47,7 @@ GLMount::~GLMount()
 	m_ibo.destroy();
 }
 
-void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
+void GLMount::init(const Mount& mount, const Ground& ground, float x, float y, int nx, int ny)
 {
 	m_prog.init();
 	m_prog.addVertexSourceCode(vsrc);
@@ -59,7 +59,7 @@ void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
 	// Texture 0
 	{
 		glBindTexture(GL_TEXTURE_2D, m_tex[0]);
-		wxMemoryInputStream input(grass_jpg, grass_jpg_size);
+		wxMemoryInputStream input(rock_jpg, rock_jpg_size);
 		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
@@ -67,7 +67,7 @@ void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
 	// Texture 1
 	{
 		glBindTexture(GL_TEXTURE_2D, m_tex[1]);
-		wxMemoryInputStream input(rock_jpg, rock_jpg_size);
+		wxMemoryInputStream input(arid_jpg, arid_jpg_size);
 		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
@@ -75,7 +75,7 @@ void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
 	// Texture 2
 	{
 		glBindTexture(GL_TEXTURE_2D, m_tex[2]);
-		wxMemoryInputStream input(arid_jpg, arid_jpg_size);
+		wxMemoryInputStream input(grass_jpg, grass_jpg_size);
 		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
@@ -89,11 +89,11 @@ void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
 	std::vector<float> vertices;
 	for (int i = 0; i <= nx; ++i) {
 	for (int j = 0; j <= ny; ++j) {
-		addVertex(vertices, mount, x + i - 0.5, y + j - 0.5);
+		addVertex(vertices, mount, ground, x + i - 0.5, y + j - 0.5);
 	}}
 	for (int i = 0; i < nx; ++i) {
 	for (int j = 0; j < ny; ++j) {
-		addVertex(vertices, mount, x + i, y + j);
+		addVertex(vertices, mount, ground, x + i, y + j);
 	}}
 	
 	GLuint mid = (nx + 1) * (ny + 1);
@@ -138,7 +138,7 @@ void GLMount::init(const Mount& mount, float x, float y, int nx, int ny)
 	m_count = indices.size();
 }
 
-void GLMount::addVertex(std::vector<float>& vs, const Mount& m, float x, float y)
+void GLMount::addVertex(std::vector<float>& vs, const Mount& m, const Ground& ground, float x, float y)
 {
 	float alt = m.alt(x, y);
 	// position
@@ -146,9 +146,57 @@ void GLMount::addVertex(std::vector<float>& vs, const Mount& m, float x, float y
 	vs.push_back(y);
 	vs.push_back(alt);
 	// color
-	vs.push_back(alt < 2.0 ? 1.0 : 0.0); // grass
-	vs.push_back(alt > 5.0 ? 1.0 : 0.0); // rock
-	vs.push_back(alt > 2.0 && alt < 5.0 ? 1.0 : 0.0); // arid
+	int fx = std::floor(x);
+	int cx = std::ceil(x);
+	int fy = std::floor(y);
+	int cy = std::ceil(y);
+	
+	if (fx < -1 || fy < -1 || cx > (int)ground.sizei() || cy > (int)ground.sizej()) {
+		vs.push_back(0.0); // rocky
+		vs.push_back(0.0); // arid
+		vs.push_back(1.0); // fertile
+		return;
+	}
+	
+	
+	if (fx < 0)
+		fx = cx = 0;
+	if (fy < 0)
+		fy = cy = 0;
+	
+	if (cx >= (int)ground.sizei())
+		cx = fx = ground.sizei() - 1;
+	if (cy >= (int)ground.sizej())
+		cy = fy = ground.sizej() - 1;
+	
+	// pas besoin d'interpolation
+	if (fx == cx && fy == cy) {
+		GroundCell::Types type = ground.at(cx, cy).get_type(); // rocky arid fertile
+		vs.push_back(type == GroundCell::rocky ? 1.0 : 0.0); // rocky
+		vs.push_back(type == GroundCell::arid ? 1.0 : 0.0); // arid
+		vs.push_back(type == GroundCell::fertile ? 1.0 : 0.0); // fertile
+		return;
+	}
+	
+	x -= fx; // in [0,1[
+	y -= fy; // in [0,1[
+
+	GroundCell::Types type;
+	type = ground.at(cx, cy).get_type();
+	Vec3f a(type == GroundCell::rocky ? 1.0 : 0.0, type == GroundCell::arid ? 1.0 : 0.0, type == GroundCell::fertile ? 1.0 : 0.0);
+	type = ground.at(fx, cy).get_type();
+	Vec3f b(type == GroundCell::rocky ? 1.0 : 0.0, type == GroundCell::arid ? 1.0 : 0.0, type == GroundCell::fertile ? 1.0 : 0.0);
+	type = ground.at(fx, fy).get_type();
+	Vec3f c(type == GroundCell::rocky ? 1.0 : 0.0, type == GroundCell::arid ? 1.0 : 0.0, type == GroundCell::fertile ? 1.0 : 0.0);
+	type = ground.at(cx, fy).get_type();
+	Vec3f d(type == GroundCell::rocky ? 1.0 : 0.0, type == GroundCell::arid ? 1.0 : 0.0, type == GroundCell::fertile ? 1.0 : 0.0);
+	Vec3f f = (1.0-x)*(1.0-y) * a
+	        +    x   *(1.0-y) * b
+	        +    x   *   y    * c
+	        + (1.0-x)*   y    * d;
+	vs.push_back(f.x()); // rocky
+	vs.push_back(f.y()); // arid
+	vs.push_back(f.z()); // fertile
 }
 
 #define BUFFER_OFFSET(i) ((char*)NULL + (i))
@@ -157,6 +205,7 @@ void GLMount::draw()
 	glPushAttrib(GL_ENABLE_BIT);
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_CULL_FACE);
+	glDisable(GL_BLEND);
 
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, m_tex[0]);

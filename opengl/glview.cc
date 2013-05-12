@@ -5,10 +5,12 @@
 #include <chrono>
 using namespace std;
 
-int GLView::TIMER_ID(12);
+int GLView::TIMER1_ID(12);
+int GLView::TIMER2_ID(13);
 
 BEGIN_EVENT_TABLE(GLView, wxGLCanvas)
-EVT_TIMER(TIMER_ID, GLView::timerElapsed)
+EVT_TIMER(TIMER1_ID, GLView::timer1Elapsed)
+EVT_TIMER(TIMER2_ID, GLView::timer2Elapsed)
 EVT_MOTION(GLView::mouseMoved)
 EVT_SIZE(GLView::resized)
 EVT_KEY_DOWN(GLView::keyPressed)
@@ -20,7 +22,8 @@ GLView::GLView(System* system, wxFrame* parent, int* args)
 	: wxGLCanvas(parent, wxID_ANY, args, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE)
 	, m_system(system)
 	, m_context(nullptr)
-	, m_timer(new wxTimer(this, TIMER_ID))
+	, m_timer1(new wxTimer(this, TIMER1_ID))
+	, m_timer2(new wxTimer(this, TIMER2_ID))
 	, m_pressed(0x0)
 {
 	m_viewMatrix = Matrix4::rotate(-90.0, 1.0, 0.0, 0.0) * m_viewMatrix;
@@ -72,11 +75,12 @@ void GLView::initGL()
 	m_skybox.loadTexture(4, oasisday_front_jpg_size, oasisday_front_jpg);
 	m_skybox.loadTexture(5, oasisday_back_jpg_size, oasisday_back_jpg);
 
-	m_mount.init(m_system->mount(), -m_system->nx() / 2.0, -m_system->ny() / 2.0, 2.0 * m_system->nx(), 2.0 * m_system->ny());
+	m_mount.init(m_system->mount(), m_system->ground(), -m_system->nx() / 2.0, -m_system->ny() / 2.0, 2.0 * m_system->nx(), 2.0 * m_system->ny());
 
 	wxSizeEvent evt;
 	resized(evt);
-	m_timer->Start(20);
+	m_timer1->Start(20);
+	m_timer2->Start(100);
 	cout << "ok" << endl;
 }
 	
@@ -115,33 +119,42 @@ void GLView::render(wxPaintEvent& )
 	t1 = std::chrono::steady_clock::now();
 	m_skybox.draw();
 	t2 = std::chrono::steady_clock::now();
-	std::cout << "skybox: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
+	//std::cout << "skybox: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 	glPopMatrix();
 
 	t1 = std::chrono::steady_clock::now();
 	m_mount.draw();
 	t2 = std::chrono::steady_clock::now();
-	std::cout << "mount: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
+	//std::cout << "mount: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
+
+	// vegetation
+/*	for i
+		const Plant &pl = ground.plant(i);
+		glTranslate(pl.pos, system.mount.alt(x,y));
+		switch (pl.type) {
+		m_plant_sapin.draw();
+		m_plant_herbe.draw();
+	}*/
 
 	t1 = std::chrono::steady_clock::now();
 	if (m_volumic.layerCount() == 0)
-		m_bill.draw(m_viewMatrix);
+		m_bill.draw();
 	else
 		m_volumic.draw();
 	t2 = std::chrono::steady_clock::now();
-	std::cout << "clouds: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
+	//std::cout << "clouds: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 
 	glFlush();
 	SwapBuffers();
 }
 
 // EVENTS
-void GLView::timerElapsed(wxTimerEvent& event)
+void GLView::timer1Elapsed(wxTimerEvent& event)
 {
 	if (!m_pressed) return;
 	
 	float speed = 1.0 / 40.0 * event.GetInterval();
-	std::cout << speed << std::endl;
+	//std::cout << speed << std::endl;
 
 	if (m_pressed & (uint)Key::A)
 		m_viewMatrix = Matrix4::translate(speed, 0.0, 0.0) * m_viewMatrix;
@@ -160,6 +173,14 @@ void GLView::timerElapsed(wxTimerEvent& event)
 	if (m_pressed & (uint)Key::E)
 		m_viewMatrix = Matrix4::rotate(speed * 5.0, 0.0, 0.0, 1.0) * m_viewMatrix;
 
+	Refresh(false);
+}
+
+void GLView::timer2Elapsed(wxTimerEvent& event)
+{
+	double dt = 0.01 * (double)event.GetInterval() / 1000.0;
+	m_system->evolve(dt);
+	loadSky();
 	Refresh(false);
 }
 
@@ -214,7 +235,7 @@ void GLView::keyPressed(wxKeyEvent& event)
 		m_pressed |= (uint)Key::F;
 		break;
 	case ' ':
-		m_system->evolve();
+		m_system->evolve(0.05);
 		loadSky();
 		Refresh(false);
 		break;
@@ -224,9 +245,11 @@ void GLView::keyPressed(wxKeyEvent& event)
 		Refresh(false);
 		break;
 	case 'K':
-		m_volumic.setLayerCount(m_volumic.layerCount() - 1);
-		cout << "the layer count was reduced : " << m_volumic.layerCount() << endl;
-		Refresh(false);
+		if (m_volumic.layerCount() > 1) {
+			m_volumic.setLayerCount(m_volumic.layerCount() - 1);
+			cout << "the layer count was reduced : " << m_volumic.layerCount() << endl;
+			Refresh(false);
+		}
 		break;
 	}
 

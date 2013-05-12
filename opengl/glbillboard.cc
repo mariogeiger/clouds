@@ -34,16 +34,6 @@ GLBillBoard::GLBillBoard(const GLBillBoard& other) :
 {
 }
 
-struct Compare {
-	bool operator ()(const GLBillBoard& l, const GLBillBoard& r) const
-	{
-		return
-			mat(2,0) * l.cx() + mat(2,1) * l.cy() + mat(2,2) * l.cz() /*+ mat(2,3)*/ <
-			mat(2,0) * r.cx() + mat(2,1) * r.cy() + mat(2,2) * r.cz() /*+ mat(2,3)*/;
-	}
-	Matrix4 mat;
-};
-
 GLBillBoards::GLBillBoards()
 {
 }
@@ -77,22 +67,20 @@ void GLBillBoards::init(float width, float height)
 	}
 }
 
-void GLBillBoards::draw(const Matrix4& view)
+void GLBillBoards::draw()
 {
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	//glBlendFunc(GL_SRC_ALPHA, GL_DST_ALPHA);
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_TEXTURE_2D);
-
-	Compare comp;
-	comp.mat = view;
-	std::sort(m_billboards.begin(), m_billboards.end(), comp);
 	
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, m_tex0);
 
 	m_program.bind();
+	glDepthMask(GL_FALSE);
 	for (size_t i = 0; i < m_billboards.size(); ++i) {
 		m_program.setUniformValue(m_centerLocation, m_billboards[i].cx(), m_billboards[i].cy(), m_billboards[i].cz());
 		m_program.setUniformValue(m_opacityLocation, m_billboards[i].m_opacity);
@@ -111,6 +99,7 @@ void GLBillBoards::draw(const Matrix4& view)
 		glVertex3f(-m_width, m_height, 0.);
 		glEnd();
 	}
+	glDepthMask(GL_TRUE);
 	m_program.release();
 }
 

@@ -30,7 +30,7 @@ public:
 	~GLBillBoards();
 
 	void init(float width, float height);
-	void draw(const Matrix4& view);
+	void draw();
 	
 	void clear();
 	void addBillBoard(const GLBillBoard& bb);

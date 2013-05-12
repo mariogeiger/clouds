@@ -25,7 +25,8 @@ public:
 	void resized(wxSizeEvent& evt);
 	void render(wxPaintEvent& evt);
 
-	void timerElapsed(wxTimerEvent& event);
+	void timer1Elapsed(wxTimerEvent& event);
+	void timer2Elapsed(wxTimerEvent& event);
 	void mouseMoved(wxMouseEvent& event);
 	void keyPressed(wxKeyEvent& event);
 	void keyReleased(wxKeyEvent& event);
@@ -43,8 +44,10 @@ private:
 	GLSkybox m_skybox;
 	GLMount m_mount;
 	
-	wxTimer* m_timer;
-	static int TIMER_ID;
+	wxTimer* m_timer1;
+	wxTimer* m_timer2;
+	static int TIMER1_ID;
+	static int TIMER2_ID;
 	
 	// view control
 	Matrix4 m_viewMatrix;

@@ -10,7 +10,7 @@ int main() {
 	monde.init(false);
 	
 	for(int i(1); i <= 100; i++) {
-		monde.evolve();
+		monde.evolve(1.0);
 	}
 	
 	cout << monde;
