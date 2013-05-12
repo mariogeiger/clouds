@@ -12,6 +12,7 @@
 #include "glbillboard.hh"
 #include "glskybox.hh"
 #include "glmount.hh"
+#include "glplant.hh"
 #include "matrix4.hh"
 #include "system.hh"
 
@@ -43,6 +44,7 @@ private:
 	GLBillBoards m_bill;
 	GLSkybox m_skybox;
 	GLMount m_mount;
+	GLPlant m_plant;
 	
 	wxTimer* m_timer1;
 	wxTimer* m_timer2;

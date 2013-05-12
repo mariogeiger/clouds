@@ -1,6 +1,7 @@
 #include "glview.hh"
 #include "sky30.hh"
 #include "oasisday.hh"
+#include "vegtex.hh"
 #include <iostream>
 #include <chrono>
 using namespace std;
@@ -77,6 +78,8 @@ void GLView::initGL()
 
 	m_mount.init(m_system->mount(), m_system->ground(), -m_system->nx() / 2.0, -m_system->ny() / 2.0, 2.0 * m_system->nx(), 2.0 * m_system->ny());
 
+	m_plant.init(lime_png_size, lime_png, 1.0, 1.3);	
+
 	wxSizeEvent evt;
 	resized(evt);
 	m_timer1->Start(20);
@@ -135,6 +138,11 @@ void GLView::render(wxPaintEvent& )
 		m_plant_sapin.draw();
 		m_plant_herbe.draw();
 	}*/
+	glPushMatrix();
+	glTranslatef(15.0, 15.0, m_system->mount().alt(15.0, 15.0));
+	glScalef(2.0, 2.0, 2.0);
+	m_plant.draw();
+	glPopMatrix();
 
 	t1 = std::chrono::steady_clock::now();
 	if (m_volumic.layerCount() == 0)

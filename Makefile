@@ -31,7 +31,7 @@ test_wind: test_wind.o potential.o mountsimple.o progressbar.o
 
 test_sky: test_sky.o sky.o potential.o mountsimple.o progressbar.o
 
-test_gl: test_gl.o glview.o glvolumic.o glshader.o matrix4.o glskybox.o gltexture.o texground.o sky30.o mountsimple.o mountrange.o mountraw.o glbuffer.o glmount.o system.o parser.o xml.o sky.o potential.o progressbar.o oasisday.o glbillboard.o ground.o
+test_gl: test_gl.o glview.o glvolumic.o glshader.o matrix4.o glskybox.o gltexture.o texground.o sky30.o mountsimple.o mountrange.o mountraw.o glbuffer.o glmount.o system.o parser.o xml.o sky.o potential.o progressbar.o oasisday.o glbillboard.o ground.o vegtex.o glplant.o
 
 test_xml: test_xml.o xml.o
 
