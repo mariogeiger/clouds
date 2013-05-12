@@ -139,7 +139,7 @@ void GLView::render(wxPaintEvent& )
 		m_plant_herbe.draw();
 	}*/
 	glPushMatrix();
-	glTranslatef(15.0, 15.0, m_system->mount().alt(15.0, 15.0));
+	glTranslatef(20.0, 15.0, m_system->mount().alt(20.0, 15.0));
 	glScalef(2.0, 2.0, 2.0);
 	m_plant.draw();
 	glPopMatrix();

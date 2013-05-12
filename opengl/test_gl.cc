@@ -82,7 +82,7 @@ bool MyApp::OnCmdLineParsed(wxCmdLineParser& parser)
 			return false;
 		}
 	} else {
-		_layerCount = 5;
+		_layerCount = 0;
 	}
 
 	if (parser.Found(wxT("billboards")))
