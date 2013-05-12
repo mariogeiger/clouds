@@ -78,7 +78,7 @@ void GLView::initGL()
 
 	m_mount.init(m_system->mount(), m_system->ground(), -m_system->nx() / 2.0, -m_system->ny() / 2.0, 2.0 * m_system->nx(), 2.0 * m_system->ny());
 
-	m_plant.init(lime_png_size, lime_png, 1.0, 1.3);	
+	m_plant.init(bleech_png_size, bleech_png, bleech_top_png_size, bleech_top_png, 1.0, 1.3);	
 
 	wxSizeEvent evt;
 	resized(evt);
