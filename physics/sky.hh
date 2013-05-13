@@ -7,7 +7,7 @@
 #include "textdrawable.hh"
 
 class Sky;
-class CubeAir : public TextDrawable {
+class CubeAir : public TextDrawable { //!TODO AirCube
 public:
 	CubeAir();
 	void initialize(double z
