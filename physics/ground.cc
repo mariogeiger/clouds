@@ -117,7 +117,3 @@ void GroundCell::set_vegetation(double vege) {
 void GroundCell::set_type(GroundCell::Types t) {
 	_type = t;
 }
-
-void GroundCell::plants_evolve() {
-	
-}
