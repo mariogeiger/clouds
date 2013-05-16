@@ -3,21 +3,24 @@
 #include "gltexture.hh"	
 
 static const GLchar *vsrc = GLSL(120,
-varying float n;
+varying vec3 n;
+varying vec3 p;
 void main(void) 
 {
-	n = abs((gl_NormalMatrix * gl_Normal).z);
 	gl_TexCoord[0] = gl_MultiTexCoord0;
 	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
+	n = gl_NormalMatrix * gl_Normal;
+	p = gl_Position.xyz;
 }	
 );
 
 static const GLchar *fsrc = GLSL(120,
-varying float n;
+varying vec3 n;
+varying vec3 p;
 uniform sampler2D tex;
 void main(void)
 {
-	if (n < 0.2) discard;
+	//if (abs(dot(normalize(p), n)) < 0.2) discard;
 	vec4 tx = texture2D(tex, gl_TexCoord[0].st);
 	if (tx.a < 0.5) discard;
 	gl_FragColor = tx;
@@ -71,20 +74,20 @@ void GLPlant::draw()
 
 	m_program.bind();
 
-	glDepthMask(GL_FALSE);
+	//glDepthMask(GL_FALSE);
 	glBindTexture(GL_TEXTURE_2D, m_tex[0]);
 	render();
 	glBindTexture(GL_TEXTURE_2D, m_tex[1]);
 	render_top();
-	glDepthMask(GL_TRUE);
-	
+	//glDepthMask(GL_TRUE);
+	/*
 	glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
 	glBindTexture(GL_TEXTURE_2D, m_tex[0]);
 	render();
 	glBindTexture(GL_TEXTURE_2D, m_tex[1]);
 	render_top();
 	glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-	
+	*/
 	m_program.release();
 }
 
