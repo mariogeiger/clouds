@@ -49,6 +49,8 @@ test_ground: test_ground.o ground.o system.o potential.o sky.o mountsimple.o pro
 
 test_forest: ground.o forest.o sky.o potential.o progressbar.o
 
+test_random: test_random.o
+
 potential.dat: test_potential
 	./test_potential -mount > potential.dat
 

@@ -1,85 +1,150 @@
 #include "forest.hh"
-#include <random>
-#include <functional>
-using namespace std;
+#include <iterator>
+#include <cmath>
 
-void Forest::init(const Ground& ground) {
-	_plants = vector<Plant>();
+constexpr double linear_fit(double input, double input_min, double input_max, double output_min, double output_max)
+{
+	return (input - input_min) / (input_max - input_min) * (output_max - output_min) + output_min;
+}
+
+Species::Species(const Ground* ground) :
+	m_ground(ground)
+{
+}
+
+Species::~Species()
+{
+}
+
+bool Species::grow(Plant* plant, double dt, std::back_insert_iterator<std::list<Plant>> back_it) // dt donné en secondes
+{
+	// calculer les chances de survivre par seconde puis adapter avec dt
+	double alive = std::pow(probability_of_surviving(plant), dt);
 	
-	double t(0.1);
-	double x(0.0);
-	double y(0.0);
+	// lancer les dès
+	if (rdm::canonical() > alive)
+		return false;
 	
-	random_device rd;
-	unsigned int seed(rd());
-	default_random_engine generator(seed);
-	uniform_real_distribution<double> uniform(0,1);
-	auto u_param(bind(uniform,generator));
+	// faire grandir
+	plant->m_age += rate_of_growth(plant) * dt;
 	
-	for(size_t i(0); i<ground.sizei(); i++) {
-		for(size_t j(0); j<ground.sizej(); j++) {
-			while( i <= ground.at(i,j).get_vegetation() ) {
-				x = (u_param()-1./2.)*i;									// Carré centré en (i,j), donc dommaine [i-1/2 , i+1/2] x [j-1/2 , j+1/2]
-				y = (u_param()-1./2.)*j;
-				
-				_plants.push_back(new_tree(ground.at(i,j),u_param(),x,y));	// Plantation d'un arbre et de trois petites plants pour chaque 0.1 de végétation.
-				for(int k(1); k<=3; k++) {
-					_plants.push_back(new_herb(ground.at(i,j),x,y));
-				}
-				
-				t += 0.1;
-			}
-			t = 0.1;
+	// lancer des graines
+	if (plant->m_age >= 1.0 && plant->m_fertile) {
+		plant->m_fertile = false;
+		int n = number_of_seeds(plant);
+		for (int i = 0; i < n; ++i) {
+			Vec2 p = random_seed_throw(plant) + Vec2(plant->x(), plant->y());
+			back_it = Plant(plant->m_species, p.x(), p.y(), m_ground);
+		}
+	}
+	return true;
+}
+
+Beech::Beech(const Ground* ground) :
+	Species(ground),
+	m_radius_throw(5.0, 2.0),
+	m_angle_throw(0.0, 2.0 * M_PI)
+{
+}
+
+double Beech::probability_of_surviving(Plant* plant)
+{
+	// fit l'age de l'échelle [0,1] -> [0.5,1]
+	double fct = linear_fit(plant->age(), 0.0, 1.0, 0.5, 1.0);
+	// dans l'ordre : rocky , arid, fertile
+	return fct * dot(plant->soil(), Vec3d(0.8, 0.9, 0.95));
+}
+
+double Beech::rate_of_growth(Plant* plant)
+{
+	// une minute et un peu plus  1/60 -> 1/120
+	return 1.0 / 60.0 - plant->age() / 120.0;
+}
+
+int Beech::number_of_seeds(Plant* plant)
+{
+	// dans l'ordre : rocky , arid, fertile
+	return dot(plant->soil(), Vec3d(1, 2, 3));
+}
+
+Vec2 Beech::random_seed_throw(Plant* )
+{
+	return Vec2::polar(m_radius_throw(), m_angle_throw());
+}
+
+double Beech::initial_number()
+{
+	return 0.5;
+}
+
+double Beech::width() 
+{
+	return 1.0;
+}
+
+double Beech::height() 
+{
+	return 1.5;
+}
+
+Plant::Plant(Species* species, double x, double y, const Ground *m_ground) : 
+	m_species(species), 
+	m_age(0.0), 
+	m_x(x), 
+	m_y(y),
+	m_fertile(true)
+{
+	//!TODO: besoin du type sous forme de Vec3d
+//	m_soil = m_ground->type(m_x, m_y);
+}
+
+bool Plant::grow(double dt, std::back_insert_iterator<std::list<Plant>> back_it) 
+{
+	return m_species->grow(this, dt, back_it);
+}
+
+Forest::Forest(const Ground* ground) :
+	m_ground(ground)
+{
+	m_species.push_back(new Beech(ground));
+	//m_species.push_back(new Moss(ground));
+}
+
+Forest::~Forest()
+{
+	for (auto ptr : m_species) delete ptr;
+}
+
+void Forest::init() 
+{
+	rdm::Uniform w(0.0, m_ground->sizei() - 1.0);
+	rdm::Uniform h(0.0, m_ground->sizej() - 1.0);
+	
+	for (auto specy : m_species) {
+		int n = std::round(specy->initial_number() * m_ground->sizei() * m_ground->sizej());
+		for (;0 < n; --n) {
+			m_plants.push_back(Plant(specy, w(), h(), m_ground));
 		}
 	}
 }
 
-Plant Forest::new_tree(const GroundCell& soil, double u, double x, double y) const {
-	switch(soil.get_type()) {
-		case GroundCell::fertile :
-			if(u<0.75) return Plant(Plant::Plant_Types::oak, soil, x, y);
-			else if(u<0.9) return Plant(Plant::Plant_Types::beech, soil, x, y);
-			else return Plant(Plant::Plant_Types::fir, soil, x, y);
-		break;
-		case GroundCell::arid :
-			if(u<0.7) return Plant(Plant::Plant_Types::beech, soil, x, y);
-			else if(u<0.85) return Plant(Plant::Plant_Types::oak, soil, x, y);
-			else return Plant(Plant::Plant_Types::fir, soil, x, y);
-		break;
-		case GroundCell::rocky :
-			if(u<0.75) return Plant(Plant::Plant_Types::fir, soil, x, y);
-			else if(u<0.9) return Plant(Plant::Plant_Types::beech, soil, x, y);
-			else return Plant(Plant::Plant_Types::oak, soil, x, y);
-		break;
+void Forest::grow(double dt)
+{
+	std::back_insert_iterator<std::list<Plant>> back_it(m_plants);
+	for (auto it = m_plants.begin(); it != m_plants.end(); ) {
+		if (!it->grow(dt, back_it))
+			it = m_plants.erase(it);
+		else
+			++it;
 	}
-	return Plant(Plant::Plant_Types::oak, soil, x, y);
-}
-Plant Forest::new_herb(const GroundCell& soil, double x, double y) const {
-	switch(soil.get_type()) {
-		case GroundCell::fertile :
-			return Plant(Plant::Plant_Types::grass, soil, x, y);
-		break;
-		case GroundCell::arid :
-			return Plant(Plant::Plant_Types::bush, soil, x, y);
-		break;
-		case GroundCell::rocky :
-			return Plant(Plant::Plant_Types::moss, soil, x, y);
-		break;
-	}
-	return Plant(Plant::Plant_Types::bush, soil, x, y);
 }
 
-void Forest::grow() {
-	for(size_t i(0); i<_plants.size(); i++) { _plants[i].grow(); }
-}
-void Plant::grow() {
-	_age += 1;
-	switch(_species) {
-		case oak :
-			
-		break;
-	}
-	if(_size > 1) _size = 1;
+const std::vector<Species*>& Forest::species() const
+{
+	return m_species;
 }
 
-Plant::Plant(Plant::Plant_Types type, GroundCell& soil, double x, double y) : _species(type), _age(0.0), _size(0.0), _x(x), _y(y), _soil(soil) {}
+const std::list<Plant>& Forest::plants() const
+{
+	return m_plants;
+}

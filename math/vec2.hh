@@ -11,6 +11,8 @@ class Vec2 {
 		Vec2();
 		Vec2(const Vec2& other);
 		
+		inline static Vec2 polar(double rho, double theta = 0.0);
+		
 			//Méthodes "get"
 		inline double x() const { return _x; }
 		inline double y() const { return _y; }
@@ -50,6 +52,11 @@ class Vec2 {
 inline Vec2::Vec2(double x, double y) : _x(x), _y(y) {}
 inline Vec2::Vec2() : Vec2(0.0,0.0) {}
 inline Vec2::Vec2(const Vec2& other) : Vec2(other._x, other._y) {}
+
+inline Vec2 Vec2::polar(double rho, double theta)
+{
+	return rho * Vec2(std::cos(theta), std::sin(theta));
+}
 
 inline bool Vec2::operator==(const Vec2& other) const { return _x == other._x && _y == other._y; }
 inline bool Vec2::operator!=(const Vec2& other) const { return !(*this == other); }
