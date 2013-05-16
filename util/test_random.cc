@@ -14,7 +14,7 @@ int main()
 	
 	std::map<int, int> hist;
 	for(int n=0; n<10000; ++n) {
-		++hist[std::round(dis())];
+		++hist[std::round(rdm::normal(0,2))];
 	}
 	for(auto p : hist) {
 		std::cout << std::fixed << std::setprecision(1) << std::setw(2)

@@ -42,8 +42,6 @@ bool Species::grow(Plant* plant, double dt, std::back_insert_iterator<std::list<
 
 Beech::Beech(const Ground* ground) :
 	Species(ground),
-	m_radius_throw(5.0, 2.0),
-	m_angle_throw(0.0, 2.0 * M_PI)
 {
 }
 
@@ -69,7 +67,7 @@ int Beech::number_of_seeds(Plant* plant)
 
 Vec2 Beech::random_seed_throw(Plant* )
 {
-	return Vec2::polar(m_radius_throw(), m_angle_throw());
+	return Vec2::polar(rdm::normal(5.0, 2.0), rdm::uniform(0, 2.0 * M_PI));
 }
 
 double Beech::initial_number()

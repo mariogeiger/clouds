@@ -3,20 +3,20 @@
 #include "gltexture.hh"	
 
 static const GLchar *vsrc = GLSL(120,
-varying vec3 n;
-varying vec3 p;
+//varying vec3 n;
+//varying vec3 p;
 void main(void) 
 {
 	gl_TexCoord[0] = gl_MultiTexCoord0;
 	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
-	n = gl_NormalMatrix * gl_Normal;
-	p = gl_Position.xyz;
+	//n = gl_NormalMatrix * gl_Normal;
+	//p = gl_Position.xyz;
 }	
 );
 
 static const GLchar *fsrc = GLSL(120,
-varying vec3 n;
-varying vec3 p;
+//varying vec3 n;
+//varying vec3 p;
 uniform sampler2D tex;
 void main(void)
 {

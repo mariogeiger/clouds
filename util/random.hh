@@ -5,51 +5,37 @@
 
 namespace rdm {
 
-inline double canonical() // return a number in [0,1[
+// retourne un générateur de nombres aléatoires global
+inline std::default_random_engine& global_random_engine()
 {
-	static std::random_device rdev; // generate the seed
-	static std::default_random_engine e(rdev()); // random engine
-	return std::generate_canonical<double, 10>(e); // 10 bits of randomness
+	// crée un generateur de gaines en statique
+	static std::random_device rdev;
+	// crée un générateur de nombres aléatoires en statique
+	static std::default_random_engine eng(rdev()); 
+	return eng;
 }
 
-class Uniform // return a number in [a,b[
+// retourne un nombre entre 0 et 1 (non compris)
+inline double canonical()
 {
-public:
-	inline Uniform(double a, double b) : 
-		rdev(),
-		e(rdev()),
-		dis(a, b)
-	{
-	}
-	inline double operator() () 
-	{
-		return dis(e);
-	}
-	
-private:
-	std::random_device rdev; // generate the seed
-	std::default_random_engine e; // random engine
-	std::uniform_real_distribution<double> dis;
-};
+	return std::generate_canonical<double, 10>(global_random_engine()); // 10 bits of randomness
+}
 
-class Normal // u = mean, s = standard deviation
+// retourne un nombre entre a et b (non compris)
+inline double uniform(double a, double b)
 {
-public:
-	inline Normal(double u, double s) : 
-		rdev(),
-		e(rdev()),
-		dis(u, s)
-	{
-	}
-	inline double operator() () 
-	{
-		return dis(e);
-	}
-private:
-	std::random_device rdev; // generate the seed
-	std::default_random_engine e; // random engine
-	std::normal_distribution<double> dis;
-};
+	static std::uniform_real_distribution<> d{};
+	using parm_t = decltype(d)::param_type;
+	return d(global_random_engine(), parm_t{a, b});
+}
+
+// retourne un nombre distribué selon la loi normale centrée en u d'écart type s
+inline double normal(double u, double s)
+{
+	static std::normal_distribution<> d{};
+	using parm_t = decltype(d)::param_type;
+	return d(global_random_engine(), parm_t{u, s});
+}
 
 }
 

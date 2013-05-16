@@ -41,9 +41,6 @@ public:
 	double initial_number() override;
 	double width() override;
 	double height() override;
-private:
-	rdm::Normal m_radius_throw;
-	rdm::Uniform m_angle_throw;
 };
 
 class Plant 
