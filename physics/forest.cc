@@ -3,6 +3,8 @@
 #include <functional>
 using namespace std;
 
+Forest::Forest() : _plants(vector<Plant>()) {}
+
 void Forest::init(const Ground& ground) {
 	_plants = vector<Plant>();
 	
@@ -38,17 +40,17 @@ Plant Forest::new_tree(const GroundCell& soil, double u, double x, double y) con
 	switch(soil.get_type()) {
 		case GroundCell::fertile :
 			if(u<0.75) return Plant(Plant::Plant_Types::oak, soil, x, y);
-			else if(u<0.9) return Plant(Plant::Plant_Types::beech, soil, x, y);
+			else if(u<0.9) return Plant(Plant::Plant_Types::birch, soil, x, y);
 			else return Plant(Plant::Plant_Types::fir, soil, x, y);
 		break;
 		case GroundCell::arid :
-			if(u<0.7) return Plant(Plant::Plant_Types::beech, soil, x, y);
+			if(u<0.7) return Plant(Plant::Plant_Types::birch, soil, x, y);
 			else if(u<0.85) return Plant(Plant::Plant_Types::oak, soil, x, y);
 			else return Plant(Plant::Plant_Types::fir, soil, x, y);
 		break;
 		case GroundCell::rocky :
 			if(u<0.75) return Plant(Plant::Plant_Types::fir, soil, x, y);
-			else if(u<0.9) return Plant(Plant::Plant_Types::beech, soil, x, y);
+			else if(u<0.9) return Plant(Plant::Plant_Types::birch, soil, x, y);
 			else return Plant(Plant::Plant_Types::oak, soil, x, y);
 		break;
 	}
@@ -82,4 +84,4 @@ void Plant::grow() {
 	if(_size > 1) _size = 1;
 }
 
-Plant::Plant(Plant::Plant_Types type, GroundCell& soil, double x, double y) : _species(type), _age(0.0), _size(0.0), _x(x), _y(y), _soil(soil) {}
+Plant::Plant(Plant::Plant_Types type, const GroundCell& soil, double x, double y) : _species(type), _age(0.0), _size(0.0), _x(x), _y(y), _soil(soil) {}

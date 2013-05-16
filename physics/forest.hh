@@ -6,8 +6,8 @@
 
 class Plant {
 	public:
-		enum Plant_Types { oak /*! chêne */, beech /*! hêtre */, fir /*! sapin */, grass /*! herbe */, bush /*! buisson */, moss /*! mousse */}; //! Exotique n'est-ce-pas
-		Plant(Plant_Types type, GroundCell& soil, double x, double y);
+		enum Plant_Types { oak /*! chêne */, birch /*! bouleau */, fir /*! sapin */, grass /*! herbe */, bush /*! buisson */, moss /*! mousse */}; //! Exotique n'est-ce-pas
+		Plant(Plant_Types type, const GroundCell& soil, double x, double y);
 		
 		void grow();
 		
@@ -16,19 +16,19 @@ class Plant {
 		double size() const { return _size; }
 		double x() const { return _x; }
 		double y() const { return _y; }
-		GroundCell& soil() const { return _soil; }
+		const GroundCell& soil() const { return _soil; }
 	private:
 		Plant_Types _species;
 		double _age;
 		double _size; 		// in [0,1]
 		double _x;
 		double _y;
-		GroundCell& _soil;
+		const GroundCell& _soil;
 };
 
 class Forest {
 	public:
-		Forest(const Ground& ground);
+		Forest();
 		void init(const Ground& ground);
 		void grow();
 	private:
