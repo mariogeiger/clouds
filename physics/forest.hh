@@ -22,7 +22,7 @@ public:
 	virtual double rate_of_growth() = 0; // par seconde
 	virtual int number_of_seeds() = 0; // nombres de graines lachées
 	virtual Vec2 random_seed_throw() = 0; // lancé aléatoire, la plante et toujours en (0,0)
-	virtual double initial_number() = 0; // nombre initial de plantes par cases de terrain
+	virtual double initial_number() const = 0; // nombre initial de plantes par cases de terrain
 	virtual double width() const = 0;
 	virtual double height() const = 0;
 	virtual Plant* kid(double x, double y) const = 0; // crée un enfant à son image
@@ -49,10 +49,38 @@ public:
 	double rate_of_growth() override;
 	int number_of_seeds() override;
 	Vec2 random_seed_throw() override;
-	double initial_number() override;
+	double initial_number() const override;
 	double width() const override;
 	double height() const override;
 	Beech* kid(double x, double y) const override;
+};
+
+class Palm : public Plant
+{
+public:
+	Palm(const Forest* forest, double x, double y);
+	double probability_of_surviving() override;
+	double rate_of_growth() override;
+	int number_of_seeds() override;
+	Vec2 random_seed_throw() override;
+	double initial_number() const override;
+	double width() const override;
+	double height() const override;
+	Palm* kid(double x, double y) const override;
+};
+
+class Bush : public Plant
+{
+public:
+	Bush(const Forest* forest, double x, double y);
+	double probability_of_surviving() override;
+	double rate_of_growth() override;
+	int number_of_seeds() override;
+	Vec2 random_seed_throw() override;
+	double initial_number() const override;
+	double width() const override;
+	double height() const override;
+	Bush* kid(double x, double y) const override;
 };
 
 class Forest 
@@ -61,6 +89,7 @@ public:
 	Forest(const Ground* ground);
 	~Forest();
 	void init();
+	void populate(const Plant& seed);
 	void grow(double dt);
 	
 	inline const Ground* ground() const { return m_ground; }

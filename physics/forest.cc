@@ -7,6 +7,7 @@ constexpr double linear_fit(double input, double input_min, double input_max, do
 	return (input - input_min) / (input_max - input_min) * (output_max - output_min) + output_min;
 }
 
+///============ Plant ============
 Plant::Plant(const Forest* forest, double x, double y) :
 	m_x(x),
 	m_y(y),
@@ -46,6 +47,7 @@ bool Plant::grow(double dt, std::back_insert_iterator<std::list<Plant*>> back_it
 	return true;
 }
 
+///============ Beech ============
 Beech::Beech(const Forest* forest, double x, double y) :
 	Plant(forest, x, y)
 {
@@ -76,26 +78,93 @@ Vec2 Beech::random_seed_throw()
 	return Vec2::polar(rdm::normal(5.0, 2.0), rdm::uniform(0, 2.0 * M_PI));
 }
 
-double Beech::initial_number()
-{
-	return 0.5;
-}
-
-double Beech::width() const 
-{
-	return 1.0;
-}
-
-double Beech::height() const
-{
-	return 1.5;
-}
+double Beech::initial_number() const { return 0.5; }
+double Beech::width() const { return 1.0; }
+double Beech::height() const { return 1.5; }
 
 Beech* Beech::kid(double x, double y) const 
 {
 	return new Beech(m_forest, x, y);
 }
 
+///============ Palm ============
+Palm::Palm(const Forest* forest, double x, double y) :
+	Plant(forest, x, y)
+{
+}
+
+double Palm::probability_of_surviving()
+{
+	// dans l'ordre : rocky , arid, fertile
+	return dot(m_soil, Vec3d(0.95, 0.95, 0.90));
+}
+
+double Palm::rate_of_growth()
+{
+	// 30 secondes
+	return 1.0 / 30.0;
+}
+
+int Palm::number_of_seeds()
+{
+	// dans l'ordre : rocky , arid, fertile
+	return 5;
+}
+
+Vec2 Palm::random_seed_throw()
+{
+	return Vec2::polar(rdm::normal(2.0, 2.0), rdm::uniform(0, 2.0 * M_PI));
+}
+
+double Palm::initial_number() const { return 0.5; }
+double Palm::width() const { return 0.5; }
+double Palm::height() const { return 0.5; }
+
+Palm* Palm::kid(double x, double y) const 
+{
+	return new Palm(m_forest, x, y);
+}
+
+///============ Bush ============
+Bush::Bush(const Forest* forest, double x, double y) :
+	Plant(forest, x, y)
+{
+}
+
+double Bush::probability_of_surviving()
+{
+	// dans l'ordre : rocky , arid, fertile
+	return dot(m_soil, Vec3d(0.8, 0.9, 0.95));
+}
+
+double Bush::rate_of_growth()
+{
+	// pousse en une minute
+	return 1.0 / 60.0;
+}
+
+int Bush::number_of_seeds()
+{
+	// dans l'ordre : rocky , arid, fertile
+	return dot(m_soil, Vec3d(2, 4, 6));
+}
+
+Vec2 Bush::random_seed_throw()
+{
+	return Vec2::polar(rdm::normal(2.0, 3.0), rdm::uniform(0, 2.0 * M_PI));
+}
+
+double Bush::initial_number() const { return 0.5; }
+double Bush::width() const { return 1.0; }
+double Bush::height() const { return 1.5; }
+
+Bush* Bush::kid(double x, double y) const 
+{
+	return new Bush(m_forest, x, y);
+}
+
+
+///============ Forest ============
 Forest::Forest(const Ground* ground) :
 	m_ground(ground)
 {
@@ -108,12 +177,16 @@ Forest::~Forest()
 
 void Forest::init() 
 {
-	Beech beech(this, 0.0, 0.0);
-	
-	int n = std::round(beech.initial_number() * m_ground->sizei() * m_ground->sizej());
+	populate(Beech(this, 0.0, 0.0));
+	populate(Palm(this, 0.0, 0.0));
+}
+
+void Forest::populate(const Plant& seed)
+{
+	int n = std::round(seed.initial_number() * m_ground->sizei() * m_ground->sizej());
 	for (; n > 0; --n) {
-		m_plants.push_back(beech.kid(rdm::uniform(0.0, m_ground->sizei() - 1.0), 
-		                             rdm::uniform(0.0, m_ground->sizej() - 1.0)));
+		m_plants.push_back(seed.kid(rdm::uniform(0.0, m_ground->sizei() - 1.0), 
+								    rdm::uniform(0.0, m_ground->sizej() - 1.0)));
 	}
 }
 
