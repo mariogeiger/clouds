@@ -2,59 +2,80 @@
 #include <cmath>
 using namespace std;
 
-NormalDistribution::NormalDistribution(double m, double s)
-{
-	random_device rd;
-	unsigned int seed(rd());
-	
-	default_random_engine generator(seed);
-	_genrator = generator;
-	
-	normal_distribution<double> distrib(m,s);
-	_dist = distrib;
+GroundCell::GroundCell(Ground* soil) : _vegetation(0.), _soil(soil) {}
+
+// méthode pour changer la végétation; vérifie que le paramètre est dans le bon intervalle [0,1]
+void GroundCell::set_vegetation(float vege) {
+	if(vege <= 0.) _vegetation = 0;
+	else if(vege >= 1.) _vegetation = 1;
+	else _vegetation = vege;
 }
 
-float NormalDistribution run() const {
-	return _dist(_generator);
+RockyGround::RockyGround(Ground* soil) : GroundCell(soil) {}
+AridGround::AridGround(Ground* soil) : GroundCell(soil) {}
+FertileGround::FertileGround(Ground* soil) : GroundCell(soil) {}
+
+// initialisation du niveau de végétation
+void RockyGround::init_vegetation() {
+	set_vegetation(rdm::normal(0.3,0.01));
+}
+void AridGround::init_vegetation() {
+	set_vegetation(rdm::normal(0.5,0.03));
+}
+void FertileGround::init_vegetation() {
+	set_vegetation(rdm::normal(0.7,0.05));
 }
 
-GroundType::GroundType(double m, double s) : _normalDist(NormalDistribution(m,s)) {}
-
-float GroundType::init_vegetation() const {
-	return _dist.run();
+// évolution du niveau de végétation ; augmentation proportionnelle à la quantité de pluie
+void RockyGround::evolve_vegetation(double nb_rain, size_t i, size_t j) {
+	if(nb_rain > 0) set_vegetation(_vegetation + nb_rain*0.005);
+	else set_vegetation(_vegetation/1.01);
 }
-float Rocky::evolve_vegetation(double curr_veg, double nb_rain, size_t i, size_t j) const {
-	return _ground->at(x,y).get_vegetation() + nb_rain*0.005;
+void AridGround::evolve_vegetation(double nb_rain, size_t i, size_t j) {
+	if(nb_rain > 0) {
+		int sides(0);
+		double sum(0.);
+		
+		if(i > 0) { sides++; sum += _soil->at(i-1,j)->get_vegetation(); }
+		if(i+1 < _soil->sizei()) { sides++; sum += _soil->at(i+1,j)->get_vegetation(); }
+		if(j > 0) { sides++; sum += _soil->at(i,j-1)->get_vegetation(); }
+		if(j+1 < _soil->sizej()) { sides++; sum += _soil->at(i,j+1)->get_vegetation(); }
+		
+		set_vegetation(_vegetation + nb_rain*0.0075*(sum + _vegetation)/(sides+1));
+	} else { set_vegetation(_vegetation/1.005); }
 }
-float Arid::evolve_vegetation(double curr_veg, double nb_rain, size_t i, size_t j) const {
-	double sum(0.);
-	int sides(0);
-
-	if(i-1 >= 0) { sides += 1; sum += _ground->at(i-1,j).get_vegetation(); }
-	if(i+1 < _ground->sizei()) { sides += 1; sum += _ground->at(i+1,j).get_vegetation(); }
-	if(j-1 >= 0) { sides += 1; sum += _ground->at(i,j-1).get_vegetation(); }
-	if(j+1 < _ground->sizej()) { sides += 1; sum += _ground->at(i,j+1).get_vegetation(); }
-	
-	return _ground->at(i,j).get_vegetattion() + 0.075*nb_rain*(sum + _ground->at(i,j).get_vegetation())/(1+sides);
+void FertileGround::evolve_vegetation(double nb_rain, size_t i, size_t j) {
+	if(nb_rain > 0) set_vegetation(_vegetation*(1 + 0.005*nb_rain));
+	else  set_vegetation(_vegetation/1.001);
 }
-float Fertile::evolve_vegetation(double curr_veg, double nb_rain, size_t i, size_t j) const {
-	return _ground->at(i,j).get_vegetation()*(1 + 0.005*nb_rain);
-}
-
 
 Ground::Ground(size_t Nx, size_t Ny, double lambda) : WorldCube(Nx, Ny, 1, lambda) {}
 
 void Ground::init(const Mount* mountain, double limit_alt) {
-	
+	double u(0.);
+	double curr_alt(0.);
 	
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
-			
+			curr_alt = mountain->alt(i,j);
+			if(curr_alt >= limit_alt)
+				_d(i,j,0) = new RockyGround(this);
+			else {
+				u = rdm::canonical();
+				if(u < 1-sqrt(2*curr_alt/limit_alt - pow(curr_alt/limit_alt,2)))
+					_d(i,j,0) = new FertileGround(this);
+				else if(u < 2-sqrt(2*curr_alt/limit_alt - pow(curr_alt/limit_alt,2))-sqrt(1-pow(curr_alt/limit_alt,2)))
+					_d(i,j,0) = new RockyGround(this);
+				else
+					_d(i,j,0) = new AridGround(this);
+			}
+			at(i,j)->init_vegetation();
 		}
 	}
 }
-
 /*
+
+
 void Ground::init(const Mount* mountain, double limit_alt) {			//! Appelée par le constructeur ?
 	random_device rd;
 	unsigned int seed(rd());
@@ -155,11 +176,3 @@ void Ground::draw(ostream& out) const {
 	}
 }
 */
-
-GroundCell::GroundCell() : _type(nullptr), _vegetation(0.) {}
-
-void GroundCell::set_vegetation(float vege) {
-	if(vege <= 0.) _vegetation = 0.;
-	else if(vege >= 1.) _vegetation = 1.;
-	else _vegetation = vege;
-}
