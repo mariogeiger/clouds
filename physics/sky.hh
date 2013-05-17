@@ -7,9 +7,9 @@
 #include "textdrawable.hh"
 
 class Sky;
-class CubeAir : public TextDrawable { //!TODO AirCube
+class AirCube : public TextDrawable {
 public:
-	CubeAir();
+	AirCube();
 	void initialize(double z
 	              , double plainTemperature, double plainPressure
 	              , double bernouilliConstant);
@@ -43,7 +43,7 @@ private:
 	friend Sky;
 };
 
-class Sky : public WorldCube<CubeAir>, public TextDrawable {
+class Sky : public WorldCube<AirCube>, public TextDrawable {
 public:
 	Sky();
 	Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed);

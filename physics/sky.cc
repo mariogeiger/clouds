@@ -3,7 +3,7 @@
 #include <iostream>
 using namespace std;
 
-CubeAir::CubeAir() :
+AirCube::AirCube() :
 	_windSpeedSquared(0.0),
 	_enthalpy(0.0),
 	_temperature(0.0),
@@ -15,7 +15,7 @@ CubeAir::CubeAir() :
 {
 }
 
-void CubeAir::initialize(double z
+void AirCube::initialize(double z
 			            , double plainTemperature, double plainPressure
 			            , double bernouilliConstant)
 {
@@ -25,14 +25,14 @@ void CubeAir::initialize(double z
 	update();
 }
 
-void CubeAir::update()
+void AirCube::update()
 {
 	_partialPressure = _humidity * _pressure / (Physique::waterMolecularWeight / Physique::airMolecularWeight + _humidity);
 	_vaporPressure = Physique::pressureRef * exp(13.96 - 5208.0 / _temperature);
 	_liquidState = _partialPressure / _vaporPressure;
 }
 
-void CubeAir::draw(std::ostream& out) const
+void AirCube::draw(std::ostream& out) const
 {
 	out << _windSpeedSquared << ' '
 	    << _enthalpy << ' ' 
@@ -49,20 +49,20 @@ Sky::Sky() :
 }
 
 Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
-	WorldCube<CubeAir>(nx, ny, nz, lambda),
+	WorldCube<AirCube>(nx, ny, nz, lambda),
 	_bernouilliConstant(0.0)
 {
 	for (auto c : _d) c.setWindSpeed(Vec3d(1.0, 0.0, 0.0) * windSpeed);
 }
 
 Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda) :
-	WorldCube<CubeAir>(nx, ny, nz, lambda),
+	WorldCube<AirCube>(nx, ny, nz, lambda),
 	_bernouilliConstant(0.0)
 {
 }
 
 Sky::Sky(const PotentialField& pot) :
-	WorldCube<CubeAir>(pot.sizei(), pot.sizej(), pot.sizek(), pot.lambda())
+	WorldCube<AirCube>(pot.sizei(), pot.sizej(), pot.sizek(), pot.lambda())
 {
 	setWindSpeeds(pot);
 }
@@ -99,7 +99,7 @@ void Sky::evolve(double dt)
 	for (size_t i = 0; i < sizei(); ++i) {
 	for (size_t j = 0; j < sizej(); ++j) {
 	for (size_t k = 0; k < sizek(); ++k) {
-		CubeAir& c = _d(i,j,k);
+		AirCube& c = _d(i,j,k);
 		c._traveltime += dt;
 		if (c.windSpeed().lengthSquared() * c._traveltime * c._traveltime < 1.0)
 			continue;
@@ -113,7 +113,7 @@ void Sky::evolve(double dt)
 		if (ii == i && jj == j && kk == k) {
 			// avance pas
 		} else if (/*ii >= 0 &&*/ ii < sizei() && /*jj >= 0 &&*/ jj < sizej() && /*kk >= 0 &&*/ kk < sizek()) {
-			CubeAir& p = _d(ii,jj,kk);
+			AirCube& p = _d(ii,jj,kk);
 			// si C est nuageuse mais P ne l’est pas
 			if (c.liquidState() > 1.0 && p.liquidState() <= 1.0)
 				// diminuer l’humidité de C de 1.7%

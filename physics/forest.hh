@@ -9,61 +9,50 @@
 #include <list>
 #include <random>
 
-class Plant;
-class Forset;
+class Forest;
 
-class Species
+class Plant
 {
 public:
-	Species(const Ground* ground);
-	virtual ~Species();
-	bool grow(Plant* plant, double dt, std::back_insert_iterator<std::list<Plant>> back_it);
+	Plant(const Forest* forest, double x, double y);
+	virtual ~Plant();
+	bool grow(double dt, std::back_insert_iterator<std::list<Plant*>> back_it);
 	
-	virtual double probability_of_surviving(Plant* plant) = 0; // 0 = mort, 1 = vivant (toutes les secondes)
-	virtual double rate_of_growth(Plant* plant) = 0; // par seconde
-	virtual int number_of_seeds(Plant* plant) = 0; // nombres de graines lachées
-	virtual Vec2 random_seed_throw(Plant* plant) = 0; // lancé aléatoire, la plante et toujours en (0,0)
+	virtual double probability_of_surviving() = 0; // 0 = mort, 1 = vivant (toutes les secondes)
+	virtual double rate_of_growth() = 0; // par seconde
+	virtual int number_of_seeds() = 0; // nombres de graines lachées
+	virtual Vec2 random_seed_throw() = 0; // lancé aléatoire, la plante et toujours en (0,0)
 	virtual double initial_number() = 0; // nombre initial de plantes par cases de terrain
-	virtual double width() = 0;
-	virtual double height() = 0;
-protected:
-	const Ground *m_ground;
-};
+	virtual double width() const = 0;
+	virtual double height() const = 0;
+	virtual Plant* kid(double x, double y) const = 0; // crée un enfant à son image
 
-class Beech : public Species
-{
-public:
-	Beech(const Ground* ground);
-	double probability_of_surviving(Plant* plant) override;
-	double rate_of_growth(Plant* plant) override;
-	int number_of_seeds(Plant* plant) override;
-	Vec2 random_seed_throw(Plant* plant) override;
-	double initial_number() override;
-	double width() override;
-	double height() override;
-};
-
-class Plant 
-{
-public:
-	Plant(Species* species, double x, double y, const Ground *m_ground);
-	
-	bool grow(double dt, std::back_insert_iterator<std::list<Plant>> back_it); // return flase if die
-	
 	inline double age() const { return m_age; }
 	inline double size() const { return std::min(m_age, 1.0); }
 	inline double x() const { return m_x; }
 	inline double y() const { return m_y; }
 	inline Vec3d soil() const { return m_soil; }
-	const Species* specy() const { return m_species; }
-private:
-	Species* m_species;
-	double m_age;
+protected:
 	double m_x;
 	double m_y;
+	double m_age;
 	bool m_fertile;
+	const Forest *m_forest;
 	Vec3d m_soil;
-	friend Species;
+};
+
+class Beech : public Plant
+{
+public:
+	Beech(const Forest* forest, double x, double y);
+	double probability_of_surviving() override;
+	double rate_of_growth() override;
+	int number_of_seeds() override;
+	Vec2 random_seed_throw() override;
+	double initial_number() override;
+	double width() const override;
+	double height() const override;
+	Beech* kid(double x, double y) const override;
 };
 
 class Forest 
@@ -74,12 +63,11 @@ public:
 	void init();
 	void grow(double dt);
 	
-	const std::vector<Species*>& species() const;
-	const std::list<Plant>& plants() const;
+	inline const Ground* ground() const { return m_ground; }
+	inline const std::list<Plant*>& plants() const { return m_plants; }
 private:
-	std::vector<Species*> m_species;
-	std::list<Plant> m_plants;
-	const Ground *m_ground;
+	std::list<Plant*> m_plants;
+	const Ground* m_ground;
 };
 
 #endif

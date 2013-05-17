@@ -8,7 +8,7 @@ namespace rdm {
 // retourne un générateur de nombres aléatoires global
 inline std::default_random_engine& global_random_engine()
 {
-	// crée un generateur de gaines en statique
+	// crée un generateur de graines en statique
 	static std::random_device rdev;
 	// crée un générateur de nombres aléatoires en statique
 	static std::default_random_engine eng(rdev()); 
