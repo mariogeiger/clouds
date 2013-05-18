@@ -26,6 +26,7 @@ public:
 	virtual double width() const = 0;
 	virtual double height() const = 0;
 	virtual Plant* kid(double x, double y) const = 0; // crée un enfant à son image
+	virtual int id() const = 0; // pour distinguer les éspèces (textures)
 
 	inline double age() const { return m_age; }
 	inline double size() const { return std::min(m_age, 1.0); }
@@ -53,6 +54,7 @@ public:
 	double width() const override;
 	double height() const override;
 	Beech* kid(double x, double y) const override;
+	inline int id() const override { return 0; }
 };
 
 class Palm : public Plant
@@ -67,6 +69,7 @@ public:
 	double width() const override;
 	double height() const override;
 	Palm* kid(double x, double y) const override;
+	inline int id() const override { return 1; }
 };
 
 class Bush : public Plant
@@ -81,6 +84,7 @@ public:
 	double width() const override;
 	double height() const override;
 	Bush* kid(double x, double y) const override;
+	inline int id() const override { return 2; }
 };
 
 class Forest 

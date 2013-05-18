@@ -120,16 +120,11 @@ void GLMount::init(const Mount& mount, const Ground& ground, float x, float y, i
 		indices.push_back(id2);
 	}}
 	
-	m_vboRO.create();
-	m_vboRO.bind();
-	m_vboRO.allocate(vertices.data(), sizeof (float) * vertices.size());
-	m_vboRO.release();
-	
-	m_vboRW.create();
-	m_vboRW.bind();
-	//m_vboRW.allocate(
-	m_vboRW.release();
-	
+	m_vbo.create();
+	m_vbo.bind();
+	m_vbo.allocate(vertices.data(), sizeof (float) * vertices.size());
+	m_vbo.release();
+		
 	m_ibo.create();
 	m_ibo.bind();
 	m_ibo.allocate(indices.data(), sizeof (GLuint) * indices.size());
@@ -199,7 +194,6 @@ void GLMount::addVertex(std::vector<float>& vs, const Mount& m, const Ground& gr
 	vs.push_back(f.z()); // fertile
 }
 
-#define BUFFER_OFFSET(i) ((char*)NULL + (i))
 void GLMount::draw()
 {
 	glPushAttrib(GL_ENABLE_BIT);
@@ -220,14 +214,11 @@ void GLMount::draw()
 	glEnableClientState(GL_VERTEX_ARRAY);
 	glEnableClientState(GL_COLOR_ARRAY);
 
-	m_vboRO.bind();
+	m_vbo.bind();
 	glVertexPointer(3, GL_FLOAT, sizeof (float) * (3+3), 0);
 	glColorPointer( 3, GL_FLOAT, sizeof (float) * (3+3), BUFFER_OFFSET(sizeof (float) * 3));
-	m_vboRO.release();
-	
-	m_vboRW.bind();
-	m_vboRW.release();
-	
+	m_vbo.release();
+		
 	glDrawElements(GL_TRIANGLES, m_count, GL_UNSIGNED_INT, 0);
 	
 	glDisableClientState(GL_COLOR_ARRAY);

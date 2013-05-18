@@ -19,4 +19,6 @@ private:
 	GLenum m_target;
 };
 
+#define BUFFER_OFFSET(i) ((char*)NULL + (i))
+
 #endif

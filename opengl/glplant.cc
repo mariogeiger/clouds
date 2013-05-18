@@ -1,31 +1,23 @@
 #include "glplant.hh"
-#include <wx/mstream.h>
-#include "gltexture.hh"	
+#include <vector>
 
-static const GLchar *vsrc = GLSL(120,
-//varying vec3 n;
-//varying vec3 p;
-void main(void) 
-{
-	gl_TexCoord[0] = gl_MultiTexCoord0;
-	gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
-	//n = gl_NormalMatrix * gl_Normal;
-	//p = gl_Position.xyz;
-}	
-);
+//static const GLchar *vsrc = GLSL(120,
+//void main(void) 
+//{
+	//gl_TexCoord[0] = gl_MultiTexCoord0;
+	//gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
+//}	
+//);
 
-static const GLchar *fsrc = GLSL(120,
-//varying vec3 n;
-//varying vec3 p;
-uniform sampler2D tex;
-void main(void)
-{
-	//if (abs(dot(normalize(p), n)) < 0.2) discard;
-	vec4 tx = texture2D(tex, gl_TexCoord[0].st);
-	if (tx.a < 0.5) discard;
-	gl_FragColor = tx;
-}
-);
+//static const GLchar *fsrc = GLSL(120,
+//uniform sampler2D tex;
+//void main(void)
+//{
+	//vec4 tx = texture2D(tex, gl_TexCoord[0].st);
+	//if (tx.a < 0.5) discard;
+	//gl_FragColor = tx;
+//}
+//);
 
 GLPlant::GLPlant()
 {
@@ -33,101 +25,79 @@ GLPlant::GLPlant()
 
 GLPlant::~GLPlant()
 {
-	glDeleteTextures(2, m_tex);
 }
 
-void GLPlant::init(unsigned int size, const unsigned char *data, unsigned int size_top, const unsigned char *data_top, float width, float height)
+void GLPlant::init()
 {
-	m_program.init();
-	m_program.addVertexSourceCode(vsrc);
-	m_program.addFragmentSourceCode(fsrc);
-	m_program.link();
-	m_program.bind();
-	m_program.setUniformValue("tex", 0);
-	m_program.release();
-
-	glGenTextures(2, m_tex);
-	{
-		glBindTexture(GL_TEXTURE_2D, m_tex[0]);
-		wxMemoryInputStream input(data, size);
-		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap | GLTexture::InvertedY);
-	}
-	{
-		glBindTexture(GL_TEXTURE_2D, m_tex[1]);
-		wxMemoryInputStream input(data_top, size_top);
-		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap | GLTexture::InvertedY);
-	}
+	//m_program.init();
+	//m_program.addVertexSourceCode(vsrc);
+	//m_program.addFragmentSourceCode(fsrc);
+	//m_program.link();
+	//m_program.bind();
+	//m_program.setUniformValue("tex", 0);
+	//m_program.release();
+	static const float v[] = {
+		// 0-3
+		0.0, 0.0,   -1.0, 0.0, 0.0,
+		1.0, 0.0,    1.0, 0.0, 0.0,
+		1.0, 1.0,    1.0, 0.0, 2.0,
+		0.0, 1.0,   -1.0, 0.0, 2.0,
+		// 4-7
+		0.0, 0.0,    1.0, 0.0, 0.0,
+		1.0, 0.0,   -1.0, 0.0, 0.0,
+		1.0, 1.0,   -1.0, 0.0, 2.0,
+		0.0, 1.0,    1.0, 0.0, 2.0,
+		// 8-11
+		0.0, 0.0,    0.0, -1.0, 0.0,
+		1.0, 0.0,    0.0,  1.0, 0.0,
+		1.0, 1.0,    0.0,  1.0, 2.0,
+		0.0, 1.0,    0.0, -1.0, 2.0,
+		// 12-15
+		0.0, 0.0,    0.0,  1.0, 0.0,
+		1.0, 0.0,    0.0, -1.0, 0.0,
+		1.0, 1.0,    0.0, -1.0, 2.0,
+		0.0, 1.0,    0.0,  1.0, 2.0,
+		// 16-19
+		0.0, 0.0,   -1.0, -1.0, 1.0,
+		1.0, 0.0,    1.0, -1.0, 1.0,
+		1.0, 1.0,    1.0,  1.0, 1.0,
+		0.0, 1.0,   -1.0,  1.0, 1.0,
+	};
 	
-	m_width = width;
-	m_height = height;
+	m_vbo.create();
+	m_vbo.bind();
+	m_vbo.allocate(v, sizeof v);
+	m_vbo.release();
 }
 
-void GLPlant::draw()
+void GLPlant::draw(GLuint sideview, GLuint topview)
 {
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_TEXTURE_2D);
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glEnable(GL_ALPHA_TEST);
+	glAlphaFunc(GL_GREATER, 0.5f);
 
 	glActiveTexture(GL_TEXTURE0);
 
-	m_program.bind();
+	//m_program.bind();
+	glEnableClientState(GL_VERTEX_ARRAY);
+	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 
-	//glDepthMask(GL_FALSE);
-	glBindTexture(GL_TEXTURE_2D, m_tex[0]);
-	render();
-	glBindTexture(GL_TEXTURE_2D, m_tex[1]);
-	render_top();
-	//glDepthMask(GL_TRUE);
-	/*
-	glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
-	glBindTexture(GL_TEXTURE_2D, m_tex[0]);
-	render();
-	glBindTexture(GL_TEXTURE_2D, m_tex[1]);
-	render_top();
-	glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-	*/
-	m_program.release();
-}
+	m_vbo.bind();
+	glVertexPointer(  3, GL_FLOAT, sizeof (float) * (3+2), 0);
+	glClientActiveTexture(GL_TEXTURE0);
+	glTexCoordPointer(2, GL_FLOAT, sizeof (float) * (3+2), BUFFER_OFFSET(sizeof (float) * 3));
+	m_vbo.release();
 
-void GLPlant::render()
-{
-	glBegin(GL_QUADS);
-	glNormal3f(0.0, -1.0, 0.0);
-	glTexCoord2f(0.0, 0.0);	glVertex3f(-m_width, 0.0, 0.0);
-	glTexCoord2f(1.0, 0.0);	glVertex3f(m_width, 0.0, 0.0);
-	glTexCoord2f(1.0, 1.0);	glVertex3f(m_width, 0.0, 2.0*m_height);
-	glTexCoord2f(0.0, 1.0);	glVertex3f(-m_width, 0.0, 2.0*m_height);
+	glBindTexture(GL_TEXTURE_2D, sideview);
+	glDrawArrays(GL_QUADS, 0, 16);
+	glBindTexture(GL_TEXTURE_2D, topview);
+	glDrawArrays(GL_QUADS, 16, 4);
 
-	glNormal3f(0.0, 1.0, 0.0);
-	glTexCoord2f(1.0, 0.0);	glVertex3f(m_width, 0.0, 0.0);
-	glTexCoord2f(0.0, 0.0);	glVertex3f(-m_width, 0.0, 0.0);
-	glTexCoord2f(0.0, 1.0);	glVertex3f(-m_width, 0.0, 2.0*m_height);
-	glTexCoord2f(1.0, 1.0);	glVertex3f(m_width, 0.0, 2.0*m_height);
-
-
-	glNormal3f(-1.0, 0.0, 0.0);
-	glTexCoord2f(0.0, 0.0);	glVertex3f(0.0, -m_width, 0.0);
-	glTexCoord2f(1.0, 0.0);	glVertex3f(0.0, m_width, 0.0);
-	glTexCoord2f(1.0, 1.0);	glVertex3f(0.0, m_width, 2.0*m_height);
-	glTexCoord2f(0.0, 1.0);	glVertex3f(0.0, -m_width, 2.0*m_height);
-
-	glNormal3f(1.0, 0.0, 0.0);
-	glTexCoord2f(1.0, 0.0);	glVertex3f(0.0, m_width, 0.0);
-	glTexCoord2f(0.0, 0.0);	glVertex3f(0.0, -m_width, 0.0);
-	glTexCoord2f(0.0, 1.0);	glVertex3f(0.0, -m_width, 2.0*m_height);
-	glTexCoord2f(1.0, 1.0);	glVertex3f(0.0, m_width, 2.0*m_height);
-	glEnd();
-}
-
-void GLPlant::render_top()
-{
-	glBegin(GL_QUADS);
-	glNormal3f(0.0, 0.0, 1.0);
-	glTexCoord2f(0.0, 0.0);	glVertex3f(-m_width, -m_width, m_height);
-	glTexCoord2f(1.0, 0.0);	glVertex3f(m_width, -m_width, m_height);
-	glTexCoord2f(1.0, 1.0);	glVertex3f(m_width, m_width, m_height);
-	glTexCoord2f(0.0, 1.0);	glVertex3f(-m_width, m_width, m_height);
-	glEnd();
+	glDisableClientState(GL_VERTEX_ARRAY);
+	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+	//m_program.release();
 }
