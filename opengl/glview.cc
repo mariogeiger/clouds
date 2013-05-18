@@ -2,8 +2,10 @@
 #include "sky30.hh"
 #include "oasisday.hh"
 #include "vegtex.hh"
+#include "gltexture.hh"
 #include <iostream>
 #include <chrono>
+#include <wx/mstream.h>
 using namespace std;
 
 int GLView::TIMER1_ID(12);
@@ -33,6 +35,7 @@ GLView::GLView(System* system, wxFrame* parent, int* args)
 
 GLView::~GLView()
 {
+	glDeleteTextures(4, m_vegtex);
 	if (m_context)
 		delete m_context;
 }
@@ -78,7 +81,41 @@ void GLView::initGL()
 
 	m_mount.init(m_system->mount(), m_system->ground(), -m_system->nx() / 2.0, -m_system->ny() / 2.0, 2.0 * m_system->nx(), 2.0 * m_system->ny());
 
-	m_plant.init(bleech_png_size, bleech_png, bleech_top_png_size, bleech_top_png, 1.0, 1.3);	
+	m_plant.init();
+	
+	glGenTextures(4, m_vegtex); 
+	// Texture beech
+	{
+		glBindTexture(GL_TEXTURE_2D, m_vegtex[0]);
+		wxMemoryInputStream input(beech_png, beech_png_size);
+		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap | GLTexture::InvertedY);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
+	}
+	// Texture beech_top
+	{
+		glBindTexture(GL_TEXTURE_2D, m_vegtex[1]);
+		wxMemoryInputStream input(beech_top_png, beech_top_png_size);
+		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
+	}
+	// Texture palm
+	{
+		glBindTexture(GL_TEXTURE_2D, m_vegtex[2]);
+		wxMemoryInputStream input(palm_png, palm_png_size);
+		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap | GLTexture::InvertedY);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
+	}
+	// Texture palm_top
+	{
+		glBindTexture(GL_TEXTURE_2D, m_vegtex[3]);
+		wxMemoryInputStream input(palm_top_png, palm_top_png_size);
+		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
+	}
 
 	wxSizeEvent evt;
 	resized(evt);
@@ -131,18 +168,13 @@ void GLView::render(wxPaintEvent& )
 	//std::cout << "mount: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 
 	// vegetation
-/*	for i
-		const Plant &pl = ground.plant(i);
-		glTranslate(pl.pos, system.mount.alt(x,y));
-		switch (pl.type) {
-		m_plant_sapin.draw();
-		m_plant_herbe.draw();
-	}*/
-	glPushMatrix();
-	glTranslatef(20.0, 15.0, m_system->mount().alt(20.0, 15.0));
-	glScalef(2.0, 2.0, 2.0);
-	m_plant.draw();
-	glPopMatrix();
+	for (auto* p : m_system->forest().plants()) {
+		glPushMatrix();
+		glTranslatef(p->x(), p->y(), m_system->mount().alt(p->x(), p->y()));
+		glScalef(p->width() * p->size(), p->width() * p->size(), p->height() * p->size());
+		m_plant.draw(m_vegtex[2 * p->id()], m_vegtex[2 * p->id() + 1]);
+		glPopMatrix();
+	}
 
 	t1 = std::chrono::steady_clock::now();
 	if (m_volumic.layerCount() == 0)

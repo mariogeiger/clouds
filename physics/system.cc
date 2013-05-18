@@ -3,7 +3,7 @@
 #include <iostream>
 using namespace std;
 
-System::System() : _potentialField(0.0, 0.0, 0.0, 0.0), _sky(0.0, 0.0, 0.0, 0.0), _mount(nullptr), _ground(0.0,0.0,0.0),
+System::System() : _potentialField(0.0, 0.0, 0.0, 0.0), _sky(0.0, 0.0, 0.0, 0.0), _mount(nullptr), _ground(0.0,0.0,0.0), _forest(&_ground),
 				   _lambda(20./29.), _nx(30), _ny(30), _nz(30),
 				   _plainWindSpeed(20.0), _plainTemperature(284.5), _plainPressure(101325.0), _humidity(8e-3), _rockLimit(12.0),
 				   _epsilon(0.1), _precision(pow(20./29, 4)*1e-4), _maxIter(5000) {}
@@ -33,6 +33,11 @@ const Mount& System::mount() const
 const Ground& System::ground() const
 {
 	return _ground;
+}
+
+const Forest& System::forest() const
+{
+	return _forest;
 }
 
 int System::nx() const
@@ -75,11 +80,13 @@ void System::init(bool verbal) {
 	_ground.setSize(_nx, _ny, 1);
 	_ground.setLambda(_lambda);
 	_ground.init(_mount, _rockLimit);
+	_forest.init();
 }
 
 void System::evolve(double dt) {
 	_sky.evolve(dt);
 	_ground.evolve(_sky);
+	_forest.grow(dt);
 }
 
 void System::draw(ostream& out) const {

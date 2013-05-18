@@ -21,8 +21,16 @@ inline double canonical()
 	return std::generate_canonical<double, 10>(global_random_engine()); // 10 bits of randomness
 }
 
+// retourne un nombre entier dans l'intervale fermé [a,b]
+inline int uniformi(int a, int b)
+{
+	static std::uniform_int_distribution<> d{};
+	using parm_t = decltype(d)::param_type;
+	return d(global_random_engine(), parm_t{a, b});
+}
+
 // retourne un nombre entre a et b (non compris)
-inline double uniform(double a, double b)
+inline double uniformd(double a, double b)
 {
 	static std::uniform_real_distribution<> d{};
 	using parm_t = decltype(d)::param_type;

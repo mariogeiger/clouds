@@ -27,7 +27,7 @@ void FertileGround::init_vegetation() {
 }
 
 // évolution du niveau de végétation ; augmentation proportionnelle à la quantité de pluie
-void RockyGround::evolve_vegetation(double nb_rain, size_t i, size_t j) {
+void RockyGround::evolve_vegetation(double nb_rain, size_t , size_t ) {
 	if(nb_rain > 0) set_vegetation(_vegetation + nb_rain*0.005);
 	else set_vegetation(_vegetation/1.01);
 }
@@ -44,13 +44,14 @@ void AridGround::evolve_vegetation(double nb_rain, size_t i, size_t j) {
 		set_vegetation(_vegetation + nb_rain*0.0075*(sum + _vegetation)/(sides+1));
 	} else { set_vegetation(_vegetation/1.005); }
 }
-void FertileGround::evolve_vegetation(double nb_rain, size_t i, size_t j) {
+void FertileGround::evolve_vegetation(double nb_rain, size_t , size_t ) {
 	if(nb_rain > 0) set_vegetation(_vegetation*(1 + 0.005*nb_rain));
 	else  set_vegetation(_vegetation/1.001);
 }
 
 Ground::Ground(size_t Nx, size_t Ny, double lambda) : WorldCube(Nx, Ny, 1, lambda) {}
 
+// initialisation du sol (détermination des types de terrains et niveau de végétation initial)
 void Ground::init(const Mount* mountain, double limit_alt) {
 	double u(0.);
 	double curr_alt(0.);
@@ -73,6 +74,81 @@ void Ground::init(const Mount* mountain, double limit_alt) {
 		}
 	}
 }
+
+// évolution du niveau de végétation dans chaque cellule de terrain (selon la pluie);
+void Ground::evolve(Sky& sky) {
+	double rain(0.);
+	for(size_t i(0); i<sizei(); i++) {
+		for(size_t j(0); j<sizej(); j++) {
+			for(size_t k(0); k<sky.sizek(); k++) {
+				if(sky.at(i,j,k).liquidState() >= 1.1) {
+					rain += 1;
+					sky.rain(i,j,k);
+				}
+			}
+			at(i,j)->evolve_vegetation(rain, i, j);
+			rain = 0.;
+		}
+	}
+}
+
+// retourne un vecteur interpolé (rocky, arid, fertile)
+Vec3d Ground::soil(double i, double j) const
+{
+	// fi <= i <= ci
+	int fi = std::floor(i);
+	int ci = std::ceil(i);
+	// fj <= j <= cj
+	int fj = std::floor(j);
+	int cj = std::ceil(j);
+	
+	// si on sort du monde on retourne fertile (dans la plaine)
+	if (fi < -1 || fj < -1 || ci > (int)sizei() || cj > (int)sizej()) {
+		return Vec3d(0.0, 0.0, 1.0);
+	}
+	
+	// si on est sur le bord on interpole pas
+	if (fi < 0)
+		fi = ci = 0;
+	if (fj < 0)
+		fj = cj = 0;
+	
+	if (ci >= (int)sizei())
+		ci = fi = sizei() - 1;
+	if (cj >= (int)sizej())
+		cj = fj = sizej() - 1;
+	
+	// pas besoin d'interpolation
+	if (fi == ci && fj == cj) {
+		return at(ci, cj)->soil();
+	}
+	
+	i -= fi; // in [0,1[
+	j -= fj; // in [0,1[
+
+	Vec3d a = at(ci, cj)->soil();
+	Vec3d b = at(fi, cj)->soil();
+	Vec3d c = at(fi, fj)->soil();
+	Vec3d d = at(ci, fj)->soil();
+
+	return (1.0-i)*(1.0-j) * a
+	     +    i   *(1.0-j) * b
+	     +    i   *   j    * c
+	     + (1.0-i)*   j    * d;
+}
+
+// méthode d'affichage en mode texte
+void Ground::draw(ostream& out) const {
+	out << "A ground; for each point, position (x,y), soil type and vegetation level :" << endl;
+	for(size_t i(0); i<sizei(); i++) {
+		for(size_t j(0); j<sizej(); j++) {
+			out << iToX(i) << " " << jToY(j) << " " << at(i,j)->type_name() << " " << at(i,j)->get_vegetation() << endl;
+		}
+		out << endl;
+	}
+	out << endl;
+}
+
 /*
 
 

@@ -45,6 +45,7 @@ private:
 	GLSkybox m_skybox;
 	GLMount m_mount;
 	GLPlant m_plant;
+	GLuint m_vegtex[4]; // beech, beech_top, ...
 	
 	wxTimer* m_timer1;
 	wxTimer* m_timer2;

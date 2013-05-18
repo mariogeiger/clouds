@@ -19,7 +19,8 @@
 //}
 //);
 
-GLPlant::GLPlant()
+GLPlant::GLPlant() :
+	m_vbo(GL_ARRAY_BUFFER)
 {
 }
 
@@ -78,7 +79,7 @@ void GLPlant::draw(GLuint sideview, GLuint topview)
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glEnable(GL_ALPHA_TEST);
-	glAlphaFunc(GL_GREATER, 0.5f);
+	glAlphaFunc(GL_GREATER, 0.9f);
 
 	glActiveTexture(GL_TEXTURE0);
 
@@ -87,9 +88,9 @@ void GLPlant::draw(GLuint sideview, GLuint topview)
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 
 	m_vbo.bind();
-	glVertexPointer(  3, GL_FLOAT, sizeof (float) * (3+2), 0);
 	glClientActiveTexture(GL_TEXTURE0);
-	glTexCoordPointer(2, GL_FLOAT, sizeof (float) * (3+2), BUFFER_OFFSET(sizeof (float) * 3));
+	glTexCoordPointer(2, GL_FLOAT, sizeof (float) * (3+2), 0);
+	glVertexPointer(  3, GL_FLOAT, sizeof (float) * (3+2), BUFFER_OFFSET(sizeof (float) * 2));
 	m_vbo.release();
 
 	glBindTexture(GL_TEXTURE_2D, sideview);

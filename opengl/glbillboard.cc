@@ -75,6 +75,7 @@ void GLBillBoards::draw()
 	//glBlendFunc(GL_SRC_ALPHA, GL_DST_ALPHA);
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_TEXTURE_2D);
+	glDisable(GL_ALPHA_TEST);
 	
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, m_tex0);

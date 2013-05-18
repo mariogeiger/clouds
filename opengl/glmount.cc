@@ -33,17 +33,15 @@ void main (void)
 ); 
 
 GLMount::GLMount() :
-	m_vboRO(GL_ARRAY_BUFFER),
-	m_vboRW(GL_ARRAY_BUFFER),
+	m_vbo(GL_ARRAY_BUFFER),
 	m_ibo(GL_ELEMENT_ARRAY_BUFFER)
 {
 }
 
 GLMount::~GLMount()
 {
-	glDeleteTextures(2, m_tex);
-	m_vboRO.destroy();
-	m_vboRW.destroy();
+	glDeleteTextures(3, m_tex);
+	m_vbo.destroy();
 	m_ibo.destroy();
 }
 
@@ -141,57 +139,10 @@ void GLMount::addVertex(std::vector<float>& vs, const Mount& m, const Ground& gr
 	vs.push_back(y);
 	vs.push_back(alt);
 	// color
-	int fx = std::floor(x);
-	int cx = std::ceil(x);
-	int fy = std::floor(y);
-	int cy = std::ceil(y);
-	
-	if (fx < -1 || fy < -1 || cx > (int)ground.sizei() || cy > (int)ground.sizej()) {
-		vs.push_back(0.0); // rocky
-		vs.push_back(0.0); // arid
-		vs.push_back(1.0); // fertile
-		return;
-	}
-	
-	
-	if (fx < 0)
-		fx = cx = 0;
-	if (fy < 0)
-		fy = cy = 0;
-	
-	if (cx >= (int)ground.sizei())
-		cx = fx = ground.sizei() - 1;
-	if (cy >= (int)ground.sizej())
-		cy = fy = ground.sizej() - 1;
-	
-	// pas besoin d'interpolation
-	if (fx == cx && fy == cy) {
-		GroundCell::Types type = ground.at(cx, cy).get_type(); // rocky arid fertile
-		vs.push_back(type == GroundCell::rocky ? 1.0 : 0.0); // rocky
-		vs.push_back(type == GroundCell::arid ? 1.0 : 0.0); // arid
-		vs.push_back(type == GroundCell::fertile ? 1.0 : 0.0); // fertile
-		return;
-	}
-	
-	x -= fx; // in [0,1[
-	y -= fy; // in [0,1[
-
-	GroundCell::Types type;
-	type = ground.at(cx, cy).get_type();
-	Vec3f a(type == GroundCell::rocky ? 1.0 : 0.0, type == GroundCell::arid ? 1.0 : 0.0, type == GroundCell::fertile ? 1.0 : 0.0);
-	type = ground.at(fx, cy).get_type();
-	Vec3f b(type == GroundCell::rocky ? 1.0 : 0.0, type == GroundCell::arid ? 1.0 : 0.0, type == GroundCell::fertile ? 1.0 : 0.0);
-	type = ground.at(fx, fy).get_type();
-	Vec3f c(type == GroundCell::rocky ? 1.0 : 0.0, type == GroundCell::arid ? 1.0 : 0.0, type == GroundCell::fertile ? 1.0 : 0.0);
-	type = ground.at(cx, fy).get_type();
-	Vec3f d(type == GroundCell::rocky ? 1.0 : 0.0, type == GroundCell::arid ? 1.0 : 0.0, type == GroundCell::fertile ? 1.0 : 0.0);
-	Vec3f f = (1.0-x)*(1.0-y) * a
-	        +    x   *(1.0-y) * b
-	        +    x   *   y    * c
-	        + (1.0-x)*   y    * d;
-	vs.push_back(f.x()); // rocky
-	vs.push_back(f.y()); // arid
-	vs.push_back(f.z()); // fertile
+	Vec3d s = ground.soil(x, y);
+	vs.push_back(s.x()); // rocky
+	vs.push_back(s.y()); // arid
+	vs.push_back(s.z()); // fertile
 }
 
 void GLMount::draw()

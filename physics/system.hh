@@ -5,6 +5,7 @@
 #include "sky.hh"
 #include "mount.hh"
 #include "ground.hh"
+#include "forest.hh"
 #include "textdrawable.hh"
 #include <iostream>
 
@@ -21,6 +22,7 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		const Sky& sky() const;
 		const Mount& mount() const;
 		const Ground& ground() const;
+		const Forest& forest() const;
 		int nx() const;
 		int ny() const;
 		int nz() const;
@@ -51,6 +53,7 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		Mount* _mount;
 		
 		Ground _ground;
+		Forest _forest;
 		
 		double _lambda;
 		size_t _nx;

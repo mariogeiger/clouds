@@ -10,15 +10,16 @@ using namespace std;
 
 int main()
 {
-	rdm::Normal dis(5, 2);
-	
 	std::map<int, int> hist;
-	for(int n=0; n<10000; ++n) {
-		++hist[std::round(rdm::normal(0,2))];
+	for(int n=0; n<100000; ++n) {
+		int sum = 0;
+		for (int k=0; k<4; ++k)
+			sum += rdm::uniformi(1, 6);
+		++hist[sum];
 	}
 	for(auto p : hist) {
 		std::cout << std::fixed << std::setprecision(1) << std::setw(2)
-				  << p.first << ' ' << std::string(p.second/200, '*') << '\n';
+				  << p.first << ' ' << std::string(p.second/500, '*') << '\n';
 	}
 	return 0;
 }
