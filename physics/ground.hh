@@ -2,8 +2,10 @@
 #define __GROUND__
 
 #include <vector>
+#include <string>
 #include "worldcube.hh"
 #include "mount.hh"
+#include "sky.hh"
 #include "textdrawable.hh"
 #include "random.hh"
 
@@ -18,6 +20,7 @@ class GroundCell {														// classe abstraite, terrain générique
 		
 		virtual void init_vegetation() = 0;
 		virtual void evolve_vegetation(double nb_rain, size_t i, size_t j) = 0;
+		virtual std::string type_name() const = 0;
 	protected:
 		float _vegetation;		// dans [0,1]
 		Ground* _soil;
@@ -29,6 +32,7 @@ class RockyGround : public GroundCell {
 		
 		void init_vegetation() override;
 		void evolve_vegetation(double nb_rain, size_t i, size_t j) override;
+		std::string type_name() const override { return "rocky"; }
 };
 class AridGround : public GroundCell {
 	public:
@@ -36,6 +40,7 @@ class AridGround : public GroundCell {
 		
 		void init_vegetation() override;
 		void evolve_vegetation(double nb_rain, size_t i, size_t j) override;
+		std::string type_name() const override { return "arid"; }
 };
 class FertileGround : public GroundCell {
 	public:
@@ -43,6 +48,7 @@ class FertileGround : public GroundCell {
 		
 		void init_vegetation() override;
 		void evolve_vegetation(double nb_rain, size_t i, size_t j) override;
+		std::string type_name() const override { return "fertile"; }
 };
 
 class Ground : public WorldCube<GroundCell*>, public TextDrawable { //Used as 2D array only !
@@ -50,13 +56,11 @@ class Ground : public WorldCube<GroundCell*>, public TextDrawable { //Used as 2D
 		Ground(size_t Nx, size_t Ny, double lambda);
 		
 		void init(const Mount* mountain, double limit_alt);
+		void evolve(Sky& sky);
 		
 		GroundCell* at(size_t i, size_t j) const { return WorldCube::at(i,j,0); }
 		
-		
-		//!void draw(std::ostream& out) const;
-		//!void evolve(Sky& sky);
-		
+		void draw(std::ostream& out) const;
 		
 	private:
 };

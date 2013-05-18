@@ -51,6 +51,7 @@ void FertileGround::evolve_vegetation(double nb_rain, size_t i, size_t j) {
 
 Ground::Ground(size_t Nx, size_t Ny, double lambda) : WorldCube(Nx, Ny, 1, lambda) {}
 
+// initialisation du sol (détermination des types de terrains et niveau de végétation initial)
 void Ground::init(const Mount* mountain, double limit_alt) {
 	double u(0.);
 	double curr_alt(0.);
@@ -73,6 +74,36 @@ void Ground::init(const Mount* mountain, double limit_alt) {
 		}
 	}
 }
+
+// évolution du niveau de végétation dans chaque cellule de terrain (selon la pluie);
+void Ground::evolve(Sky& sky) {
+	double rain(0.);
+	for(size_t i(0); i<sizei(); i++) {
+		for(size_t j(0); j<sizej(); j++) {
+			for(size_t k(0); k<sky.sizek(); k++) {
+				if(sky.at(i,j,k).liquidState() >= 1.1) {
+					rain += 1;
+					sky.rain(i,j,k);
+				}
+			}
+			at(i,j)->evolve_vegetation(rain, i, j);
+			rain = 0.;
+		}
+	}
+}
+
+// méthode d'affichage en mode texte
+void Ground::draw(ostream& out) const {
+	out << "A ground; for each point, position (x,y), soil type and vegetation level :" << endl;
+	for(size_t i(0); i<sizei(); i++) {
+		for(size_t j(0); j<sizej(); j++) {
+			out << iToX(i) << " " << jToY(j) << " " << at(i,j)->type_name() << " " << at(i,j)->get_vegetation() << endl;
+		}
+		out << endl;
+	}
+	out << endl;
+}
+
 /*
 
 

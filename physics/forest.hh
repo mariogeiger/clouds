@@ -4,10 +4,12 @@
 #include "vec3.hh"
 #include "vec2.hh"
 #include "ground.hh"
+#include "textdrawable.hh"
 #include "random.hh"
 #include <vector>
 #include <list>
 #include <random>
+#include <string>
 
 class Forest;
 
@@ -32,6 +34,8 @@ public:
 	inline double x() const { return m_x; }
 	inline double y() const { return m_y; }
 	inline Vec3d soil() const { return m_soil; }
+	inline bool fertility() const { return m_fertile; }
+	virtual std::string species() const = 0;
 protected:
 	double m_x;
 	double m_y;
@@ -53,6 +57,7 @@ public:
 	double width() const override;
 	double height() const override;
 	Beech* kid(double x, double y) const override;
+	std::string species() const override { return "beech"; }
 };
 
 class Palm : public Plant
@@ -67,6 +72,7 @@ public:
 	double width() const override;
 	double height() const override;
 	Palm* kid(double x, double y) const override;
+	std::string species() const override { return "palm tree"; }
 };
 
 class Bush : public Plant
@@ -81,9 +87,10 @@ public:
 	double width() const override;
 	double height() const override;
 	Bush* kid(double x, double y) const override;
+	std::string species() const override { return "bush"; }
 };
 
-class Forest 
+class Forest : public TextDrawable
 {
 public:
 	Forest(const Ground* ground);
@@ -94,6 +101,8 @@ public:
 	
 	inline const Ground* ground() const { return m_ground; }
 	inline const std::list<Plant*>& plants() const { return m_plants; }
+	
+	void draw(std::ostream& out) const;
 private:
 	std::list<Plant*> m_plants;
 	const Ground* m_ground;
