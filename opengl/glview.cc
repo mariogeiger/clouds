@@ -119,8 +119,8 @@ void GLView::initGL()
 
 	wxSizeEvent evt;
 	resized(evt);
-	m_timer1->Start(20);
-	m_timer2->Start(100);
+	m_timer1->Start(40);
+	m_timer2->Start(150);
 	cout << "ok" << endl;
 }
 	
@@ -194,7 +194,6 @@ void GLView::timer1Elapsed(wxTimerEvent& event)
 	if (!m_pressed) return;
 	
 	float speed = 1.0 / 40.0 * event.GetInterval();
-	//std::cout << speed << std::endl;
 
 	if (m_pressed & (uint)Key::A)
 		m_viewMatrix = Matrix4::translate(speed, 0.0, 0.0) * m_viewMatrix;
@@ -218,7 +217,7 @@ void GLView::timer1Elapsed(wxTimerEvent& event)
 
 void GLView::timer2Elapsed(wxTimerEvent& event)
 {
-	double dt = 0.01 * (double)event.GetInterval() / 1000.0;
+	double dt = (double)event.GetInterval() / 1000.0;
 	m_system->evolve(dt);
 	loadSky();
 	Refresh(false);
@@ -285,7 +284,7 @@ void GLView::keyPressed(wxKeyEvent& event)
 		Refresh(false);
 		break;
 	case 'K':
-		if (m_volumic.layerCount() > 1) {
+		if (m_volumic.layerCount() > 0) {
 			m_volumic.setLayerCount(m_volumic.layerCount() - 1);
 			cout << "the layer count was reduced : " << m_volumic.layerCount() << endl;
 			Refresh(false);
@@ -351,19 +350,20 @@ void GLView::loadSky()
 	for (int i = 0; i < m_system->nx(); ++i) {
 	for (int j = 0; j < m_system->ny(); ++j) {
 	for (int k = 0; k < m_system->nz(); ++k) {
-		
-		GLuint voxel = 0x00FFFFFF; // ABGR
-		float alpha = step(m_system->sky().at(i, j, k).liquidState(), 1.0, 1.02);
-		voxel += int(0xFF000000 * alpha) & 0xFF000000;
-		
-		float wet = step(m_system->sky().at(i, j, k).liquidState(), 0.6, 2.0);
-		voxel -= int(0x000000FF * wet) & 0x000000FF;
-		voxel -= int(0x0000FF00 * wet) & 0x0000FF00;
-		voxel -= int(0x00FF0000 * wet) & 0x00FF0000;
-		m_volumic.setVoxel(i, j, k, voxel);
-
-		if (m_system->sky().at(i, j, k).liquidState() > 1.0) {
-			m_bill.addBillBoard(GLBillBoard(i, j, k, step(m_system->sky().at(i, j, k).liquidState(), 0.9, 1.02)));
+		if (m_volumic.layerCount() > 0) {
+			GLuint voxel = 0x00FFFFFF; // ABGR
+			float alpha = step(m_system->sky().at(i, j, k).liquidState(), 1.0, 1.02);
+			voxel += int(0xFF000000 * alpha) & 0xFF000000;
+			
+			float wet = step(m_system->sky().at(i, j, k).liquidState(), 0.6, 2.0);
+			voxel -= int(0x000000FF * wet) & 0x000000FF;
+			voxel -= int(0x0000FF00 * wet) & 0x0000FF00;
+			voxel -= int(0x00FF0000 * wet) & 0x00FF0000;
+			m_volumic.setVoxel(i, j, k, voxel);
+		} else {
+			if (m_system->sky().at(i, j, k).liquidState() > 1.0) {
+				m_bill.addBillBoard(GLBillBoard(i, j, k, step(m_system->sky().at(i, j, k).liquidState(), 0.9, 1.1)));
+			}
 		}
 	}}}
 }

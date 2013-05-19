@@ -96,6 +96,7 @@ void Sky::rain(size_t i, size_t j, size_t k)
 
 void Sky::evolve(double dt)
 {
+	dt /= 10.0; // sinon les nuages vont trop vite
 	for (size_t i = 0; i < sizei(); ++i) {
 	for (size_t j = 0; j < sizej(); ++j) {
 	for (size_t k = 0; k < sizek(); ++k) {

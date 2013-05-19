@@ -28,25 +28,25 @@ void FertileGround::init_vegetation() {
 
 // évolution du niveau de végétation ; augmentation proportionnelle à la quantité de pluie
 void RockyGround::evolve_vegetation(double nb_rain, size_t , size_t ) {
-	if(nb_rain > 0) set_vegetation(_vegetation + nb_rain*0.005);
-	else set_vegetation(_vegetation/1.01);
+	if(nb_rain > 0) _vegetation += nb_rain*0.005;
+	else _vegetation /= 1.01;
 }
 void AridGround::evolve_vegetation(double nb_rain, size_t i, size_t j) {
 	if(nb_rain > 0) {
 		int sides(0);
 		double sum(0.);
 		
-		if(i > 0) { sides++; sum += _soil->at(i-1,j)->get_vegetation(); }
-		if(i+1 < _soil->sizei()) { sides++; sum += _soil->at(i+1,j)->get_vegetation(); }
-		if(j > 0) { sides++; sum += _soil->at(i,j-1)->get_vegetation(); }
-		if(j+1 < _soil->sizej()) { sides++; sum += _soil->at(i,j+1)->get_vegetation(); }
+		if(i > 0) { sides++; sum += _soil->at(i-1,j).get_vegetation(); }
+		if(i+1 < _soil->sizei()) { sides++; sum += _soil->at(i+1,j).get_vegetation(); }
+		if(j > 0) { sides++; sum += _soil->at(i,j-1).get_vegetation(); }
+		if(j+1 < _soil->sizej()) { sides++; sum += _soil->at(i,j+1).get_vegetation(); }
 		
-		set_vegetation(_vegetation + nb_rain*0.0075*(sum + _vegetation)/(sides+1));
-	} else { set_vegetation(_vegetation/1.005); }
+		_vegetation += nb_rain*0.0075*(sum + _vegetation)/(sides+1);
+	} else { _vegetation /= 1.005; }
 }
 void FertileGround::evolve_vegetation(double nb_rain, size_t , size_t ) {
-	if(nb_rain > 0) set_vegetation(_vegetation*(1 + 0.005*nb_rain));
-	else  set_vegetation(_vegetation/1.001);
+	if(nb_rain > 0) _vegetation *= (1 + 0.005*nb_rain);
+	else  _vegetation /= 1.001;
 }
 
 Ground::Ground(size_t Nx, size_t Ny, double lambda) : WorldCube(Nx, Ny, 1, lambda) {}
@@ -70,7 +70,7 @@ void Ground::init(const Mount* mountain, double limit_alt) {
 				else
 					_d(i,j,0) = new AridGround(this);
 			}
-			at(i,j)->init_vegetation();
+			at(i,j).init_vegetation();
 		}
 	}
 }
@@ -86,7 +86,7 @@ void Ground::evolve(Sky& sky) {
 					sky.rain(i,j,k);
 				}
 			}
-			at(i,j)->evolve_vegetation(rain, i, j);
+			at(i,j).evolve_vegetation(rain, i, j);
 			rain = 0.;
 		}
 	}
@@ -120,16 +120,16 @@ Vec3d Ground::soil(double i, double j) const
 	
 	// pas besoin d'interpolation
 	if (fi == ci && fj == cj) {
-		return at(ci, cj)->soil();
+		return at(ci, cj).soil();
 	}
 	
 	i -= fi; // in [0,1[
 	j -= fj; // in [0,1[
 
-	Vec3d a = at(ci, cj)->soil();
-	Vec3d b = at(fi, cj)->soil();
-	Vec3d c = at(fi, fj)->soil();
-	Vec3d d = at(ci, fj)->soil();
+	Vec3d a = at(ci, cj).soil();
+	Vec3d b = at(fi, cj).soil();
+	Vec3d c = at(fi, fj).soil();
+	Vec3d d = at(ci, fj).soil();
 
 	return (1.0-i)*(1.0-j) * a
 	     +    i   *(1.0-j) * b
@@ -142,7 +142,7 @@ void Ground::draw(ostream& out) const {
 	out << "A ground; for each point, position (x,y), soil type and vegetation level :" << endl;
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
-			out << iToX(i) << " " << jToY(j) << " " << at(i,j)->type_name() << " " << at(i,j)->get_vegetation() << endl;
+			out << iToX(i) << " " << jToY(j) << " " << at(i,j).type_name() << " " << at(i,j).get_vegetation() << endl;
 		}
 		out << endl;
 	}
