@@ -85,7 +85,7 @@ void System::init(bool verbal) {
 
 void System::evolve(double dt) {
 	_sky.evolve(dt);
-	_ground.evolve(_sky);
+	_ground.evolve(_sky, dt);
 	_forest.grow(dt);
 }
 

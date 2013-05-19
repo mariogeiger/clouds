@@ -61,7 +61,7 @@ class Ground : public WorldCube<GroundCell*>, public TextDrawable { //Used as 2D
 		Ground(size_t Nx, size_t Ny, double lambda);
 		
 		void init(const Mount* mountain, double limit_alt);
-		void evolve(Sky& sky);
+		void evolve(Sky& sky, double dt);
 		
 		GroundCell& at(size_t i, size_t j) const { return *WorldCube::at(i,j,0); }
 		Vec3d soil(double i, double j) const;
