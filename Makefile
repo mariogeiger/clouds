@@ -13,7 +13,7 @@ all: $(TESTS)
 graphs: $(GRAPHS)
 
 clean:
-	rm -f *.o *.dat $(TESTS)
+	rm -f *.o *.dat $(TESTS) $(GRAPHS)
 
 test_vecteur2D: test_vecteur2D.o vecteur2D.o
 

@@ -109,7 +109,6 @@ void GLVolumic::draw()
 	glPushMatrix();
 	glLoadIdentity();
 	glScalef(1.0 / _data.sizex(), 1.0 / _data.sizey(), 1.0 / _data.sizez());
-	glMatrixMode(GL_MODELVIEW);
 
 	_program->bind();
 	m_vbo.bind();
@@ -125,6 +124,7 @@ void GLVolumic::draw()
 	_program->release();
 
 	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
 	//glPopAttrib();
 }
 

@@ -57,15 +57,15 @@ Beech::Beech(const Forest* forest, double x, double y) :
 double Beech::probability_of_surviving()
 {
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
-	double fct = linear_fit(m_age, 0.0, 1.0, 0.5, 1.0);
+	double fct = linear_fit(m_age, 0.0, 1.0, 0.95, 1.0);
 	// dans l'ordre : rocky , arid, fertile
-	return fct * dot(m_soil, Vec3d(0.01, 0.01, 0.02));
+	return fct * dot(m_soil, Vec3d(0.95, 0.95, 1.0));
 }
 
 double Beech::rate_of_growth()
 {
 	// une minute et un peu plus  1/60 -> 1/120
-	return rdm::uniformd(0.0, 100.0 / 10.0);
+	return rdm::uniformd(0.0, 1.0 / 10.0);
 }
 
 int Beech::number_of_seeds()
@@ -97,13 +97,13 @@ Palm::Palm(const Forest* forest, double x, double y) :
 double Palm::probability_of_surviving()
 {
 	// dans l'ordre : rocky , arid, fertile
-	return dot(m_soil, Vec3d(0.00001, 0.01, 0.00005));
+	return dot(m_soil, Vec3d(0.9, 0.95, 0.9));
 }
 
 double Palm::rate_of_growth()
 {
 	// 30 secondes
-	return rdm::uniformd(0.0, 100.0 / 5.0);
+	return rdm::uniformd(0.0, 1.0 / 5.0);
 }
 
 int Palm::number_of_seeds()
