@@ -13,4 +13,4 @@ LISTE DES CHOSES A FAIRE
 
 - nouvel attribut pour la balise <system> XML : l'altitude maximale pour les sols non rocheux.
 + faire méthode pluie() sur le ciel.
-- class plante. (GroundCell a conteneur de plantes)
++ class plante. (GroundCell a conteneur de plantes)

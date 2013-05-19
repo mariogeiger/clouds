@@ -1,5 +1,4 @@
 #include "forest.hh"
-#include <iostream>
 #include <iterator>
 #include <cmath>
 
@@ -16,7 +15,7 @@ Plant::Plant(const Forest* forest, double x, double y) :
 	m_fertile(true),
 	m_forest(forest)
 {
-	m_soil = m_forest->ground()->soil(m_x, m_y);
+	//m_soil = m_forest->ground()->type(m_x, m_y);
 }
 
 Plant::~Plant()
@@ -59,29 +58,29 @@ double Beech::probability_of_surviving()
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
 	double fct = linear_fit(m_age, 0.0, 1.0, 0.5, 1.0);
 	// dans l'ordre : rocky , arid, fertile
-	return fct * dot(m_soil, Vec3d(0.01, 0.01, 0.02));
+	return fct * dot(m_soil, Vec3d(0.8, 0.9, 0.95));
 }
 
 double Beech::rate_of_growth()
 {
 	// une minute et un peu plus  1/60 -> 1/120
-	return rdm::uniformd(0.0, 100.0 / 10.0);
+	return 1.0 / 60.0 - m_age / 120.0;
 }
 
 int Beech::number_of_seeds()
 {
 	// dans l'ordre : rocky , arid, fertile
-	return rdm::uniformi(0, std::round(dot(m_soil, Vec3d(1, 2, 3))));
+	return dot(m_soil, Vec3d(1, 2, 3));
 }
 
 Vec2 Beech::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(1.0, 1.0), rdm::uniformd(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::normal(5.0, 2.0), rdm::uniform(0, 2.0 * M_PI));
 }
 
-double Beech::initial_number() const { return 0.02; }
-double Beech::width() const { return 0.7; }
-double Beech::height() const { return 1.0; }
+double Beech::initial_number() const { return 0.5; }
+double Beech::width() const { return 1.0; }
+double Beech::height() const { return 1.5; }
 
 Beech* Beech::kid(double x, double y) const 
 {
@@ -97,29 +96,29 @@ Palm::Palm(const Forest* forest, double x, double y) :
 double Palm::probability_of_surviving()
 {
 	// dans l'ordre : rocky , arid, fertile
-	return dot(m_soil, Vec3d(0.00001, 0.01, 0.00005));
+	return dot(m_soil, Vec3d(0.95, 0.95, 0.90));
 }
 
 double Palm::rate_of_growth()
 {
 	// 30 secondes
-	return rdm::uniformd(0.0, 100.0 / 5.0);
+	return 1.0 / 30.0;
 }
 
 int Palm::number_of_seeds()
 {
 	// dans l'ordre : rocky , arid, fertile
-	return rdm::uniformi(0, dot(m_soil, Vec3d(3, 1, 5)));
+	return 5;
 }
 
 Vec2 Palm::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(4.0, 1.0), rdm::uniformd(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::normal(2.0, 2.0), rdm::uniform(0, 2.0 * M_PI));
 }
 
-double Palm::initial_number() const { return 0.01; }
-double Palm::width() const { return 0.4; }
-double Palm::height() const { return 0.4; }
+double Palm::initial_number() const { return 0.5; }
+double Palm::width() const { return 0.5; }
+double Palm::height() const { return 0.5; }
 
 Palm* Palm::kid(double x, double y) const 
 {
@@ -141,7 +140,7 @@ double Bush::probability_of_surviving()
 double Bush::rate_of_growth()
 {
 	// pousse en une minute
-	return 100.0 / 60.0;
+	return 1.0 / 60.0;
 }
 
 int Bush::number_of_seeds()
@@ -152,10 +151,10 @@ int Bush::number_of_seeds()
 
 Vec2 Bush::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(2.0, 3.0), rdm::uniformd(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::normal(2.0, 3.0), rdm::uniform(0, 2.0 * M_PI));
 }
 
-double Bush::initial_number() const { return 0.1; }
+double Bush::initial_number() const { return 0.5; }
 double Bush::width() const { return 1.0; }
 double Bush::height() const { return 1.5; }
 
@@ -186,14 +185,13 @@ void Forest::populate(const Plant& seed)
 {
 	int n = std::round(seed.initial_number() * m_ground->sizei() * m_ground->sizej());
 	for (; n > 0; --n) {
-		m_plants.push_back(seed.kid(rdm::uniformd(0.0, m_ground->sizei() - 1.0), 
-								    rdm::uniformd(0.0, m_ground->sizej() - 1.0)));
+		m_plants.push_back(seed.kid(rdm::uniform(0.0, m_ground->sizei() - 1.0), 
+								    rdm::uniform(0.0, m_ground->sizej() - 1.0)));
 	}
 }
 
 void Forest::grow(double dt)
 {
-	std::cout << m_plants.size() << std::endl;
 	std::back_insert_iterator<std::list<Plant*>> back_it(m_plants);
 	for (auto it = m_plants.begin(); it != m_plants.end(); ) {
 		if (!(*it)->grow(dt, back_it)) {
@@ -207,8 +205,8 @@ void Forest::grow(double dt)
 
 void Forest::draw(std::ostream& out) const {
 	out << " A forest; for each plant, position (x,y), species, age, and fertility (0 or 1) :" << std::endl;
-	for(auto it = m_plants.begin(); it != m_plants.end(); ++it) {
-		out << (*it)->x() << " " << (*it)->y() << " " << (*it)->species() << " " << (*it)->age() << " " << ((*it)->fertility() ? '1' : '0') << std::endl;
+	for(auto it = m_plants.begin(); it != m_plants.end(); ) {
+		out << (*it)->x() << " " << (*it)->y() << " " << (*it)->species() << " " << (*it)->age() << " " << ((*it)->fertility() ? 1 : 0) << std::endl;
 	}
 	out << std::endl;
 }

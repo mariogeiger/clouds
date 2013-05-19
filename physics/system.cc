@@ -107,5 +107,7 @@ void System::draw(ostream& out) const {
 		
 	<< _sky << endl
 	
-	<< _ground << endl;
+	<< _ground << endl
+	
+	<< _forest << endl;
 }
