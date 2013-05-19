@@ -35,17 +35,17 @@ test_gl: test_gl.o glview.o glvolumic.o glshader.o matrix4.o glskybox.o gltextur
 
 test_xml: test_xml.o xml.o
 
-test_system: test_system.o system.o potential.o sky.o mountsimple.o progressbar.o ground.o
+test_system: test_system.o system.o potential.o sky.o mountsimple.o progressbar.o ground.o forest.o
 
 test_mountrange: test_mountrange.o mountsimple.o mountrange.o mountraw.o
 
 test_progressbar: test_progressbar.o progressbar.o
 
-test_parser: test_parser.o parser.o xml.o mountrange.o mountsimple.o mountraw.o system.o sky.o potential.o progressbar.o ground.o
+test_parser: test_parser.o parser.o xml.o mountrange.o mountsimple.o mountraw.o system.o sky.o potential.o progressbar.o ground.o forest.o
 
 test_color: test_color.o
 
-test_ground: test_ground.o ground.o system.o potential.o sky.o mountsimple.o progressbar.o
+test_ground: test_ground.o ground.o system.o potential.o sky.o mountsimple.o progressbar.o forest.o
 
 test_forest: ground.o forest.o sky.o potential.o progressbar.o
 

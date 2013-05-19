@@ -18,3 +18,37 @@ La classe chaine de montagne ici nommée MountRange
 
 
 //! On fait un schéma des classes (héritage) en ASCII trop pété ?
+
+==============================================
+	LISTE DES CLASSES ET SCHÉMA D'HÉRITAGE
+==============================================
+
+Les classes que nous avons créées sont listées ci-dessous.
+Chaque encadré représente une classe, et montre ses attributs importants (principalement les conteneurs).
+Les liens d'héritages sont représentés par les flèches.
+
+ + Classes pour la lecture du XML : XmlReader (lecteur de Xml), XmlElement (correspond à une balise XML), Parser (le parser).
+  
+  +=============+    +==============+
+  |  XmlReader  |    |  XmlElement  |
+  +=============+    +==============+
+         ∧
+         |
+         |
+  +=====================+
+  |       Parser        |
+  |---------------------|
+  |  stack<XmlElement>  |
+  +=====================+
+
+ + Classes utilitaires ou mathématiques : Matrix4 (matrice 4x4), Vec2 (vecteur 2D), Vec3<T> (template, vecteur 3D), Array3D<T> (template, tableau 3D).
+  
+  +===========+  +========+  +===========+
+  |  Matrix4  |  |  Vec2  |  |  Vec3<T>  |
+  +===========+  +========+  +===========+
+  
+  +==============+
+  |  Array3d<T>  |
+  |--------------|
+  |    T* []     |   //! Les données sont stockées dans un tableau unidimensionnel.
+  +==============+

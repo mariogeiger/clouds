@@ -53,6 +53,7 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		Mount* _mount;
 		
 		Ground _ground;
+		
 		Forest _forest;
 		
 		double _lambda;
