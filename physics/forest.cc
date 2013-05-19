@@ -15,7 +15,7 @@ Plant::Plant(const Forest* forest, double x, double y) :
 	m_fertile(true),
 	m_forest(forest)
 {
-	//m_soil = m_forest->ground()->type(m_x, m_y);
+	m_soil = m_forest->ground()->soil(m_x, m_y);
 }
 
 Plant::~Plant()
@@ -58,32 +58,24 @@ double Beech::probability_of_surviving()
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
 	double fct = linear_fit(m_age, 0.0, 1.0, 0.95, 1.0);
 	// dans l'ordre : rocky , arid, fertile
-<<<<<<< HEAD
-	return fct * dot(m_soil, Vec3d(0.8, 0.9, 0.95));
-=======
-	return fct * dot(m_soil, Vec3d(0.95, 0.95, 1.0));
->>>>>>> 2315902799ddbf232c0c909e90a543159af4699a
+	return fct * dot(m_soil, Vec3d(0.95, 0.95, 0.999));
 }
 
 double Beech::rate_of_growth()
 {
-	// une minute et un peu plus  1/60 -> 1/120
-<<<<<<< HEAD
-	return 1.0 / 60.0 - m_age / 120.0;
-=======
-	return rdm::uniformd(0.0, 1.0 / 10.0);
->>>>>>> 2315902799ddbf232c0c909e90a543159af4699a
+	// 20 secondes
+	return rdm::uniformd(0.0, 1.0 / 20.0);
 }
 
 int Beech::number_of_seeds()
 {
 	// dans l'ordre : rocky , arid, fertile
-	return dot(m_soil, Vec3d(1, 2, 3));
+	return rdm::uniformi(0, std::round(dot(m_soil, Vec3d(1, 2, 3))));
 }
 
 Vec2 Beech::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(5.0, 2.0), rdm::uniform(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::normal(5.0, 2.0), rdm::uniformd(0, 2.0 * M_PI));
 }
 
 double Beech::initial_number() const { return 0.5; }
@@ -104,21 +96,13 @@ Palm::Palm(const Forest* forest, double x, double y) :
 double Palm::probability_of_surviving()
 {
 	// dans l'ordre : rocky , arid, fertile
-<<<<<<< HEAD
-	return dot(m_soil, Vec3d(0.95, 0.95, 0.90));
-=======
-	return dot(m_soil, Vec3d(0.9, 0.95, 0.9));
->>>>>>> 2315902799ddbf232c0c909e90a543159af4699a
+	return dot(m_soil, Vec3d(0.9, 0.99, 0.9));
 }
 
 double Palm::rate_of_growth()
 {
-	// 30 secondes
-<<<<<<< HEAD
-	return 1.0 / 30.0;
-=======
-	return rdm::uniformd(0.0, 1.0 / 5.0);
->>>>>>> 2315902799ddbf232c0c909e90a543159af4699a
+	// 10 secondes
+	return rdm::uniformd(0.0, 1.0 / 10.0);
 }
 
 int Palm::number_of_seeds()
@@ -129,7 +113,7 @@ int Palm::number_of_seeds()
 
 Vec2 Palm::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(2.0, 2.0), rdm::uniform(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::normal(2.0, 2.0), rdm::uniformd(0, 2.0 * M_PI));
 }
 
 double Palm::initial_number() const { return 0.5; }
@@ -167,7 +151,7 @@ int Bush::number_of_seeds()
 
 Vec2 Bush::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(2.0, 3.0), rdm::uniform(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::normal(2.0, 3.0), rdm::uniformd(0, 2.0 * M_PI));
 }
 
 double Bush::initial_number() const { return 0.5; }
@@ -201,8 +185,8 @@ void Forest::populate(const Plant& seed)
 {
 	int n = std::round(seed.initial_number() * m_ground->sizei() * m_ground->sizej());
 	for (; n > 0; --n) {
-		m_plants.push_back(seed.kid(rdm::uniform(0.0, m_ground->sizei() - 1.0), 
-								    rdm::uniform(0.0, m_ground->sizej() - 1.0)));
+		m_plants.push_back(seed.kid(rdm::uniformd(0.0, m_ground->sizei() - 1.0), 
+								    rdm::uniformd(0.0, m_ground->sizej() - 1.0)));
 	}
 }
 
