@@ -40,9 +40,15 @@ GLMount::GLMount() :
 
 GLMount::~GLMount()
 {
+	free();
+}
+
+void GLMount::free()
+{
 	glDeleteTextures(3, m_tex);
 	m_vbo.destroy();
 	m_ibo.destroy();
+	m_prog.free();
 }
 
 void GLMount::init(const Mount& mount, const Ground& ground, float x, float y, int nx, int ny)
@@ -143,6 +149,10 @@ void GLMount::addVertex(std::vector<float>& vs, const Mount& m, const Ground& gr
 	vs.push_back(s.x()); // rocky
 	vs.push_back(s.y()); // arid
 	vs.push_back(s.z()); // fertile
+	
+	//vs.push_back(0.0);
+	//vs.push_back(0.0);
+	//vs.push_back(ground.vegetation(x, y));
 }
 
 void GLMount::draw()

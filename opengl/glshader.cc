@@ -13,6 +13,23 @@ GLShader::GLShader()
 
 GLShader::~GLShader()
 {
+	free();
+}
+
+void GLShader::init()
+{
+	if (_init)
+		cerr << "shader already initialized" << endl;
+	_vertex = glCreateShader(GL_VERTEX_SHADER);
+	_fragment = glCreateShader(GL_FRAGMENT_SHADER);
+	_program = glCreateProgram();
+	glAttachShader(_program, _vertex);
+	glAttachShader(_program, _fragment);
+	_init = true;
+}
+
+void GLShader::free()
+{
 	if (_init) {
 		glDetachShader(_program, _vertex);
 		glDetachShader(_program, _fragment);
@@ -20,18 +37,6 @@ GLShader::~GLShader()
 		glDeleteObjectARB(_fragment);
 		glDeleteShader(_program);
 	}
-}
-
-void GLShader::init()
-{
-	if (_init)
-		cerr << "sahder already initialized" << endl;
-	_vertex = glCreateShader(GL_VERTEX_SHADER);
-	_fragment = glCreateShader(GL_FRAGMENT_SHADER);
-	_program = glCreateProgram();
-	glAttachShader(_program, _vertex);
-	glAttachShader(_program, _fragment);
-	_init = true;
 }
 
 bool GLShader::addVertexSourceCode(const GLchar *src)

@@ -163,6 +163,8 @@ void GLView::render(wxPaintEvent& )
 	glPopMatrix();
 
 	t1 = std::chrono::steady_clock::now();
+	//m_mount.free();
+	//m_mount.init(m_system->mount(), m_system->ground(), -m_system->nx() / 2.0, -m_system->ny() / 2.0, 2.0 * m_system->nx(), 2.0 * m_system->ny());
 	m_mount.draw();
 	t2 = std::chrono::steady_clock::now();
 	//std::cout << "mount: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;

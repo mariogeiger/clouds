@@ -64,7 +64,8 @@ double Beech::probability_of_surviving()
 double Beech::rate_of_growth()
 {
 	// 20 secondes
-	return rdm::uniformd(0.0, 1.0 / 20.0);
+	double veg = m_forest->ground()->vegetation(m_x, m_y);
+	return veg / 20.0;
 }
 
 int Beech::number_of_seeds()
@@ -102,7 +103,8 @@ double Palm::probability_of_surviving()
 double Palm::rate_of_growth()
 {
 	// 10 secondes
-	return rdm::uniformd(0.0, 1.0 / 10.0);
+	double veg = m_forest->ground()->vegetation(m_x, m_y);
+	return veg / 10.0;
 }
 
 int Palm::number_of_seeds()

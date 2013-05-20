@@ -12,6 +12,7 @@ public:
 	~GLShader();
 	
 	void init();
+	void free();
 	
 	bool addVertexSourceCode(const GLchar *src);
 	bool addFragmentSourceCode(const GLchar *src);

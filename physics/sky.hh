@@ -26,10 +26,9 @@ public:
 	inline double vaporPressure() const { return _vaporPressure; }
 	inline double liquidState() const { return _liquidState; }
 	
-	double rain_quantity(double dt) const;
-	void make_rain(double dt);
-	
 	inline void setWindSpeed(Vec3d windSpeed) { _windSpeed = windSpeed; _windSpeedSquared = windSpeed.lengthSquared(); }
+	
+	double rain(double dt);
 private:
 	Vec3d _windSpeed;
 	double _humidity;
@@ -58,7 +57,7 @@ public:
 	void initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity);
 	void setWindSpeeds(const PotentialField& pot);
 	
-	inline void rain_at(size_t i, size_t j, size_t k, double dt) { _d(i,j,k).make_rain(dt); }
+	double rain(size_t i, size_t j, double dt);
 	
 	void evolve(double dt);
 	void draw(std::ostream& out) const override;

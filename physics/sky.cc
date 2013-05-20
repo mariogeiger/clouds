@@ -32,18 +32,17 @@ void AirCube::update()
 	_liquidState = _partialPressure / _vaporPressure;
 }
 
-double AirCube::rain_quantity(double dt) const
+double AirCube::rain(double dt)
 {
-	double rain = (_liquidState - 1.1)*dt*10.;			// facteur 10 car on aimerait, pour un _liquidState à 1.2 pendant une seconde une quantité de pluie de l'ordre de 1.
-	if(rain > 0)
-		return rain;
-	else
-		return 0.;
-}
-void AirCube::make_rain(double dt)
-{
-	_humidity *= pow(0.95,dt);
-	update();
+	// facteur 10 car on aimerait, pour un _liquidState à 1.2 pendant une seconde une quantité de pluie de l'ordre de 1.
+	double quantity = (_liquidState - 1.1) * dt * 10.0;
+	if (quantity > 0) {
+		_humidity *= pow(0.95, quantity);
+		update();
+		return quantity;
+	} else {
+		return 0.0;
+	}
 }
 
 void AirCube::draw(std::ostream& out) const
@@ -102,9 +101,17 @@ void Sky::setWindSpeeds(const PotentialField& pot)
 		_d(i,j,k).setWindSpeed(pot.wind_speed(i,j,k));
 }
 
+double Sky::rain(size_t i, size_t j, double dt)
+{
+	double sum = 0.0;
+	for (size_t k = 0; k < sizek(); ++k)
+		sum += _d(i, j, k).rain(dt);
+	return sum;
+}
+
 void Sky::evolve(double dt)
 {
-	dt /= 10.0; // sinon les nuages vont trop vite
+	dt /= 100.0; // sinon les nuages vont trop vite
 	for (size_t i = 0; i < sizei(); ++i) {
 	for (size_t j = 0; j < sizej(); ++j) {
 	for (size_t k = 0; k < sizek(); ++k) {

@@ -77,15 +77,9 @@ void Ground::init(const Mount* mountain, double limit_alt) {
 
 // évolution du niveau de végétation dans chaque cellule de terrain (selon la pluie);
 void Ground::evolve(Sky& sky, double dt) {
-	double rain(0.);
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
-			for(size_t k(0); k<sky.sizek(); k++) {
-				rain += sky.at(i,j,k).rain_quantity(dt);
-				sky.rain_at(i,j,k,dt);
-			}
-			_d(i,j,0)->evolve_vegetation(rain, i, j);
-			rain = 0.;
+			_d(i,j,0)->evolve_vegetation(sky.rain(i, j, dt), i, j);
 		}
 	}
 }

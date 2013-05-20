@@ -15,6 +15,7 @@ public:
 	~GLMount();
 	void init(const Mount& mount, const Ground& ground, float x, float y, int nx, int ny);
 	void draw();
+	void free();
 private:
 	void addVertex(std::vector<float>& vs, const Mount& m, const Ground& ground, float x, float y);
 	GLShader m_prog;
