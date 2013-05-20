@@ -70,7 +70,7 @@ void Ground::init(const Mount* mountain, double limit_alt) {
 				else
 					_d(i,j,0) = new AridGround(this);
 			}
-			at(i,j).init_vegetation();
+			_d(i,j,0)->init_vegetation();
 		}
 	}
 }
@@ -84,7 +84,7 @@ void Ground::evolve(Sky& sky, double dt) {
 				rain += sky.at(i,j,k).rain_quantity(dt);
 				sky.rain_at(i,j,k,dt);
 			}
-			at(i,j).evolve_vegetation(rain, i, j);
+			_d(i,j,0)->evolve_vegetation(rain, i, j);
 			rain = 0.;
 		}
 	}
@@ -128,6 +128,50 @@ Vec3d Ground::soil(double i, double j) const
 	Vec3d b = at(fi, cj).soil();
 	Vec3d c = at(fi, fj).soil();
 	Vec3d d = at(ci, fj).soil();
+
+	return (1.0-i)*(1.0-j) * a
+	     +    i   *(1.0-j) * b
+	     +    i   *   j    * c
+	     + (1.0-i)*   j    * d;
+}
+
+double Ground::vegetation(double i, double j) const
+{
+	// fi <= i <= ci
+	int fi = std::floor(i);
+	int ci = std::ceil(i);
+	// fj <= j <= cj
+	int fj = std::floor(j);
+	int cj = std::ceil(j);
+	
+	// si on sort du monde on retourne 0.0
+	if (fi < -1 || fj < -1 || ci > (int)sizei() || cj > (int)sizej()) {
+		return 0.0;
+	}
+	
+	// si on est sur le bord on interpole pas
+	if (fi < 0)
+		fi = ci = 0;
+	if (fj < 0)
+		fj = cj = 0;
+	
+	if (ci >= (int)sizei())
+		ci = fi = sizei() - 1;
+	if (cj >= (int)sizej())
+		cj = fj = sizej() - 1;
+	
+	// pas besoin d'interpolation
+	if (fi == ci && fj == cj) {
+		return at(ci, cj).get_vegetation();
+	}
+	
+	i -= fi; // in [0,1[
+	j -= fj; // in [0,1[
+
+	double a = at(ci, cj).get_vegetation();
+	double b = at(fi, cj).get_vegetation();
+	double c = at(fi, fj).get_vegetation();
+	double d = at(ci, fj).get_vegetation();
 
 	return (1.0-i)*(1.0-j) * a
 	     +    i   *(1.0-j) * b
