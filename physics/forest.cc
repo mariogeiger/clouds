@@ -67,7 +67,7 @@ double Beech::probability_of_surviving()
 
 double Beech::rate_of_growth()
 {
-	return linear_fit(m_veg, 0.0, 1.0, 1.0/30.0, 1.0/15.0);
+	return linear_fit(m_veg, 0.0, 1.0, 1.0/40.0, 1.0/25.0);
 }
 
 int Beech::number_of_seeds()
@@ -78,7 +78,7 @@ int Beech::number_of_seeds()
 
 Vec2 Beech::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(5.0, 2.0), rdm::uniformd(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::normal(7.0, 4.0), rdm::uniformd(0, 2.0 * M_PI));
 }
 
 double Beech::initial_number() const { return 0.2; }
@@ -98,25 +98,28 @@ Palm::Palm(const Forest* forest, double x, double y) :
 
 double Palm::probability_of_surviving()
 {
+	// fit l'age de l'échelle [0,1] -> [0.5,1]
+	double f1 = linear_fit(m_age, 0.0, 1.0, 0.75, 1.0);
+	f1 = f1 * f1;
+	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.9, 1.0);
 	// dans l'ordre : rocky , arid, fertile
-	return dot(m_soil, Vec3d(0.9, 0.9999, 0.9)) * linear_fit(m_veg, 0.0, 1.0, 0.9, 1.0);
+	return dot(m_soil, Vec3d(0.9, 0.9999, 0.9)) * f1 * f2;
 }
 
 double Palm::rate_of_growth()
 {
 	// 10 secondes
-	return linear_fit(m_veg, 0.0, 1.0, 1.0/20.0, 1.0/10.0);
+	return linear_fit(m_veg, 0.0, 1.0, 1.0/25.0, 1.0/15.0);
 }
 
 int Palm::number_of_seeds()
 {
-	// dans l'ordre : rocky , arid, fertile
-	return rdm::uniformi(0, 5);
+	return rdm::uniformi(3, 9);
 }
 
 Vec2 Palm::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(2.0, 2.0), rdm::uniformd(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::normal(3.0, 1.0), rdm::uniformd(0, 2.0 * M_PI));
 }
 
 double Palm::initial_number() const { return 0.2; }
@@ -139,7 +142,7 @@ double Bush::probability_of_surviving()
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
 	double f1 = linear_fit(m_age, 0.0, 1.0, 0.7, 1.0);
 	f1 = f1 * f1;
-	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.9, 1.0);
+	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.8, 1.0);
 	// dans l'ordre : rocky , arid, fertile
 	return dot(m_soil, Vec3d(0.9999, 0.9, 0.9)) * f1 * f2;
 }
@@ -147,18 +150,18 @@ double Bush::probability_of_surviving()
 double Bush::rate_of_growth()
 {
 	// pousse en une minute
-	return linear_fit(m_veg, 0.0, 1.0, 1.0/20.0, 1.0/10.0);
+	return linear_fit(m_veg, 0.0, 1.0, 1.0/25.0, 1.0/15.0);
 }
 
 int Bush::number_of_seeds()
 {
 	// dans l'ordre : rocky , arid, fertile
-	return 5;
+	return 3;
 }
 
 Vec2 Bush::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(0.5, 0.2), rdm::uniformd(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::normal(1.5, 0.3), rdm::uniformd(0, 2.0 * M_PI));
 }
 
 double Bush::initial_number() const { return 0.3; }

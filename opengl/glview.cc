@@ -119,7 +119,7 @@ void GLView::initGL()
 	// Texture bush
 	{
 		glBindTexture(GL_TEXTURE_2D, m_vegtex[4]);
-		wxMemoryInputStream input(bush_png, bush_png_size);
+		wxMemoryInputStream input(bush2_png, bush2_png_size);
 		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	

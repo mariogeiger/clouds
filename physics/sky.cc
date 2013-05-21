@@ -1,4 +1,5 @@
 #include "sky.hh"
+#include "random.hh"
 #include <cmath>
 #include <iostream>
 using namespace std;
@@ -111,13 +112,13 @@ double Sky::rain(size_t i, size_t j, double dt)
 
 void Sky::evolve(double dt)
 {
-	dt /= 10.0; // sinon les nuages vont trop vite
+	dt /= 20.0; // sinon les nuages vont trop vite
 	for (size_t i = 0; i < sizei(); ++i) {
 	for (size_t j = 0; j < sizej(); ++j) {
 	for (size_t k = 0; k < sizek(); ++k) {
 		AirCube& c = _d(i,j,k);
-		//if (i == 0 && c._liquidState < 1.0) {
-			//c._humidity *= 1.001;
+		//if (i == 0 && c._liquidState < 1.0 && rdm::canonical() < 0.001) {
+			//c._humidity *= 1.01;
 		//}
 		c._traveltime += dt;
 		if (c.windSpeed().lengthSquared() * c._traveltime * c._traveltime < 1.0)
