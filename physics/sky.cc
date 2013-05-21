@@ -35,7 +35,7 @@ void AirCube::update()
 double AirCube::rain(double dt)
 {
 	// facteur 10 car on aimerait, pour un _liquidState à 1.2 pendant une seconde une quantité de pluie de l'ordre de 1.
-	double quantity = (_liquidState - 1.1) * dt * 10.0;
+	double quantity = (_liquidState - 1.0) * dt / 0.1;
 	if (quantity > 0) {
 		_humidity *= pow(0.95, quantity);
 		update();
@@ -111,11 +111,14 @@ double Sky::rain(size_t i, size_t j, double dt)
 
 void Sky::evolve(double dt)
 {
-	dt /= 100.0; // sinon les nuages vont trop vite
+	dt /= 10.0; // sinon les nuages vont trop vite
 	for (size_t i = 0; i < sizei(); ++i) {
 	for (size_t j = 0; j < sizej(); ++j) {
 	for (size_t k = 0; k < sizek(); ++k) {
 		AirCube& c = _d(i,j,k);
+		//if (i == 0 && c._liquidState < 1.0) {
+			//c._humidity *= 1.001;
+		//}
 		c._traveltime += dt;
 		if (c.windSpeed().lengthSquared() * c._traveltime * c._traveltime < 1.0)
 			continue;

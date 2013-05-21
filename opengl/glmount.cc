@@ -26,9 +26,9 @@ void main (void)
 	vec3 t0 = texture2D(tex0, p.xy / 5.0).rgb; // rocky
 	vec3 t1 = texture2D(tex1, p.xy / 5.0).rgb; // arid
 	vec3 t2 = texture2D(tex2, p.xy / 5.0).rgb; // fertile
-	//float factor = smoothstep(6.0, 7.0, p.z);
-	//gl_FragColor = mix(t0, t1, factor);
+
 	gl_FragColor = vec4(gl_Color.r * t0 + gl_Color.g * t1 + gl_Color.b * t2, 1.0);
+	//gl_FragColor = mix(vec4(1,0,0,1), vec4(0,0,1,1), gl_Color.b);
 }
 ); 
 

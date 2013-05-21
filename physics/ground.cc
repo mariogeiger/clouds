@@ -27,13 +27,16 @@ void FertileGround::init_vegetation() {
 }
 
 // évolution du niveau de végétation ; augmentation proportionnelle à la quantité de pluie
-void RockyGround::evolve_vegetation(double nb_rain, size_t , size_t ) {
-	if(nb_rain > 0) _vegetation += nb_rain*0.005;
-	else _vegetation /= 1.01;
-}
-void AridGround::evolve_vegetation(double nb_rain, size_t i, size_t j) {
+void RockyGround::evolve_vegetation(double nb_rain, size_t , size_t , double dt) {
 	if(nb_rain > 0) {
-		int sides(0);
+		_vegetation += nb_rain * 0.2;
+	} else {
+		_vegetation *= std::pow(0.85, dt);
+	}
+}
+void AridGround::evolve_vegetation(double nb_rain, size_t i, size_t j, double dt) {
+	if(nb_rain > 0) {
+		double sides(0.);
 		double sum(0.);
 		
 		if(i > 0) { sides++; sum += _soil->at(i-1,j).get_vegetation(); }
@@ -41,12 +44,17 @@ void AridGround::evolve_vegetation(double nb_rain, size_t i, size_t j) {
 		if(j > 0) { sides++; sum += _soil->at(i,j-1).get_vegetation(); }
 		if(j+1 < _soil->sizej()) { sides++; sum += _soil->at(i,j+1).get_vegetation(); }
 		
-		_vegetation += nb_rain*0.0075*(sum + _vegetation)/(sides+1);
-	} else { _vegetation /= 1.005; }
+		_vegetation += nb_rain * 0.5 * (sum + _vegetation) / (sides + 1.0);
+	} else {
+		_vegetation *= std::pow(0.9, dt);
+	}
 }
-void FertileGround::evolve_vegetation(double nb_rain, size_t , size_t ) {
-	if(nb_rain > 0) _vegetation *= (1 + 0.005*nb_rain);
-	else  _vegetation /= 1.001;
+void FertileGround::evolve_vegetation(double nb_rain, size_t , size_t , double dt) {
+	if(nb_rain > 0) {
+		_vegetation *= std::pow(1.05, nb_rain);
+	} else {
+		_vegetation *= std::pow(0.95, dt);
+	}
 }
 
 Ground::Ground(size_t Nx, size_t Ny, double lambda) : WorldCube(Nx, Ny, 1, lambda) {}
@@ -79,7 +87,7 @@ void Ground::init(const Mount* mountain, double limit_alt) {
 void Ground::evolve(Sky& sky, double dt) {
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
-			_d(i,j,0)->evolve_vegetation(sky.rain(i, j, dt), i, j);
+			_d(i,j,0)->evolve_vegetation(sky.rain(i, j, dt), i, j, dt);
 		}
 	}
 }

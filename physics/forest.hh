@@ -44,6 +44,7 @@ protected:
 	bool m_fertile;
 	const Forest *m_forest;
 	Vec3d m_soil;
+	double m_veg;
 };
 
 class Beech : public Plant
