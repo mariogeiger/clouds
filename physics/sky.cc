@@ -35,7 +35,8 @@ void AirCube::update()
 double AirCube::rain(double dt)
 {
 	// facteur 10 car on aimerait, pour un _liquidState à 1.2 pendant une seconde une quantité de pluie de l'ordre de 1.
-	double quantity = (_liquidState - 1.1) * dt * 10.0;
+	//double quantity = (_liquidState - 1.1) * dt * 10.0;
+	double quantity = (_liquidState -1)*dt*10;
 	if (quantity > 0) {
 		_humidity *= pow(0.95, quantity);
 		update();
@@ -48,6 +49,7 @@ double AirCube::rain(double dt)
 void AirCube::draw(std::ostream& out) const
 {
 	out << _windSpeedSquared << ' '
+		<< _humidity << ' '
 	    << _enthalpy << ' ' 
 	    << _temperature << ' ' 
 	    << _pressure << ' ' 
@@ -149,7 +151,7 @@ void Sky::evolve(double dt)
 
 void Sky::draw(std::ostream& out) const
 {
-	out << "A sky; for each point, position (x,y,z), norm of wind speed, enthalpy, temperature, pressure, partial pressure, vapor pressure, liquid state :" << endl;
+	out << "A sky; for each point, position (x,y,z), norm of wind speed, humidity, enthalpy, temperature, pressure, partial pressure, vapor pressure, liquid state :" << endl;
 	for (size_t i = 0; i < sizei(); ++i) { 
 	for (size_t j = 0; j < sizej(); ++j) {
 	for (size_t k = 0; k < sizek(); ++k) {

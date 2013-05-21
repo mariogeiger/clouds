@@ -28,7 +28,7 @@ public:
 	virtual double width() const = 0;
 	virtual double height() const = 0;
 	virtual Plant* kid(double x, double y) const = 0; // crée un enfant à son image
-	virtual int id() const = 0; // pour distinguer les éspèces (textures)
+	virtual int id() const = 0; // pour distinguer les espèces (textures)
 	virtual std::string species() const = 0;
 
 	inline double age() const { return m_age; }

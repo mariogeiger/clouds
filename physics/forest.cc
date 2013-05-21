@@ -207,7 +207,7 @@ void Forest::grow(double dt)
 
 void Forest::draw(std::ostream& out) const {
 	out << " A forest; for each plant, position (x,y), species, age, and fertility (0 or 1) :" << std::endl;
-	for(auto it = m_plants.begin(); it != m_plants.end(); ) {
+	for(auto it = m_plants.begin(); it != m_plants.end(); ++it) {
 		out << (*it)->x() << " " << (*it)->y() << " " << (*it)->species() << " " << (*it)->age() << " " << ((*it)->fertility() ? 1 : 0) << std::endl;
 	}
 	out << std::endl;

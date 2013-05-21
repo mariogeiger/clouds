@@ -11,6 +11,7 @@ int main() {
 	MountSimple pelerin(15,15,15,5,5);
 	monde.set_mount(move(pelerin));
 	monde.init(false);
-	monde.draw(cout);
+	for(int i(0); i<100; i++) monde.evolve(0.1);
+	cout << monde << endl;
 	return 0;
 }
