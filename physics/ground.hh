@@ -20,7 +20,7 @@ class GroundCell {														// classe abstraite, terrain générique
 		float get_vegetation() const { return _vegetation; }
 		
 		virtual void init_vegetation() = 0;
-		virtual void evolve_vegetation(double nb_rain, size_t i, size_t j) = 0;
+		virtual void evolve_vegetation(double nb_rain, size_t i, size_t j, double dt) = 0;
 		virtual std::string type_name() const = 0;
 		virtual Vec3d soil() const = 0;
 	protected:
@@ -33,7 +33,7 @@ class RockyGround : public GroundCell {
 		RockyGround(Ground* soil);
 		
 		void init_vegetation() override;
-		void evolve_vegetation(double nb_rain, size_t i, size_t j) override;
+		void evolve_vegetation(double nb_rain, size_t i, size_t j, double dt) override;
 		std::string type_name() const override { return "rocky"; }
 		inline Vec3d soil() const override { return Vec3d(1.0, 0.0, 0.0); }
 };
@@ -42,7 +42,7 @@ class AridGround : public GroundCell {
 		AridGround(Ground* soil);
 		
 		void init_vegetation() override;
-		void evolve_vegetation(double nb_rain, size_t i, size_t j) override;
+		void evolve_vegetation(double nb_rain, size_t i, size_t j, double dt) override;
 		std::string type_name() const override { return "arid"; }
 		inline Vec3d soil() const override { return Vec3d(0.0, 1.0, 0.0); }
 };
@@ -51,7 +51,7 @@ class FertileGround : public GroundCell {
 		FertileGround(Ground* soil);
 		
 		void init_vegetation() override;
-		void evolve_vegetation(double nb_rain, size_t i, size_t j) override;
+		void evolve_vegetation(double nb_rain, size_t i, size_t j, double dt) override;
 		std::string type_name() const override { return "fertile"; }
 		inline Vec3d soil() const override { return Vec3d(0.0, 0.0, 1.0); }
 };

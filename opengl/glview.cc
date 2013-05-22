@@ -35,7 +35,7 @@ GLView::GLView(System* system, wxFrame* parent, int* args)
 
 GLView::~GLView()
 {
-	glDeleteTextures(4, m_vegtex);
+	glDeleteTextures(5, m_vegtex);
 	if (m_context)
 		delete m_context;
 }
@@ -83,7 +83,7 @@ void GLView::initGL()
 
 	m_plant.init();
 	
-	glGenTextures(4, m_vegtex); 
+	glGenTextures(5, m_vegtex); 
 	// Texture beech
 	{
 		glBindTexture(GL_TEXTURE_2D, m_vegtex[0]);
@@ -116,6 +116,15 @@ void GLView::initGL()
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
 	}
+	// Texture bush
+	{
+		glBindTexture(GL_TEXTURE_2D, m_vegtex[4]);
+		wxMemoryInputStream input(bush2_png, bush2_png_size);
+		GLTexture::loadTexture(input, GL_TEXTURE_2D, GLTexture::LinearFiltering | GLTexture::Mipmap);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);	
+	}
+	m_vegtex[5] = m_vegtex[4];
 
 	wxSizeEvent evt;
 	resized(evt);
@@ -154,22 +163,24 @@ void GLView::render(wxPaintEvent& )
 
 	std::chrono::steady_clock::time_point t1, t2;
 
+	t1 = std::chrono::steady_clock::now();
 	glPushMatrix();
 	glRotatef(90.0, 1.0, 0.0, 0.0);
-	t1 = std::chrono::steady_clock::now();
 	m_skybox.draw();
-	t2 = std::chrono::steady_clock::now();
-	//std::cout << "skybox: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 	glPopMatrix();
+	t2 = std::chrono::steady_clock::now();
+	std::cout << "skybox: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 
 	t1 = std::chrono::steady_clock::now();
 	//m_mount.free();
 	//m_mount.init(m_system->mount(), m_system->ground(), -m_system->nx() / 2.0, -m_system->ny() / 2.0, 2.0 * m_system->nx(), 2.0 * m_system->ny());
 	m_mount.draw();
 	t2 = std::chrono::steady_clock::now();
-	//std::cout << "mount: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
+	std::cout << "mount: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 
 	// vegetation
+	
+	t1 = std::chrono::steady_clock::now();
 	for (auto* p : m_system->forest().plants()) {
 		glPushMatrix();
 		glTranslatef(p->x(), p->y(), m_system->mount().alt(p->x(), p->y()));
@@ -177,6 +188,9 @@ void GLView::render(wxPaintEvent& )
 		m_plant.draw(m_vegtex[2 * p->id()], m_vegtex[2 * p->id() + 1]);
 		glPopMatrix();
 	}
+	t2 = std::chrono::steady_clock::now();
+	std::cout << "vege: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
+	
 
 	t1 = std::chrono::steady_clock::now();
 	if (m_volumic.layerCount() == 0)
@@ -184,7 +198,7 @@ void GLView::render(wxPaintEvent& )
 	else
 		m_volumic.draw();
 	t2 = std::chrono::steady_clock::now();
-	//std::cout << "clouds: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
+	std::cout << "clouds: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 
 	glFlush();
 	SwapBuffers();
@@ -274,11 +288,6 @@ void GLView::keyPressed(wxKeyEvent& event)
 		break;
 	case 'F':
 		m_pressed |= (uint)Key::F;
-		break;
-	case ' ':
-		m_system->evolve(0.05);
-		loadSky();
-		Refresh(false);
 		break;
 	case 'L':
 		m_volumic.setLayerCount(m_volumic.layerCount() + 1);
