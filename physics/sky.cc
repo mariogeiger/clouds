@@ -103,6 +103,11 @@ void Sky::setWindSpeeds(const PotentialField& pot)
 		_d(i,j,k).setWindSpeed(pot.wind_speed(i,j,k));
 }
 
+double Sky::liquidState(size_t i, size_t j, size_t k) const
+{
+	return at(i,j,k).liquidState();
+}
+
 double Sky::rain(size_t i, size_t j, double dt)
 {
 	double sum = 0.0;

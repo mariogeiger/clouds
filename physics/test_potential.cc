@@ -10,6 +10,6 @@ int main(int argc, char* argv[]) {
 	PotentialField champ(30, 30, 30, 20.0/29.0);
 	champ.init(20.0, &montagne);
 	champ.calculate_laplacian(&montagne);
-	champ.solve(0.1, 2.2621843e-5, 5000, &montagne, true);
+	champ.solve(0.1, 2.2621843e-5, 5000, &montagne, false);
 	champ.aff_potential();
 }

@@ -3,17 +3,29 @@
 #include <iostream>
 using namespace std;
 
-System::System() : _potentialField(0.0, 0.0, 0.0, 0.0), _sky(0.0, 0.0, 0.0, 0.0), _mount(nullptr), _ground(0.0,0.0,0.0), _forest(&_ground),
-				   _lambda(20./29.), _nx(30), _ny(30), _nz(30),
-				   _plainWindSpeed(20.0), _plainTemperature(284.5), _plainPressure(101325.0), _humidity(8e-3), _rockLimit(12.0),
-				   _epsilon(0.1), _precision(pow(20./29, 4)*1e-4), _maxIter(5000) {}
+System::System() : 
+	_potentialField(0.0, 0.0, 0.0, 0.0),
+	_sky(0.0, 0.0, 0.0, 0.0), 
+	_mount(nullptr), _ground(0.0,0.0,0.0), 
+	_forest(&_ground),
+	_lambda(20./29.), 
+	_nx(30), _ny(30), _nz(30),
+	_plainWindSpeed(20.0),
+	_plainTemperature(284.5),
+	_plainPressure(101325.0),
+	_humidity(8e-3),
+	_rockLimit(12.0),
+	_epsilon(0.1),
+	_precision(pow(20./29, 4)*1e-4),
+	_maxIter(5000)
+{
+}
 
-System::~System() { delete _mount; }
+System::~System()
+{
+	delete _mount;
+}
 
-
-double System::get_cloud_at(const int i, const int j, const int k) const { return _sky.at(i,j,k).liquidState(); }
-
-double System::altitude_at(const int i, const int j) const { return _mount->alt(i,j); }
 
 const PotentialField& System::potential_field() const
 {
@@ -55,8 +67,16 @@ int System::nz() const
 	return _nz;
 }
 
-void System::set_mount(const Mount& mountain) { _mount = mountain.copy(); }
-void System::set_mount(Mount&& mountain) { _mount = mountain.move(); }
+void System::set_mount(const Mount& mountain)
+{
+	_mount = mountain.copy();
+}
+void System::set_mount(Mount&& mountain)
+{
+	_mount = mountain.move();
+}
+
+
 void System::set_lambda(const double lambda) { _lambda = lambda; }
 void System::set_size(const size_t nx, const size_t ny, const size_t nz) { _nx = nx; _ny = ny; _nz = nz; }
 void System::set_plain_wind_speed(const double speed) { _plainWindSpeed = speed; }

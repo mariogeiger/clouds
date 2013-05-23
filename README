@@ -1,13 +1,95 @@
-Liste des fichiers test
-	testMontagne2.cc -> test_mountrange.cc
+
+          oooo                              .o8           
+          `888                             "888           
+ .ooooo.   888   .ooooo.  oooo  oooo   .oooo888   .oooo.o 
+d88' `"Y8  888  d88' `88b `888  `888  d88' `888  d88(  "8 
+888        888  888   888  888   888  888   888  `"Y88b.  
+888   .o8  888  888   888  888   888  888   888  o.  )88b 
+`Y8bod8P' o888o `Y8bod8P'  `V88V"V8P' `Y8bod88P" 8""888P' 
+
+                Gil Badel - Mario Geiger
+	
+        Projet d'Informatique section de physique 2013
+
+------------------------------------------------------------------------
+1. jusqu'où avez-vous été ? qu'est-ce que vous avez fait/pas fait ?
+	Nous avons été jusqu'à la fin du projet. Nous n'avons pas géré de
+	fonctions permettant l'affichage de la température, de la pression,
+	du vent etc. nous avons préféré nous concentrer sur les aspects
+	esthétiques du rendu graphique, avec lequel ces fonctions n'étaient
+	pas conciliables. Par contre nous avons créé quelques extensions
+	(voir plus bas).
+	
+2. avez-vous une version graphique ?
+	Oui, avec WxWidget.
+	
+3. combien d'heures en moyenne par personne estimez vous avoir passé par
+semaine sur le projet ?
+	6 à 7 heures en moyenne.
+------------------------------------------------------------------------
+
+=====================
+     COMPILATION
+=====================
+
+	La liste des tests est visible dans le Makefile. Tous les tests commencent
+	par "test_". Tous les tests compilent et fonctionnent.
+	
+	Pour produire les graphiques gnuplot : make graphs.
+	Les graphiques sont enregistrés au format pdf.
 
 
-Tout les fichiers test sont compilable avec :    make test_*
-	exemple : make test_mountrange && ./test_mountrange
+=====================
+     UTILISATION
+=====================
+
+ _XML_
+ 
+	Liste des balises : (voir le fichier example.xml pour un exemple avec tous attributs.)
+	 - <system> : La balise principale. Les attributs sont les paramètres de la simulation.
+	 - <mountrange> : Spécifie une chaîne de montagnes. Peut contenir d'autres balises commençant par "mount".
+	 - <mountsimple> : Une montagne simple (gaussienne). Les attributs sont la position, l'altitude maximale
+	 et l'étalement.
+	 - <mountraw> : Une montagne décrite point par point. Les données sont contenues dans un <![CDATA[ ]]>
+	 car les retours à la ligne permettent de distinguer les points.
+ 
+ _EXECUTION_
+ 
+	Mode texte : lancer la commande ./clouds  fichier  nb  intervalle
+	  fichier : nom du fichier XML contenant les paramètres initiaux;
+	  nb : nombre de pas de temps à effectuer;
+	  intervalle : durée de chaque pas de temps.
+	Le résultat est ensuite affiché dans le terminal.
+	
+	Mode graphique : lancer la commande ./clouds_view  fichier
+	  fichier : nom du fichier XML contenant les paramètres initiaux.
+	Pour voir l'écran d'aide, lancer ./clouds_view --help .
+	
+	Contrôle de la vue :
+	Les touches:
+	 - W,A,S,D,R,F : déplace la caméra
+	 - Q,E : tourne la caméra
+	 - K,L : diminue / augmente le nombre de couches du rendu volumique des nuages
+	La souris
+	 - cliquer glisser: tourne la caméra
 
 
-pour faire les graphiques lancer : make graphs
-	les graphique sont enregistré au format pdf
+====================
+     EXTENSIONS
+====================
+	
+	 - Un parser SAX de XML pratiquement complet a été implémenté d'après la version 2008.
+	 Voir l'en-tête du fichier util/xml.hh pour plus de détails.
+	 
+	 - Une barre de chargement dans le terminal.
+	 
+	 - Deux manières d'afficher les nuages : soit avec des billboards (par défaut), soit
+	 par un rendu volumique (option -l 30 pour lancer le programme avec 30 couches par exemple).
+	 
+	 - Les plantes. Leur développement et leur reproduction sont influencés
+	 par le taux de végétation du sol. Trois espèces différents existent
+	 (hêtres, buissons et fougères). Chaune a un comportement un peu différent
+	 et est plus ou moins bien adaptée aux différents types de sol (rocheux,
+	 aride ou fertile). Dans le mode grapique, les plantes permettent de
+	 visualiser le taux de végétation des terrains.
 
-
-Pour compiler le projet : make

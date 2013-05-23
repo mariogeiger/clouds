@@ -16,8 +16,6 @@ class System : public TextDrawable { //Classe textview pour l'affichage en mode 
 		~System(); //Doit détruire la montagne !
 		
 		//Getters utiles pour la vue (nuages, terrain)
-		double get_cloud_at(const int i, const int j, const int k) const; //Retourne le liquid_state utiliser '_sky->at(i,j,k).liquidState()' ; idem terrain
-		double altitude_at(const int i, const int j) const;
 		const PotentialField& potential_field() const;
 		const Sky& sky() const;
 		const Mount& mount() const;

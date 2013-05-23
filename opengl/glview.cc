@@ -363,17 +363,17 @@ void GLView::loadSky()
 	for (int k = 0; k < m_system->nz(); ++k) {
 		if (m_volumic.layerCount() > 0) {
 			GLuint voxel = 0x00FFFFFF; // ABGR
-			float alpha = step(m_system->sky().at(i, j, k).liquidState(), 1.0, 1.02);
+			float alpha = step(m_system->sky().liquidState(i,j,k), 1.0, 1.02);
 			voxel += int(0xFF000000 * alpha) & 0xFF000000;
 			
-			float wet = step(m_system->sky().at(i, j, k).liquidState(), 0.6, 2.0);
+			float wet = step(m_system->sky().liquidState(i,j,k), 0.6, 2.0);
 			voxel -= int(0x000000FF * wet) & 0x000000FF;
 			voxel -= int(0x0000FF00 * wet) & 0x0000FF00;
 			voxel -= int(0x00FF0000 * wet) & 0x00FF0000;
 			m_volumic.setVoxel(i, j, k, voxel);
 		} else {
-			if (m_system->sky().at(i, j, k).liquidState() > 1.0) {
-				m_bill.addBillBoard(GLBillBoard(i, j, k, step(m_system->sky().at(i, j, k).liquidState(), 0.9, 1.1)));
+			if (m_system->sky().liquidState(i,j,k) > 1.0) {
+				m_bill.addBillBoard(GLBillBoard(i, j, k, step(m_system->sky().liquidState(i,j,k), 0.9, 1.1)));
 			}
 		}
 	}}}

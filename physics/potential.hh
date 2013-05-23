@@ -19,7 +19,7 @@ class Potential {
 		Vec2 _laplacian;
 };
 
-class PotentialField:public WorldCube<Potential>, public TextDrawable {
+class PotentialField : public WorldCube<Potential>, public TextDrawable {
 	public:
 		PotentialField(size_t nx, size_t ny, size_t nz, double lambda);
 		PotentialField operator=(const PotentialField&) = delete;

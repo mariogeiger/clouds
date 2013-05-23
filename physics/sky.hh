@@ -57,6 +57,7 @@ public:
 	void initialize(double plainTemperature, double plainPressure, double plainWindSpeed, double humidity);
 	void setWindSpeeds(const PotentialField& pot);
 	
+	double liquidState(size_t i, size_t j, size_t k) const;
 	double rain(size_t i, size_t j, double dt);
 	
 	void evolve(double dt);

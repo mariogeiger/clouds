@@ -39,10 +39,10 @@ void AridGround::evolve_vegetation(double nb_rain, size_t i, size_t j, double dt
 		double sides(0.);
 		double sum(0.);
 		
-		if(i > 0) { sides++; sum += _soil->at(i-1,j).get_vegetation(); }
-		if(i+1 < _soil->sizei()) { sides++; sum += _soil->at(i+1,j).get_vegetation(); }
-		if(j > 0) { sides++; sum += _soil->at(i,j-1).get_vegetation(); }
-		if(j+1 < _soil->sizej()) { sides++; sum += _soil->at(i,j+1).get_vegetation(); }
+		if(i > 0) { sides++; sum += _soil->vegetation(i-1,j); }
+		if(i+1 < _soil->sizei()) { sides++; sum += _soil->vegetation(i+1,j); }
+		if(j > 0) { sides++; sum += _soil->vegetation(i,j-1); }
+		if(j+1 < _soil->sizej()) { sides++; sum += _soil->vegetation(i,j+1); }
 		
 		_vegetation += nb_rain * 0.5 * (sum + _vegetation) / (sides + 1.0);
 	} else {

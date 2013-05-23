@@ -17,8 +17,6 @@ public:
 	double jToY(size_t j) const;
 	double kToZ(size_t k) const;
 
-	const T& at(size_t i, size_t j, size_t k) const; //!TODO: mettre dans protected
-
 	size_t sizei() const;
 	size_t sizej() const;
 	size_t sizek() const;
@@ -29,6 +27,8 @@ public:
 	void setSize(int nx, int ny, int nz); //!TODO: mettre dans protected
 	
 protected:
+	const T& at(size_t i, size_t j, size_t k) const;
+
 	Array3D<T> _d;
 	double _lambda;
 };
