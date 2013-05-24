@@ -2,10 +2,11 @@
 #define __GLBUFFER_HH__
 #include <GL/glew.h>
 
+// petit wrap des buffers de opengl
 class GLBuffer
 {
 public:
-	explicit GLBuffer(GLenum target = GL_ARRAY_BUFFER_ARB);
+	explicit GLBuffer(GLenum target);
 	GLBuffer(const GLBuffer&) = delete;
 	GLBuffer& operator =(GLBuffer) = delete;
 	

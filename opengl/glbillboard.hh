@@ -4,10 +4,13 @@
 #include "vec3.hh"
 #include "matrix4.hh"
 #include "glshader.hh"
+#include "glbuffer.hh"
 #include <vector>
 
 class GLBillBoards;
 
+// représante un billboard (texure oriantée selon un axe donné)
+// ici se sera simplement l'axe z
 class GLBillBoard
 {
 public:
@@ -36,8 +39,7 @@ public:
 	void addBillBoard(const GLBillBoard& bb);
 	
 private:
-	float m_width;
-	float m_height;
+	GLBuffer m_vbo;
 	std::vector<GLBillBoard> m_billboards;
 	GLShader m_program;
 	GLint m_centerLocation;

@@ -18,7 +18,6 @@
  *               +------ origine (0,0,0)
  */
 
-#include "glshader.hh"
 #include "glbuffer.hh"
 
 class GLPlant
@@ -30,7 +29,6 @@ public:
 	void init();
 	void draw(GLuint sideview, GLuint topview);
 private:
-	//GLShader m_program;
 	GLBuffer m_vbo;
 };
 

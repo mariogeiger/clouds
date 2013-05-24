@@ -4,6 +4,7 @@
 
 #define GLSL(version, shader)  "#version " #version "\n" #shader
 
+// wrap minimaliste des shaders d'opengl
 class GLShader
 {
 public:

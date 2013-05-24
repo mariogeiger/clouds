@@ -8,6 +8,7 @@
 #include "mount.hh"
 #include "ground.hh"
 
+// cette classe dessine une montagne avec opengl
 class GLMount
 {
 public:
