@@ -1,5 +1,6 @@
 #include "forest.hh"
 #include <iterator>
+#include <iostream>
 #include <cmath>
 
 constexpr double linear_fit(double input, double input_min, double input_max, double output_min, double output_max)
@@ -7,8 +8,16 @@ constexpr double linear_fit(double input, double input_min, double input_max, do
 	return (input - input_min) / (input_max - input_min) * (output_max - output_min) + output_min;
 }
 
+unsigned long hash_vec2d(double x, double y)
+{
+	unsigned long ulx = std::round(x);
+	unsigned long uly = std::round(y);
+	// 64 bit (32 pour uly, 32 pour ulx)
+	return (uly << 32) | (ulx & 0x00000000FFFFFFFF);
+}
+
 ///============ Plant ============
-Plant::Plant(const Forest* forest, double x, double y) :
+Plant::Plant(Forest* forest, double x, double y) :
 	m_x(x),
 	m_y(y),
 	m_age(0.0),
@@ -43,14 +52,15 @@ bool Plant::grow(double dt, std::back_insert_iterator<std::list<Plant*>> back_it
 		for (int i = 0; i < n; ++i) {
 			Vec2 p = random_seed_throw() + Vec2(m_x, m_y);
 			// copie dynamique
-			back_it = kid(p.x(), p.y());
+			if (m_forest->check_density(p.x(), p.y(), mass()))
+				back_it = kid(p.x(), p.y());
 		}
 	}
 	return true;
 }
 
 ///============ Beech ============
-Beech::Beech(const Forest* forest, double x, double y) :
+Beech::Beech(Forest* forest, double x, double y) :
 	Plant(forest, x, y)
 {
 }
@@ -84,6 +94,7 @@ Vec2 Beech::random_seed_throw()
 double Beech::initial_number() const { return 0.2; }
 double Beech::width() const { return 1.0; }
 double Beech::height() const { return 1.5; }
+double Beech::mass() const { return 1.0/4.0; }
 
 Beech* Beech::kid(double x, double y) const 
 {
@@ -91,7 +102,7 @@ Beech* Beech::kid(double x, double y) const
 }
 
 ///============ Palm ============
-Palm::Palm(const Forest* forest, double x, double y) :
+Palm::Palm(Forest* forest, double x, double y) :
 	Plant(forest, x, y)
 {
 }
@@ -125,6 +136,7 @@ Vec2 Palm::random_seed_throw()
 double Palm::initial_number() const { return 0.2; }
 double Palm::width() const { return 0.5; }
 double Palm::height() const { return 0.5; }
+double Palm::mass() const { return 1.0/10.0; }
 
 Palm* Palm::kid(double x, double y) const 
 {
@@ -132,7 +144,7 @@ Palm* Palm::kid(double x, double y) const
 }
 
 ///============ Bush ============
-Bush::Bush(const Forest* forest, double x, double y) :
+Bush::Bush(Forest* forest, double x, double y) :
 	Plant(forest, x, y)
 {
 }
@@ -167,6 +179,7 @@ Vec2 Bush::random_seed_throw()
 double Bush::initial_number() const { return 0.3; }
 double Bush::width() const { return 0.4; }
 double Bush::height() const { return 0.4; }
+double Bush::mass() const { return 1.0/10.0; }
 
 Bush* Bush::kid(double x, double y) const 
 {
@@ -206,12 +219,22 @@ void Forest::grow(double dt)
 	std::back_insert_iterator<std::list<Plant*>> back_it(m_plants);
 	for (auto it = m_plants.begin(); it != m_plants.end(); ) {
 		if (!(*it)->grow(dt, back_it)) {
+			m_density[hash_vec2d((*it)->x(), (*it)->y())] -= (*it)->mass();
 			delete *it;
 			it = m_plants.erase(it);
 		} else {
 			++it;
 		}
 	}
+}
+
+bool Forest::check_density(double x, double y, double mass)
+{
+	double &d = m_density[hash_vec2d(x, y)];
+	if (d + mass > 1.0)
+		return false;
+	d += mass;
+	return true;
 }
 
 void Forest::draw(std::ostream& out) const {

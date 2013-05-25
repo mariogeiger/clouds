@@ -10,13 +10,14 @@
 #include <list>
 #include <random>
 #include <string>
+#include <map>
 
 class Forest;
 
 class Plant
 {
 public:
-	Plant(const Forest* forest, double x, double y);
+	Plant(Forest* forest, double x, double y);
 	virtual ~Plant();
 	bool grow(double dt, std::back_insert_iterator<std::list<Plant*>> back_it);
 	
@@ -27,6 +28,7 @@ public:
 	virtual double initial_number() const = 0; // nombre initial de plantes par cases de terrain
 	virtual double width() const = 0;
 	virtual double height() const = 0;
+	virtual double mass() const = 0;
 	virtual Plant* kid(double x, double y) const = 0; // crée un enfant à son image
 	virtual int id() const = 0; // pour distinguer les espèces (textures)
 	virtual std::string species() const = 0;
@@ -42,7 +44,7 @@ protected:
 	double m_y;
 	double m_age;
 	bool m_fertile;
-	const Forest *m_forest;
+	Forest *m_forest;
 	Vec3d m_soil;
 	double m_veg;
 };
@@ -50,7 +52,7 @@ protected:
 class Beech : public Plant
 {
 public:
-	Beech(const Forest* forest, double x, double y);
+	Beech(Forest* forest, double x, double y);
 	double probability_of_surviving() override;
 	double rate_of_growth() override;
 	int number_of_seeds() override;
@@ -58,6 +60,7 @@ public:
 	double initial_number() const override;
 	double width() const override;
 	double height() const override;
+	double mass() const override;
 	Beech* kid(double x, double y) const override;
 	inline int id() const override { return 0; }
 	std::string species() const override { return "beech"; }
@@ -66,7 +69,7 @@ public:
 class Palm : public Plant
 {
 public:
-	Palm(const Forest* forest, double x, double y);
+	Palm(Forest* forest, double x, double y);
 	double probability_of_surviving() override;
 	double rate_of_growth() override;
 	int number_of_seeds() override;
@@ -74,6 +77,7 @@ public:
 	double initial_number() const override;
 	double width() const override;
 	double height() const override;
+	double mass() const override;
 	Palm* kid(double x, double y) const override;
 	inline int id() const override { return 1; }
 	std::string species() const override { return "palm tree"; }
@@ -82,7 +86,7 @@ public:
 class Bush : public Plant
 {
 public:
-	Bush(const Forest* forest, double x, double y);
+	Bush(Forest* forest, double x, double y);
 	double probability_of_surviving() override;
 	double rate_of_growth() override;
 	int number_of_seeds() override;
@@ -90,6 +94,7 @@ public:
 	double initial_number() const override;
 	double width() const override;
 	double height() const override;
+	double mass() const override;
 	Bush* kid(double x, double y) const override;
 	inline int id() const override { return 2; }
 	std::string species() const override { return "bush"; }
@@ -103,6 +108,7 @@ public:
 	void init();
 	void populate(const Plant& seed);
 	void grow(double dt);
+	bool check_density(double x, double y, double density);
 	
 	inline const Ground* ground() const { return m_ground; }
 	inline const std::list<Plant*>& plants() const { return m_plants; }
@@ -111,6 +117,7 @@ public:
 private:
 	std::list<Plant*> m_plants;
 	const Ground* m_ground;
+	std::map<unsigned long, double> m_density;
 };
 
 #endif

@@ -22,6 +22,7 @@ private:
 	// Parametres et option du programmes, initialises dans OnCmdLineParsed
 	wxString _xmlFile;
 	long _layerCount;
+	bool _verbose;
 };
 
 IMPLEMENT_APP(MyApp)
@@ -53,6 +54,7 @@ bool MyApp::OnInit()
 	_frame->Show();
 	cout << "ok" << endl;
 
+	_glPane->setVerbose(_verbose);
 	_glPane->initGL();
 	_glPane->setLayerCount(_layerCount);
 	
@@ -87,6 +89,8 @@ bool MyApp::OnCmdLineParsed(wxCmdLineParser& parser)
 
 	if (parser.Found(wxT("billboards")))
 		_layerCount = 0;
+		
+	_verbose = parser.Found(wxT("verbose"));
 
 	return true;
 }
