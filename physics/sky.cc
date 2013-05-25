@@ -119,11 +119,11 @@ double Sky::rain(size_t i, size_t j, double dt)
 
 void Sky::evolve(double dt)
 {
-	dt /= 20.0; // sinon les nuages vont trop vite
+	dt /= 100.0; // sinon les nuages vont trop vite
 	for (size_t i = 0; i < sizei(); ++i) {
 	for (size_t j = 0; j < sizej(); ++j) {
 	for (size_t k = 0; k < sizek(); ++k) {
-		AirCube& c = _d(i,j,k);
+		AirCube& c = _d(i,j,k); // current
 		//if (i == 0 && c._liquidState < 1.0 && rdm::canonical() < 0.001) {
 			//c._humidity *= 1.01;
 		//}
@@ -140,7 +140,14 @@ void Sky::evolve(double dt)
 		if (ii == i && jj == j && kk == k) {
 			// avance pas
 		} else if (/*ii >= 0 &&*/ ii < sizei() && /*jj >= 0 &&*/ jj < sizej() && /*kk >= 0 &&*/ kk < sizek()) {
-			AirCube& p = _d(ii,jj,kk);
+			AirCube& p = _d(ii,jj,kk); // previous
+
+			if (i != 0 && j != 0 && k != 0 && i != sizei()-1 && j != sizej()-1 && k != sizek()-1)
+				c._humidity += p._humidity * 0.01;
+			if (ii != 0 && jj != 0 && kk != 0 && ii != sizei()-1 && jj != sizej()-1 && kk != sizek()-1)
+				p._humidity *= 0.99;
+	
+			/*
 			// si C est nuageuse mais P ne l’est pas
 			if (c.liquidState() > 1.0 && p.liquidState() <= 1.0)
 				// diminuer l’humidité de C de 1.7%
@@ -149,6 +156,7 @@ void Sky::evolve(double dt)
 			if (c.liquidState() <= 1.0 && p.liquidState() > 1.0)
 				// augmenter l’humidité de C de 5%
 				c._humidity *= 1.05;
+		*/
 		}
 	}}}
 	for (size_t i = 0; i < sizei(); ++i) { 

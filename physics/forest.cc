@@ -43,6 +43,9 @@ bool Plant::grow(double dt, std::back_insert_iterator<std::list<Plant*>> back_it
 		return false;
 	
 	// faire grandir
+	static double vmax = 0.0;
+	vmax = std::max(vmax, m_veg);
+	std::cout << vmax << std::endl;
 	m_age += rate_of_growth() * dt;
 	
 	// lancer des graines
@@ -77,7 +80,7 @@ double Beech::probability_of_surviving()
 
 double Beech::rate_of_growth()
 {
-	return linear_fit(m_veg, 0.0, 1.0, 1.0/40.0, 1.0/25.0);
+	return linear_fit(m_veg, 0.0, 1.0, 1.0/20.0, 1.0/3.0);
 }
 
 int Beech::number_of_seeds()
@@ -120,7 +123,7 @@ double Palm::probability_of_surviving()
 double Palm::rate_of_growth()
 {
 	// 10 secondes
-	return linear_fit(m_veg, 0.0, 1.0, 1.0/25.0, 1.0/15.0);
+	return linear_fit(m_veg, 0.0, 1.0, 1.0/10.0, 1.0/2.0);
 }
 
 int Palm::number_of_seeds()
@@ -153,7 +156,6 @@ double Bush::probability_of_surviving()
 {
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
 	double f1 = linear_fit(m_age, 0.0, 1.0, 0.7, 1.0);
-	f1 = f1 * f1;
 	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.8, 1.0);
 	// dans l'ordre : rocky , arid, fertile
 	return dot(m_soil, Vec3d(0.9999, 0.9, 0.9)) * f1 * f2;
@@ -162,7 +164,7 @@ double Bush::probability_of_surviving()
 double Bush::rate_of_growth()
 {
 	// pousse en une minute
-	return linear_fit(m_veg, 0.0, 1.0, 1.0/25.0, 1.0/15.0);
+	return linear_fit(m_veg, 0.0, 1.0, 1.0/5.0, 1.0/2.0);
 }
 
 int Bush::number_of_seeds()

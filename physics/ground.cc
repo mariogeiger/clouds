@@ -21,19 +21,20 @@ FertileGround::FertileGround(Ground* soil) : GroundCell(soil) {}
 
 // initialisation du niveau de végétation
 void RockyGround::init_vegetation() {
-	set_vegetation(rdm::normal(0.3,0.01));
+	set_vegetation(rdm::normal(0.1,0.01));
 }
 void AridGround::init_vegetation() {
-	set_vegetation(rdm::normal(0.5,0.03));
+	set_vegetation(rdm::normal(0.2,0.03));
 }
 void FertileGround::init_vegetation() {
-	set_vegetation(rdm::normal(0.7,0.05));
+	set_vegetation(rdm::normal(0.3,0.05));
 }
 
 // évolution du niveau de végétation ; augmentation proportionnelle à la quantité de pluie
 void RockyGround::evolve_vegetation(double nb_rain, size_t , size_t , double dt) {
 	if(nb_rain > 0) {
 		_vegetation += nb_rain * 0.2;
+		if (_vegetation > 1.0) _vegetation = 1.0;
 	} else {
 		_vegetation *= std::pow(0.85, dt);
 	}
@@ -49,6 +50,7 @@ void AridGround::evolve_vegetation(double nb_rain, size_t i, size_t j, double dt
 		if(j+1 < _soil->sizej()) { sides++; sum += _soil->vegetation(i,j+1); }
 		
 		_vegetation += nb_rain * 0.5 * (sum + _vegetation) / (sides + 1.0);
+		if (_vegetation > 1.0) _vegetation = 1.0;
 	} else {
 		_vegetation *= std::pow(0.9, dt);
 	}
@@ -56,6 +58,7 @@ void AridGround::evolve_vegetation(double nb_rain, size_t i, size_t j, double dt
 void FertileGround::evolve_vegetation(double nb_rain, size_t , size_t , double dt) {
 	if(nb_rain > 0) {
 		_vegetation *= std::pow(1.05, nb_rain);
+		if (_vegetation > 1.0) _vegetation = 1.0;
 	} else {
 		_vegetation *= std::pow(0.95, dt);
 	}

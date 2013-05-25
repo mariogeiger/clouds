@@ -17,14 +17,14 @@ public:
 
 	void draw(std::ostream& out) const override;
 
-	inline Vec3d windSpeed() const { return _windSpeed; }
+	inline Vec3d windSpeed() const         { return _windSpeed; }
 	inline double windSpeedSquared() const { return _windSpeedSquared; }
-	inline double enthalpy() const { return _enthalpy; }
-	inline double temperature() const { return _temperature; }
-	inline double pressure() const { return _pressure; }
-	inline double partialPressure() const { return _partialPressure; }
-	inline double vaporPressure() const { return _vaporPressure; }
-	inline double liquidState() const { return _liquidState; }
+	inline double enthalpy() const         { return _enthalpy; }
+	inline double temperature() const      { return _temperature; }
+	inline double pressure() const         { return _pressure; }
+	inline double partialPressure() const  { return _partialPressure; }
+	inline double vaporPressure() const    { return _vaporPressure; }
+	inline double liquidState() const      { return _liquidState; }
 	
 	inline void setWindSpeed(Vec3d windSpeed) { _windSpeed = windSpeed; _windSpeedSquared = windSpeed.lengthSquared(); }
 	
