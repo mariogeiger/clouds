@@ -4,6 +4,8 @@
 #include <string>
 #include <map>
 #include <iostream>
+#include <stack>
+#include <vector>
 
 /***********************************************************************
  * La classe XmlReader ne fournit qu'un parsage très limité du XML.
@@ -34,7 +36,7 @@
  * ref:  http://www.w3.org/TR/2008/REC-xml-20081126/
  **********************************************************************/
 
-class XmlReader
+class SAXXmlReader
 {
 public:
 	bool parse(std::istream* input);
@@ -85,6 +87,63 @@ private:
 	char _ent; // last entity parsed
 	std::string _string; // last name parsed
 	std::map<std::string, std::string> _attribs;
+};
+
+// DOM
+class DOMXmlElement
+{
+public:
+	DOMXmlElement();
+	DOMXmlElement(const DOMXmlElement& other);
+	DOMXmlElement(DOMXmlElement&& other);
+	~DOMXmlElement();
+	DOMXmlElement& operator =(DOMXmlElement other);
+
+	const std::string& tagname() const;
+	void setTagName(const std::string& tagname);
+	void setAttribs(const std::map<std::string, std::string>& attribs);
+	
+	std::string attribute(const std::string& name, bool* ok = nullptr) const;
+	bool attributeValue(const std::string& name, double* val1) const;
+	bool attributeValue(const std::string& name, double* val1, double* val2) const;
+	bool attributeValue(const std::string& name, double* val1, double* val2, double* val3) const;
+	bool attributeValue(const std::string& name, int* val1) const;
+	bool attributeValue(const std::string& name, int* val1, int* val2) const;
+	bool attributeValue(const std::string& name, int* val1, int* val2, int* val3) const;
+	
+	const DOMXmlElement& child(size_t i) const;
+	size_t childrenCount() const;
+	
+	const std::string& cdsect(size_t i) const;
+	size_t cdsectCount() const;
+	
+	void addChild(const DOMXmlElement& elem);
+	void addChild(DOMXmlElement&& elem);
+	void addCDSect(const std::string& data);
+private:
+	std::string m_tagname;
+	std::map<std::string, std::string> m_attribs;
+	std::vector<DOMXmlElement*> m_children;
+	std::vector<std::string> m_CDSect;
+};
+
+class DOMXmlReader : public SAXXmlReader
+{
+public:
+	bool parse(std::istream* input);
+	
+	const DOMXmlElement& rootElement() const;
+
+	bool startTagParsed(const std::string& tagname, const std::map<std::string, std::string>& attribs) override;
+	bool emptyTagParsed(const std::string& tagname, const std::map<std::string, std::string>& attribs) override;
+	bool endTagParsed(const std::string& tagname) override;
+	bool contentParsed(const std::string& content) override;
+	bool commentParsed(const std::string& comment) override;
+	bool processingInstructionParsed(const std::string& target, const std::string& data) override;
+	bool cdataSectionParsed(const std::string& data) override;
+
+private:
+	std::stack<DOMXmlElement> m_current;
 };
 
 #endif

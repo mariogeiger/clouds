@@ -29,6 +29,14 @@ semaine sur le projet ?
 ------------------------------------------------------------------------
 
 =====================
+     RAPIDEMENT
+=====================
+	make clouds_view
+	./clouds_view simple.xml
+	./clouds_view example.xml
+	./clouds_view cervin.xml
+
+=====================
      COMPILATION
 =====================
 

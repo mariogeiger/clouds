@@ -65,12 +65,6 @@ public:
 	const T* data() const;
 	T* data();
 
-	// range-based for loops
-	T* begin();
-	const T* begin() const;
-	T* end();
-	const T* end() const;
-
 private:
 	inline constexpr size_t xyz2i(size_t x, size_t y, size_t z, size_t sx, size_t sy) const;
 	inline constexpr void i2xyz(size_t i, size_t sx, size_t sy, size_t sz, size_t &x, size_t &y, size_t &z) const;
@@ -173,7 +167,7 @@ void Array3D<T>::resize(size_t sx, size_t sy, size_t sz)
 		}
 	}
 
-	delete[] _d; // Note, however, that deleting a null posize_ter has no effect
+	delete[] _d; // Note, however, that deleting a null pointer has no effect
 	_d = d;
 	_sx = sx;
 	_sy = sy;
@@ -259,30 +253,6 @@ template<typename T>
 T* Array3D<T>::data()
 {
 	return _d;
-}
-
-template<typename T>
-T* Array3D<T>::begin()
-{
-	return _d;
-}
-
-template<typename T>
-const T* Array3D<T>::begin() const
-{
-	return _d;
-}
-
-template<typename T>
-T* Array3D<T>::end()
-{
-	return _d + _si;
-}
-
-template<typename T>
-const T* Array3D<T>::end() const
-{
-	return _d + _si;
 }
 
 template<typename T>

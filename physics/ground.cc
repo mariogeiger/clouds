@@ -1,8 +1,12 @@
 #include "ground.hh"
 #include <cmath>
+#include <iostream>
 using namespace std;
 
 GroundCell::GroundCell(Ground* soil) : _vegetation(0.), _soil(soil) {}
+GroundCell::~GroundCell() 
+{
+}
 
 // méthode pour changer la végétation; vérifie que le paramètre est dans le bon intervalle [0,1]
 void GroundCell::set_vegetation(float vege) {
@@ -58,6 +62,13 @@ void FertileGround::evolve_vegetation(double nb_rain, size_t , size_t , double d
 }
 
 Ground::Ground(size_t Nx, size_t Ny, double lambda) : WorldCube(Nx, Ny, 1, lambda) {}
+
+Ground::~Ground()
+{
+	for (size_t i = 0; i < _d.size(); ++i) {
+		delete _d[i];
+	}
+}
 
 // initialisation du sol (détermination des types de terrains et niveau de végétation initial)
 void Ground::init(const Mount* mountain, double limit_alt) {

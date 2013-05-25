@@ -67,7 +67,8 @@ Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda, double windSpeed) :
 	WorldCube<AirCube>(nx, ny, nz, lambda),
 	_bernouilliConstant(0.0)
 {
-	for (auto c : _d) c.setWindSpeed(Vec3d(1.0, 0.0, 0.0) * windSpeed);
+	for (size_t i = 0; i < _d.size(); ++i) 
+		_d[i].setWindSpeed(Vec3d(1.0, 0.0, 0.0) * windSpeed);
 }
 
 Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda) :

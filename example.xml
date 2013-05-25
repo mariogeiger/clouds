@@ -1,6 +1,6 @@
 <system lambda="0.689655172" size="50;50;35" plainWindSpeed="20.0" 
         plainTemperature="284.5" plainPressure="101325" humidity="8e-3" 
-        epsilon="0.05" precision="100000" maxiter="5000">
+        epsilon="0.05" precision="100000.0" maxiter="5000">
 <mountrange>
 	<mountsimple position="26;26"  alt="8"  spread="4;9" />
 	<mountsimple position="13;33"  alt="12" spread="10;3" />

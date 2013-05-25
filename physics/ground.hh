@@ -15,6 +15,7 @@ class Ground;
 class GroundCell {														// classe abstraite, terrain générique
 	public:
 		GroundCell(Ground* soil);
+		virtual ~GroundCell();
 		
 		void set_vegetation(float vege);
 		float get_vegetation() const { return _vegetation; }
@@ -59,6 +60,7 @@ class FertileGround : public GroundCell {
 class Ground : public WorldCube<GroundCell*>, public TextDrawable { //Used as 2D array only !
 	public:
 		Ground(size_t Nx, size_t Ny, double lambda);
+		~Ground();
 		
 		void init(const Mount* mountain, double limit_alt);
 		void evolve(Sky& sky, double dt);
