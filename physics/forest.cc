@@ -245,7 +245,8 @@ void Plant::draw(std::ostream& out) const {
 void Forest::draw(std::ostream& out) const {
 	out << " A forest; for each plant, position (x,y), species, and age :" << std::endl;
 	for(auto it = m_plants.begin(); it != m_plants.end(); ++it) {
-		out << *it << std::endl;
+		it->draw(out);
+		out << std::endl;
 	}
 	out << std::endl;
 }
