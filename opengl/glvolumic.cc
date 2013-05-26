@@ -98,7 +98,6 @@ void GLVolumic::draw()
 		_updatedVBO = true;
 	}
 
-	//glPushAttrib(GL_ENABLE_BIT);
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -125,7 +124,6 @@ void GLVolumic::draw()
 
 	glPopMatrix();
 	glMatrixMode(GL_MODELVIEW);
-	//glPopAttrib();
 }
 
 void GLVolumic::uploadTexture()

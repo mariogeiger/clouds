@@ -3,21 +3,25 @@
 #include "gltexture.hh"
 
 // ------------------------- GLSL shaders ------------------------------
+// vertex shader
 static const GLchar *vsrc = GLSL(120,
-varying vec4 p;
 void main(void)
 {
-	p = gl_Position = gl_ProjectionMatrix * mat4(mat3(gl_ModelViewMatrix)) * gl_Vertex;
+	// ignore la partie translation de la matrice MODELVIEW
+	gl_Position = gl_ProjectionMatrix * mat4(mat3(gl_ModelViewMatrix)) * gl_Vertex;
+	
+	// reporte les coordonnées textures pour le fragment shader
 	gl_TexCoord[0] = gl_MultiTexCoord0;
 }
 );
 
+// fragment shader
 static const GLchar *fsrc = GLSL(120,
-varying vec4 p;
 uniform samplerCube tex0;
 void main (void)
 {
-	gl_FragColor = textureCube(tex0, gl_TexCoord[0].xyz);// + gl_TexCoord[0];
+	// utilise l'extention textureCube pour pas s'embeter
+	gl_FragColor = textureCube(tex0, gl_TexCoord[0].xyz);
 }
 ); 
 
@@ -42,6 +46,7 @@ void GLSkybox::loadTexture(int faceId, unsigned int size, const unsigned char *d
 
 void GLSkybox::init()
 {
+	// génère les texures et crée le program shader
 	glGenTextures(6, textures);
 	_program.init();
 	_program.addVertexSourceCode(vsrc);
@@ -54,8 +59,6 @@ void GLSkybox::init()
 
 void GLSkybox::draw()
 {
-	glPushAttrib(GL_ENABLE_BIT);
-	glEnable(GL_TEXTURE_CUBE_MAP);
 	glActiveTexture(GL_TEXTURE0);
 	
 	static const GLfloat vertices[72] = {
@@ -103,12 +106,11 @@ void GLSkybox::draw()
 	glClientActiveTexture(GL_TEXTURE0);
 	glTexCoordPointer(3, GL_FLOAT, 0, vertices);
 
-	glDepthMask(GL_FALSE);
+	glDepthMask(GL_FALSE);							// ne pas écrire sur le DEPTH BUFFER
 	glDrawArrays(GL_QUADS, 0, 24);
 	glDepthMask(GL_TRUE);
     
-	//glDisableClientState(GL_VERTEX_ARRAY);
-	//glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+	glDisableClientState(GL_VERTEX_ARRAY);
+	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 	_program.release();
-	glPopAttrib();
 }

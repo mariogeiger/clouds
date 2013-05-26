@@ -33,6 +33,7 @@ public:
 	void keyReleased(wxKeyEvent& event);
 
 	void setLayerCount(long layerCount);
+	void setVerbose(bool on);
 private:
 	void loadSky();
 
@@ -64,6 +65,8 @@ private:
 	                      , F= (1u << 7) };
 	uint m_pressed;
 	long m_mouseLastX, m_mouseLastY;
+	
+	bool m_verbose;
 	
 DECLARE_EVENT_TABLE()
 };

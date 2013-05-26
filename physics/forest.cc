@@ -1,5 +1,6 @@
 #include "forest.hh"
 #include <iterator>
+#include <iostream>
 #include <cmath>
 
 constexpr double linear_fit(double input, double input_min, double input_max, double output_min, double output_max)
@@ -7,12 +8,19 @@ constexpr double linear_fit(double input, double input_min, double input_max, do
 	return (input - input_min) / (input_max - input_min) * (output_max - output_min) + output_min;
 }
 
+unsigned long hash_vec2d(double x, double y)
+{
+	unsigned long ulx = std::round(x);
+	unsigned long uly = std::round(y);
+	// 64 bit (32 pour uly, 32 pour ulx)
+	return (uly << 32) | (ulx & 0x00000000FFFFFFFF);
+}
+
 ///============ Plant ============
-Plant::Plant(const Forest* forest, double x, double y) :
+Plant::Plant(Forest* forest, double x, double y) :
 	m_x(x),
 	m_y(y),
 	m_age(0.0),
-	m_fertile(true),
 	m_forest(forest)
 {
 	m_soil = m_forest->ground()->soil(m_x, m_y);
@@ -34,23 +42,26 @@ bool Plant::grow(double dt, std::back_insert_iterator<std::list<Plant*>> back_it
 		return false;
 	
 	// faire grandir
+	double age1 = std::floor(m_age);
 	m_age += rate_of_growth() * dt;
+	double age2 = std::floor(m_age);
 	
-	// lancer des graines
-	if (m_age >= 1.0 && m_fertile) {
-		m_fertile = false;
+	// lancer des graines (les plantes se reproduisent à chaque cycle de croissance)
+	// caractériser par le passage à l'unité suivante de la variable age
+	if (age1 != age2) {
 		int n = number_of_seeds();
 		for (int i = 0; i < n; ++i) {
 			Vec2 p = random_seed_throw() + Vec2(m_x, m_y);
 			// copie dynamique
-			back_it = kid(p.x(), p.y());
+			if (m_forest->check_density(p.x(), p.y(), mass()))
+				back_it = kid(p.x(), p.y());
 		}
 	}
 	return true;
 }
 
 ///============ Beech ============
-Beech::Beech(const Forest* forest, double x, double y) :
+Beech::Beech(Forest* forest, double x, double y) :
 	Plant(forest, x, y)
 {
 }
@@ -67,7 +78,7 @@ double Beech::probability_of_surviving()
 
 double Beech::rate_of_growth()
 {
-	return linear_fit(m_veg, 0.0, 1.0, 1.0/40.0, 1.0/25.0);
+	return linear_fit(m_veg, 0.0, 1.0, 1.0/20.0, 1.0/4.0) * std::exp(-m_age / 5.0);
 }
 
 int Beech::number_of_seeds()
@@ -82,8 +93,9 @@ Vec2 Beech::random_seed_throw()
 }
 
 double Beech::initial_number() const { return 0.2; }
-double Beech::width() const { return 1.0; }
-double Beech::height() const { return 1.5; }
+double Beech::width() const          { return 1.0; }
+double Beech::height() const         { return 1.5; }
+double Beech::mass() const           { return 1.0/3.0; }
 
 Beech* Beech::kid(double x, double y) const 
 {
@@ -91,7 +103,7 @@ Beech* Beech::kid(double x, double y) const
 }
 
 ///============ Palm ============
-Palm::Palm(const Forest* forest, double x, double y) :
+Palm::Palm(Forest* forest, double x, double y) :
 	Plant(forest, x, y)
 {
 }
@@ -99,22 +111,22 @@ Palm::Palm(const Forest* forest, double x, double y) :
 double Palm::probability_of_surviving()
 {
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
-	double f1 = linear_fit(m_age, 0.0, 1.0, 0.75, 1.0);
+	double f1 = linear_fit(m_age, 0.0, 1.0, 0.8, 1.0);
 	f1 = f1 * f1;
 	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.9, 1.0);
 	// dans l'ordre : rocky , arid, fertile
-	return dot(m_soil, Vec3d(0.9, 0.9999, 0.9)) * f1 * f2;
+	return dot(m_soil, Vec3d(0.9, 0.999, 0.9)) * f1 * f2;
 }
 
 double Palm::rate_of_growth()
 {
 	// 10 secondes
-	return linear_fit(m_veg, 0.0, 1.0, 1.0/25.0, 1.0/15.0);
+	return linear_fit(m_veg, 0.0, 1.0, 1.0/10.0, 1.0/3.0) * std::exp(-m_age / 5.0);
 }
 
 int Palm::number_of_seeds()
 {
-	return rdm::uniformi(3, 9);
+	return rdm::uniformi(1, 4);
 }
 
 Vec2 Palm::random_seed_throw()
@@ -125,6 +137,7 @@ Vec2 Palm::random_seed_throw()
 double Palm::initial_number() const { return 0.2; }
 double Palm::width() const { return 0.5; }
 double Palm::height() const { return 0.5; }
+double Palm::mass() const { return 1.0/5.0; }
 
 Palm* Palm::kid(double x, double y) const 
 {
@@ -132,7 +145,7 @@ Palm* Palm::kid(double x, double y) const
 }
 
 ///============ Bush ============
-Bush::Bush(const Forest* forest, double x, double y) :
+Bush::Bush(Forest* forest, double x, double y) :
 	Plant(forest, x, y)
 {
 }
@@ -140,23 +153,23 @@ Bush::Bush(const Forest* forest, double x, double y) :
 double Bush::probability_of_surviving()
 {
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
-	double f1 = linear_fit(m_age, 0.0, 1.0, 0.7, 1.0);
+	double f1 = linear_fit(m_age, 0.0, 1.0, 0.8, 1.0);
 	f1 = f1 * f1;
-	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.8, 1.0);
+	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.9, 1.0);
 	// dans l'ordre : rocky , arid, fertile
-	return dot(m_soil, Vec3d(0.9999, 0.9, 0.9)) * f1 * f2;
+	return dot(m_soil, Vec3d(0.999, 0.9, 0.9)) * f1 * f2;
 }
 
 double Bush::rate_of_growth()
 {
 	// pousse en une minute
-	return linear_fit(m_veg, 0.0, 1.0, 1.0/25.0, 1.0/15.0);
+	return linear_fit(m_veg, 0.0, 1.0, 1.0/10.0, 1.0/3.0) * std::exp(-m_age / 5.0);
 }
 
 int Bush::number_of_seeds()
 {
 	// dans l'ordre : rocky , arid, fertile
-	return 3;
+	return 2;
 }
 
 Vec2 Bush::random_seed_throw()
@@ -167,6 +180,7 @@ Vec2 Bush::random_seed_throw()
 double Bush::initial_number() const { return 0.3; }
 double Bush::width() const { return 0.4; }
 double Bush::height() const { return 0.4; }
+double Bush::mass() const { return 1.0/5.0; }
 
 Bush* Bush::kid(double x, double y) const 
 {
@@ -206,6 +220,7 @@ void Forest::grow(double dt)
 	std::back_insert_iterator<std::list<Plant*>> back_it(m_plants);
 	for (auto it = m_plants.begin(); it != m_plants.end(); ) {
 		if (!(*it)->grow(dt, back_it)) {
+			m_density[hash_vec2d((*it)->x(), (*it)->y())] -= (*it)->mass();
 			delete *it;
 			it = m_plants.erase(it);
 		} else {
@@ -214,10 +229,19 @@ void Forest::grow(double dt)
 	}
 }
 
+bool Forest::check_density(double x, double y, double mass)
+{
+	double &d = m_density[hash_vec2d(x, y)];
+	if (d + mass > 1.0)
+		return false;
+	d += mass;
+	return true;
+}
+
 void Forest::draw(std::ostream& out) const {
 	out << " A forest; for each plant, position (x,y), species, age, and fertility (0 or 1) :" << std::endl;
 	for(auto it = m_plants.begin(); it != m_plants.end(); ++it) {
-		out << (*it)->x() << " " << (*it)->y() << " " << (*it)->species() << " " << (*it)->age() << " " << ((*it)->fertility() ? 1 : 0) << std::endl;
+		out << (*it)->x() << " " << (*it)->y() << " " << (*it)->species() << " " << (*it)->age() << " " << std::endl;
 	}
 	out << std::endl;
 }

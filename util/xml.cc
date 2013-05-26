@@ -1,5 +1,6 @@
 #include "xml.hh"
 #include <cstring>
+#include "stringutil.hh"
 
 /* Parsage basé sur le principe de la machine de Turing
  *
@@ -9,7 +10,7 @@ using namespace std;
 
 enum CharType {NameBegin = 0x1, NameNotBegin = 0x2, WhiteSpace = 0x4, Unknown = 0x8};
 
-bool XmlReader::parse(std::istream* input)
+bool SAXXmlReader::parse(std::istream* input)
 {
 	// init states
 	_input = input;
@@ -35,23 +36,23 @@ bool XmlReader::parse(std::istream* input)
 	return true;
 }
 
-int XmlReader::line() const
+int SAXXmlReader::line() const
 {
 	return _line;
 }
 
-int XmlReader::column() const
+int SAXXmlReader::column() const
 {
 	return _column;
 }
 
-const std::string& XmlReader::errorString() const
+const std::string& SAXXmlReader::errorString() const
 {
 	return _errorString;
 }
 
 // commence n'importe ou et finit a un Elem ou EOF
-bool XmlReader::parseMisc()
+bool SAXXmlReader::parseMisc()
 {
 	const int statInit = 0;
 	const int statWs   = 1;
@@ -128,7 +129,7 @@ bool XmlReader::parseMisc()
 }
 
 // commence après un "<?" et finit apres "?>"
-bool XmlReader::parsePInstr()
+bool SAXXmlReader::parsePInstr()
 {
 	const int statInit = 0;
 	const int statTarg = 1;
@@ -216,7 +217,7 @@ bool XmlReader::parsePInstr()
 }
 
 // commence apres un "<" finit apres un ">"
-bool XmlReader::parseElement()
+bool SAXXmlReader::parseElement()
 {
 	const int statInit   = 0; // lit le permier char
 	const int statSTag   = 1; // lit le start tag
@@ -331,7 +332,7 @@ bool XmlReader::parseElement()
 }
 
 // commence apres un ">" fini apres un "</"
-bool XmlReader::parseContent()
+bool SAXXmlReader::parseContent()
 {
 	const int statInit   = 0; // lit le permier char
 	const int statWs     = 1; // save un ' ' meme si c'est un '\n'
@@ -480,7 +481,7 @@ bool XmlReader::parseContent()
 }
 
 // commence apres un "<!-" finit apres un "-->"
-bool XmlReader::parseComment()
+bool SAXXmlReader::parseComment()
 {
 	const int statInit  = 0; 
 	const int statDash1 = 1; // lire '-'
@@ -550,7 +551,7 @@ bool XmlReader::parseComment()
 }
 
 // commence apres "<![" finit apres ']]>'
-bool XmlReader::parseCDSect()
+bool SAXXmlReader::parseCDSect()
 {
 	const int statInit  = 0;
 	const int statCDATA = 1;
@@ -628,7 +629,7 @@ bool XmlReader::parseCDSect()
 }
 
 // commence apres un "&" finit apres un ";"
-bool XmlReader::parseEntity()
+bool SAXXmlReader::parseEntity()
 {
 	/*
 	 * &lt;     <   less than
@@ -714,7 +715,7 @@ bool XmlReader::parseEntity()
 }
 
 // commence avec un Begi termine apres un ' ou "
-bool XmlReader::parseAttribute()
+bool SAXXmlReader::parseAttribute()
 {
 	if (!parseName())
 		return false;
@@ -768,7 +769,7 @@ bool XmlReader::parseAttribute()
 }
 
 // commence sur un Begi fini apres le Name
-bool XmlReader::parseName()
+bool SAXXmlReader::parseName()
 {
 	_string.clear();
 	do {
@@ -784,7 +785,7 @@ bool XmlReader::parseName()
 }
 
 // commence sur un WSpa fini apres les WSpa peu etre EOF
-void XmlReader::eatWs()
+void SAXXmlReader::eatWs()
 {
 	do {
 		getNext();
@@ -793,7 +794,7 @@ void XmlReader::eatWs()
 }
 
 // lit le caractère courrant et les (n-1) suivants, termine après
-void XmlReader::read(char *str, int n)
+void SAXXmlReader::read(char *str, int n)
 {
 	do {
 		*str++ = _c;
@@ -801,7 +802,7 @@ void XmlReader::read(char *str, int n)
 	} while (!_input->eof() && --n);
 }
 
-void XmlReader::getNext()
+void SAXXmlReader::getNext()
 {
 	_c = _input->get();
 	
@@ -812,7 +813,7 @@ void XmlReader::getNext()
 	_column++; // 1st char of a line => column = 1
 }
 
-void XmlReader::getCharType()
+void SAXXmlReader::getCharType()
 {
 	constexpr int NBNB = NameBegin | NameNotBegin;
 	constexpr int NotB = NameNotBegin;
@@ -857,4 +858,243 @@ void XmlReader::getCharType()
 		_ctype = charTypeTable[int(_c)];
 	else
 		_ctype = Unkn;
+}
+
+
+/***********************************************************************
+ * 
+ **********************************************************************/
+
+DOMXmlElement::DOMXmlElement()
+{
+}
+
+DOMXmlElement::DOMXmlElement(const DOMXmlElement& other) :
+	m_tagname(other.m_tagname),
+	m_attribs(other.m_attribs),
+	m_CDSect(other.m_CDSect)
+{
+	for (auto ptr : other.m_children)
+		m_children.push_back(new DOMXmlElement(*ptr));
+}
+
+DOMXmlElement::DOMXmlElement(DOMXmlElement&& other) :
+	m_tagname(other.m_tagname),
+	m_attribs(other.m_attribs),
+	m_children(other.m_children),
+	m_CDSect(other.m_CDSect)
+{
+	other.m_children.clear();
+}
+
+DOMXmlElement::~DOMXmlElement()
+{
+	for (auto ptr : m_children)
+		delete ptr;
+}
+
+DOMXmlElement& DOMXmlElement::operator =(DOMXmlElement other)
+{
+	using std::swap; // enable ADL
+	swap(m_tagname, other.m_tagname);
+	swap(m_attribs, other.m_attribs);
+	swap(m_children, other.m_children);
+	swap(m_CDSect, other.m_CDSect);
+	return *this;
+}
+
+const std::string& DOMXmlElement::tagname() const
+{
+	return m_tagname;
+}
+
+void DOMXmlElement::setTagName(const std::string& tagname)
+{
+	m_tagname = tagname;
+}
+
+void DOMXmlElement::setAttribs(const std::map<std::string, std::string>& attribs)
+{
+	m_attribs = attribs;
+}
+
+std::string DOMXmlElement::attribute(const std::string& name, bool* ok) const
+{
+	if (ok) *ok = true;
+	auto it = m_attribs.find(name);
+	if (it != m_attribs.end())
+		return it->second;
+	if (ok) *ok = false;
+	return "";
+}
+
+bool DOMXmlElement::attributeValue(const std::string& name, double* val1) const
+{
+	bool ok;
+	string a = attribute(name, &ok);
+	if (!ok) return false;
+	*val1 = stringtonumber(a, &ok);
+	return ok;
+}
+
+bool DOMXmlElement::attributeValue(const std::string& name, double* val1, double* val2) const
+{
+	bool ok;
+	vector<string> v = split(attribute(name, &ok), ';');
+	if (!ok) return false;
+	if (v.size() != 2) return false;
+	*val1 = stringtonumber(v[0], &ok);
+	if (!ok) return false;
+	*val2 = stringtonumber(v[1], &ok);
+	return ok;
+}
+
+bool DOMXmlElement::attributeValue(const std::string& name, double* val1, double* val2, double* val3) const
+{
+	bool ok;
+	vector<string> v = split(attribute(name, &ok), ';');
+	if (!ok) return false;
+	if (v.size() != 3) return false;
+	*val1 = stringtonumber(v[0], &ok);
+	if (!ok) return false;
+	*val2 = stringtonumber(v[1], &ok);
+	if (!ok) return false;
+	*val3 = stringtonumber(v[2], &ok);
+	return ok;
+}
+
+bool DOMXmlElement::attributeValue(const std::string& name, int* val1) const
+{
+	bool ok;
+	string a = attribute(name, &ok);
+	if (!ok) return false;
+	*val1 = stringtointeger(a, &ok);
+	return ok;
+}
+
+bool DOMXmlElement::attributeValue(const std::string& name, int* val1, int* val2) const
+{
+	bool ok;
+	vector<string> v = split(attribute(name, &ok), ';');
+	if (!ok) return false;
+	if (v.size() != 2) return false;
+	*val1 = stringtointeger(v[0], &ok);
+	if (!ok) return false;
+	*val2 = stringtointeger(v[1], &ok);
+	return ok;
+}
+
+bool DOMXmlElement::attributeValue(const std::string& name, int* val1, int* val2, int* val3) const
+{
+	bool ok;
+	vector<string> v = split(attribute(name, &ok), ';');
+	if (!ok) return false;
+	if (v.size() != 3) return false;
+	*val1 = stringtointeger(v[0], &ok);
+	if (!ok) return false;
+	*val2 = stringtointeger(v[1], &ok);
+	if (!ok) return false;
+	*val3 = stringtointeger(v[2], &ok);
+	return ok;
+}
+
+const DOMXmlElement& DOMXmlElement::child(size_t i) const
+{
+	return *m_children[i];
+}
+
+size_t DOMXmlElement::childrenCount() const
+{
+	return m_children.size();
+}
+
+const std::string& DOMXmlElement::cdsect(size_t i) const
+{
+	return m_CDSect[i];
+}
+
+size_t DOMXmlElement::cdsectCount() const
+{
+	return m_CDSect.size();
+}
+
+void DOMXmlElement::addChild(const DOMXmlElement& elem)
+{
+	m_children.push_back(new DOMXmlElement(elem));
+}
+
+void DOMXmlElement::addChild(DOMXmlElement&& elem)
+{
+	m_children.push_back(new DOMXmlElement(std::move(elem)));
+}
+
+void DOMXmlElement::addCDSect(const std::string& data)
+{
+	m_CDSect.push_back(data);
+}
+
+
+bool DOMXmlReader::parse(std::istream* input)
+{
+	while (!m_current.empty()) m_current.pop();
+	m_current.push(DOMXmlElement());
+	
+	if (!SAXXmlReader::parse(input)) 
+		return false;
+	return true;
+}
+
+const DOMXmlElement& DOMXmlReader::rootElement() const
+{
+	return m_current.top();
+}
+
+bool DOMXmlReader::startTagParsed(const std::string& tagname, const std::map<std::string, std::string>& attribs) 
+{
+	DOMXmlElement elem;
+	elem.setTagName(tagname);
+	elem.setAttribs(attribs);
+	m_current.push(elem);
+	return true;
+}
+
+bool DOMXmlReader::emptyTagParsed(const std::string& tagname, const std::map<std::string, std::string>& attribs) 
+{
+	DOMXmlElement elem;
+	elem.setTagName(tagname);
+	elem.setAttribs(attribs);
+	m_current.top().addChild(elem);
+	return true;
+}
+
+bool DOMXmlReader::endTagParsed(const std::string& ) 
+{
+	DOMXmlElement elem = m_current.top();
+	m_current.pop();
+	m_current.top().addChild(elem);
+	return true;
+}
+
+bool DOMXmlReader::contentParsed(const std::string& /*content*/) 
+{
+	//!TODO
+	return true;
+}
+
+bool DOMXmlReader::commentParsed(const std::string& /*comment*/) 
+{
+	//!TODO
+	return true;
+}
+
+bool DOMXmlReader::processingInstructionParsed(const std::string& /*target*/, const std::string& /*data*/) 
+{
+	//!TODO
+	return true;
+}
+
+bool DOMXmlReader::cdataSectionParsed(const std::string& data) 
+{
+	m_current.top().addCDSect(data);
+	return true;
 }

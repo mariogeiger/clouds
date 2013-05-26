@@ -29,6 +29,14 @@ semaine sur le projet ?
 ------------------------------------------------------------------------
 
 =====================
+     RAPIDEMENT
+=====================
+	make clouds_view
+	./clouds_view simple.xml
+	./clouds_view example.xml
+	./clouds_view cervin.xml
+
+=====================
      COMPILATION
 =====================
 
@@ -93,3 +101,4 @@ semaine sur le projet ?
 	 aride ou fertile). Dans le mode grapique, les plantes permettent de
 	 visualiser le taux de végétation des terrains.
 
+	 - Les texures sont chargées directement dans l'executable (plus portable)

@@ -24,7 +24,7 @@ public:
 	double lambda() const;
 	
 	void setLambda(double lambda);
-	void setSize(int nx, int ny, int nz); //!TODO: mettre dans protected
+	void setSize(int nx, int ny, int nz);
 	
 protected:
 	const T& at(size_t i, size_t j, size_t k) const;

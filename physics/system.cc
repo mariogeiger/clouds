@@ -7,7 +7,8 @@ using namespace std;
 System::System() : 
 	_potentialField(0.0, 0.0, 0.0, 0.0),
 	_sky(0.0, 0.0, 0.0, 0.0), 
-	_mount(nullptr), _ground(0.0,0.0,0.0), 
+	_mount(nullptr), 
+	_ground(0,0,0.0), 
 	_forest(&_ground),
 	_lambda(20./29.), 
 	_nx(30), _ny(30), _nz(30),

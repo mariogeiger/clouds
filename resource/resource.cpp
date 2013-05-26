@@ -7,6 +7,14 @@
 #include <QFileInfo>
 #include <QTextStream>
 
+/* Ce petit programme écrit les images dans un fichier c
+ *
+ * - il lit l'image
+ * - la redimentionne, par exemple 512x512
+ * - écrit dans stdout avec le format d'un tableau à la c
+ */
+
+
 QTextStream cout(stdout);
 QTextStream cerr(stderr);
 
@@ -28,9 +36,10 @@ int main(int argc, char *argv[])
     int newHeight = -1;
 
     args.takeFirst();
+    if (args.isEmpty()) return 0;
     QString nextArgument = args.takeFirst();
     while (nextArgument.startsWith('-')) {
-        if (nextArgument == "-S") {
+        if (nextArgument == "-S" && args.size() >= 2) {
             newWidth = args.takeFirst().toInt();
             newHeight = args.takeFirst().toInt();
             cerr << "new size set to " << newWidth << ", " << newHeight << endl;
@@ -38,6 +47,7 @@ int main(int argc, char *argv[])
             showHelp();
             return 0;
         }
+		if (args.isEmpty()) return 0;
         nextArgument = args.takeFirst();
     }
     QFileInfo fileInfo(nextArgument);

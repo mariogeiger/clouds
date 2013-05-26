@@ -26,6 +26,7 @@ class GroundCell {		// classe abstraite, terrain générique
 	public:
 		// Constructeur
 		GroundCell(Ground* soil);
+		virtual ~GroundCell();
 		
 		// méthodes accesseux pour la végétation
 		float get_vegetation() const { return _vegetation; }
@@ -74,6 +75,7 @@ class Ground : public WorldCube<GroundCell*>, public TextDrawable { //Used as 2D
 	public:
 		// Constructeur
 		Ground(size_t Nx, size_t Ny, double lambda);
+		~Ground();
 		
 		// méthodes d'initialisation et d'évolution
 		void init(const Mount* mountain, double limit_alt);

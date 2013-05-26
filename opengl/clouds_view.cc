@@ -22,6 +22,8 @@ private:
 	// Parametres et option du programmes, initialises dans OnCmdLineParsed
 	wxString _xmlFile;
 	long _layerCount;
+	bool _verbose;
+	bool _fullScreen;
 };
 
 IMPLEMENT_APP(MyApp)
@@ -50,9 +52,14 @@ bool MyApp::OnInit()
 	_frame->SetSizer(sizer);
 	_frame->SetAutoLayout(true);
 
-	_frame->Show();
+	if (_fullScreen)
+		_frame->ShowFullScreen(true, wxFULLSCREEN_ALL);
+	else
+		_frame->Show();
+
 	cout << "ok" << endl;
 
+	_glPane->setVerbose(_verbose);
 	_glPane->initGL();
 	_glPane->setLayerCount(_layerCount);
 	
@@ -67,6 +74,7 @@ void MyApp::OnInitCmdLine(wxCmdLineParser& parser)
 	parser.AddSwitch(wxT("h"), wxT("help"), wxT("displays help on the command line parameters"), wxCMD_LINE_OPTION_HELP);
 	parser.AddOption(wxT("l"), wxT("layers"), wxT("number of layers for the clouds"), wxCMD_LINE_VAL_NUMBER, wxCMD_LINE_PARAM_OPTIONAL);
 	parser.AddSwitch(wxT("b"), wxT("billboards"), wxT("use billboards to render clouds"), wxCMD_LINE_PARAM_OPTIONAL);
+	parser.AddSwitch(wxT("f"), wxT("fullscreen"), wxT("switch window fullscreen"), wxCMD_LINE_PARAM_OPTIONAL);
 }
 
 bool MyApp::OnCmdLineParsed(wxCmdLineParser& parser)
@@ -87,6 +95,10 @@ bool MyApp::OnCmdLineParsed(wxCmdLineParser& parser)
 
 	if (parser.Found(wxT("billboards")))
 		_layerCount = 0;
+		
+	_verbose = parser.Found(wxT("verbose"));
+	
+	_fullScreen = parser.Found(wxT("fullscreen"));
 
 	return true;
 }

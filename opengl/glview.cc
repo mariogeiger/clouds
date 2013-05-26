@@ -169,14 +169,14 @@ void GLView::render(wxPaintEvent& )
 	m_skybox.draw();
 	glPopMatrix();
 	t2 = std::chrono::steady_clock::now();
-	std::cout << "skybox: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
+	if (m_verbose) std::cout << "skybox: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 
 	t1 = std::chrono::steady_clock::now();
 	//m_mount.free();
 	//m_mount.init(m_system->mount(), m_system->ground(), -m_system->nx() / 2.0, -m_system->ny() / 2.0, 2.0 * m_system->nx(), 2.0 * m_system->ny());
 	m_mount.draw();
 	t2 = std::chrono::steady_clock::now();
-	std::cout << "mount: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
+	if (m_verbose) std::cout << "mount: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 
 	// vegetation
 	
@@ -189,7 +189,7 @@ void GLView::render(wxPaintEvent& )
 		glPopMatrix();
 	}
 	t2 = std::chrono::steady_clock::now();
-	std::cout << "vege: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
+	if (m_verbose) std::cout << "vege: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 	
 
 	t1 = std::chrono::steady_clock::now();
@@ -198,7 +198,7 @@ void GLView::render(wxPaintEvent& )
 	else
 		m_volumic.draw();
 	t2 = std::chrono::steady_clock::now();
-	std::cout << "clouds: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
+	if (m_verbose) std::cout << "clouds: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 
 	glFlush();
 	SwapBuffers();
@@ -234,7 +234,11 @@ void GLView::timer1Elapsed(wxTimerEvent& event)
 void GLView::timer2Elapsed(wxTimerEvent& event)
 {
 	double dt = (double)event.GetInterval() / 1000.0;
+	std::chrono::steady_clock::time_point t1, t2;
+	t1 = std::chrono::steady_clock::now();
 	m_system->evolve(dt);
+	t2 = std::chrono::steady_clock::now();
+	if (m_verbose) std::cout << "simulation: " << 1000.0 * std::chrono::duration_cast<std::chrono::duration<double>>(t2 - t1).count() << "ms" << std::endl;
 	loadSky();
 	Refresh(false);
 }
@@ -341,6 +345,11 @@ void GLView::keyReleased(wxKeyEvent& event)
 void GLView::setLayerCount(long layerCount)
 {
 	m_volumic.setLayerCount(static_cast<int>(layerCount));
+}
+
+void GLView::setVerbose(bool on)
+{
+	m_verbose = on;
 }
 
 namespace {
