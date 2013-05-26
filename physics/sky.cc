@@ -172,7 +172,7 @@ void Sky::draw(std::ostream& out) const
 	for (size_t i = 0; i < sizei(); ++i) { 
 	for (size_t j = 0; j < sizej(); ++j) {
 	for (size_t k = 0; k < sizek(); ++k) {
-		out << position(i,j,k) << ' ';
+		out << position(i,j,k) << "   ";
 		out << _d(i, j, k) << endl;
 	} out << endl; }}
 }

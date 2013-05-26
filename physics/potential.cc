@@ -1,6 +1,7 @@
 #include "potential.hh"
 #include "progressbar.hh"
 #include <iostream>
+#include <iomanip>
 using namespace std;
 
 // méthodes setter et getter
@@ -174,9 +175,9 @@ void PotentialField::draw(ostream& out) const {
 		for(size_t j(0); j<sizej(); j++) {
 			for(size_t k(0); k<sizek(); k++) {
 				speed = wind_speed(i,j,k);
-				out  << position(i,j,k) << " "
-					 << at(i,j,k) << " "
-					 << speed << " "
+				out   << position(i,j,k) << "   "
+					 << at(i,j,k) << "   "
+					 << speed << "   "
 					 << speed.length() << endl;
 			}
 			out << endl;

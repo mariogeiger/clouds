@@ -15,4 +15,5 @@ LISTE DES CHOSES A FAIRE
 + faire méthode pluie() sur le ciel.
 + class plante. (GroundCell a conteneur de plantes)
 
-- supprimer ce fichier !
+- supprimer ce fichier ! Ainsi que les fichiers CO_EXT, HD3000_EXT, COMMENTS, dossiers test, qt (?)
+- Changer dans le Makefile pour que faire make ne donne que clouds et clouds_view
