@@ -4,7 +4,7 @@ CC = g++-4.7
 CXXFLAGS = -O3 -Werror -Wall -W -g `wx-config --cxxflags` -std=c++11 -I math -I opengl -I rsc -I util -I physics -I view -I control
 LDLIBS   = -O3 -Werror -Wall -W -g `wx-config --libs gl,core,base` -lGL -lGLU -lGLEW
 
-VPATH=opengl math rsc util physics view control
+VPATH=opengl math rsc util physics view control gnuplot
 
 EXEC   = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_wind test_sky test_xml test_system test_mountrange test_parser test_progressbar test_color test_ground test_forest test_random test_system2 clouds_view
 GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf graph_wind.pdf
@@ -13,7 +13,7 @@ all: $(EXEC)
 graphs: $(GRAPHS)
 
 clean:
-	rm -f *.o *.dat $(EXEC) $(GRAPHS)
+	rm -f *.o *.dat $(EXEC) $(GRAPHS) resource/Makefile resource/resource
 
 test_vecteur2D: test_vecteur2D.o vecteur2D.o
 
@@ -56,22 +56,22 @@ potential.dat: test_potential
 	./test_potential -mount > potential.dat
 
 graph_potential.pdf: graph_potential.gnu potential.dat
-	gnuplot graph_potential.gnu
+	gnuplot gnuplot/graph_potential.gnu
 
 sky.dat: test_sky
 	./test_sky > sky.dat
 
 graph_sky.pdf: graph_sky.gnu sky.dat
-	gnuplot graph_sky.gnu
+	gnuplot gnuplot/graph_sky.gnu
 
 mountrange.dat: test_mountrange
 	./test_mountrange > mountrange.dat
 	
 graph_mountrange.pdf: graph_mountrange.gnu mountrange.dat
-	gnuplot graph_mountrange.gnu
+	gnuplot gnuplot/graph_mountrange.gnu
 
 wind.dat: test_wind
 	./test_wind -mount > wind.dat
 	
 graph_wind.pdf: graph_wind.gnu wind.dat
-	gnuplot graph_wind.gnu
+	gnuplot gnuplot/graph_wind.gnu

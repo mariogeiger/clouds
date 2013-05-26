@@ -1,5 +1,5 @@
 <system lambda="0.689655172" size="40;30;30" plainWindSpeed="20.0" 
-        plainTemperature="284.5" plainPressure="101325" humidity="8e-3" 
+        plainTemperature="284.5" plainPressure="101325" humidity="7.9e-3" 
         epsilon="0.05" precision="1.0" maxiter="5000">
 	<mountraw size="38;22">
 		<![CDATA[

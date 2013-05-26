@@ -38,12 +38,10 @@ public:
 	inline double x() const { return m_x; }
 	inline double y() const { return m_y; }
 	inline Vec3d soil() const { return m_soil; }
-	inline bool fertility() const { return m_fertile; }
 protected:
 	double m_x;
 	double m_y;
 	double m_age;
-	bool m_fertile;
 	Forest *m_forest;
 	Vec3d m_soil;
 	double m_veg;
