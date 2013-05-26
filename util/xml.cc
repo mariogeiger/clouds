@@ -1018,6 +1018,16 @@ size_t DOMXmlElement::cdsectCount() const
 	return m_CDSect.size();
 }
 
+const std::string& DOMXmlElement::content(size_t i) const
+{
+	return m_content[i];
+}
+
+size_t DOMXmlElement::contentCount() const
+{
+	return m_content.size();
+}
+
 void DOMXmlElement::addChild(const DOMXmlElement& elem)
 {
 	m_children.push_back(new DOMXmlElement(elem));
@@ -1033,14 +1043,21 @@ void DOMXmlElement::addCDSect(const std::string& data)
 	m_CDSect.push_back(data);
 }
 
+void DOMXmlElement::addContent(const std::string& content)
+{
+	m_content.push_back(content);
+}
+
 
 bool DOMXmlReader::parse(std::istream* input)
 {
 	while (!m_current.empty()) m_current.pop();
-	m_current.push(DOMXmlElement());
+	m_current.push(DOMXmlElement()); // element document
 	
-	if (!SAXXmlReader::parse(input)) 
+	if (!SAXXmlReader::parse(input))
 		return false;
+		
+	// normalement m_current contient qu'un element qui lui meme contient que l'element racine
 	return true;
 }
 
@@ -1075,9 +1092,9 @@ bool DOMXmlReader::endTagParsed(const std::string& )
 	return true;
 }
 
-bool DOMXmlReader::contentParsed(const std::string& /*content*/) 
+bool DOMXmlReader::contentParsed(const std::string& content) 
 {
-	//!TODO
+	m_current.top().addContent(content);
 	return true;
 }
 
