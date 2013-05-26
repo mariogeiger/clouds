@@ -238,10 +238,14 @@ bool Forest::check_density(double x, double y, double mass)
 	return true;
 }
 
+// méthodes pour l'affichage mode texte
+void Plant::draw(std::ostream& out) const {
+	out << m_x << " " << m_y << " " << this->species() << " " << m_age;
+}
 void Forest::draw(std::ostream& out) const {
-	out << " A forest; for each plant, position (x,y), species, age, and fertility (0 or 1) :" << std::endl;
+	out << " A forest; for each plant, position (x,y), species, and age :" << std::endl;
 	for(auto it = m_plants.begin(); it != m_plants.end(); ++it) {
-		out << (*it)->x() << " " << (*it)->y() << " " << (*it)->species() << " " << (*it)->age() << " " << std::endl;
+		out << *it << std::endl;
 	}
 	out << std::endl;
 }
