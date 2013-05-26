@@ -79,16 +79,16 @@ void System::set_mount(Mount&& mountain)
 }
 
 // setters pour les attributs du système
-void System::set_lambda(const double lambda) { _lambda = lambda; }
-void System::set_size(const size_t nx, const size_t ny, const size_t nz) { _nx = nx; _ny = ny; _nz = nz; }
-void System::set_plain_wind_speed(const double speed) { _plainWindSpeed = speed; }
-void System::set_plain_temperature(const double temperature) { _plainTemperature = temperature; }
-void System::set_plain_pressure(const double pressure) { _plainPressure = pressure; }
-void System::set_humidity(const double humidity) { _humidity = humidity; }
-void System::set_epsilon(const double epsilon) { _epsilon = epsilon; }
-void System::set_precision(const double precision) { _precision = precision; }
-void System::set_max_iter(const unsigned int maxIter) { _maxIter = maxIter; }
-void System::set_rock_limit(const double limit) { _rockLimit = limit; }
+void System::set_lambda(const double lambda)								{ _lambda = lambda; }
+void System::set_size(const size_t nx, const size_t ny, const size_t nz)	{ _nx = nx; _ny = ny; _nz = nz; }
+void System::set_plain_wind_speed(const double speed)						{ _plainWindSpeed = speed; }
+void System::set_plain_temperature(const double temperature)				{ _plainTemperature = temperature; }
+void System::set_plain_pressure(const double pressure)						{ _plainPressure = pressure; }
+void System::set_humidity(const double humidity)							{ _humidity = humidity; }
+void System::set_epsilon(const double epsilon)								{ _epsilon = epsilon; }
+void System::set_precision(const double precision)							{ _precision = precision; }
+void System::set_max_iter(const unsigned int maxIter)						{ _maxIter = maxIter; }
+void System::set_rock_limit(const double limit)								{ _rockLimit = limit; }
 
 // initialisation du système : redimensionne les conteneurs et fait appel à leurs processus d'initalisation respectifs
 void System::init(bool verbal) {

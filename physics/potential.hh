@@ -14,7 +14,7 @@
 		 * (production des graphiques).
 		 */
 
-class Potential {
+class Potential : public TextDrawable {
 	public : 
 		// Constructeur par défaut par défaut -> vecteurs nuls à l'initialisation.
 	
@@ -25,6 +25,9 @@ class Potential {
 		// méthodes setters
 		void potential(const Vec2& other);
 		void laplacian(const Vec2& other);
+		
+		// méthode d'affichage en mode texte
+		void draw(std::ostream& out) const override;
 	private :
 		Vec2 _potential;
 		Vec2 _laplacian;

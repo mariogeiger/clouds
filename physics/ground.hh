@@ -22,7 +22,7 @@
 
 class Ground;
 
-class GroundCell {		// classe abstraite, terrain générique
+class GroundCell : public TextDrawable {		// classe abstraite, terrain générique
 	public:
 		// Constructeur
 		GroundCell(Ground* soil);
@@ -36,6 +36,7 @@ class GroundCell {		// classe abstraite, terrain générique
 		virtual void evolve_vegetation(double nb_rain, size_t i, size_t j, double dt) = 0;
 		virtual std::string type_name() const = 0;
 		virtual Vec3d soil() const = 0;
+		void draw(std::ostream& out) const override;
 	protected:
 		void set_vegetation(float vege);
 		float _vegetation;		// dans [0,1]

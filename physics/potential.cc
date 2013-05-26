@@ -162,8 +162,21 @@ void PotentialField::aff_all(ostream& out) const {
 	}
 }
 
-// méthode d'affichage pour la simulation mode texte
+// méthodes d'affichage pour la simulation mode texte
+void Potential::draw(ostream& out) const {
+	out << _potential; 
+}
 void PotentialField::draw(ostream& out) const {
 	out << "A potential field; for each point, position(x,y,z), potential (x,y), wind speed (x,y,z) and wind speed norm :" << endl;
-	aff_all(out);
+	
+	Vec3d speed;
+	for(size_t i(0); i<sizei(); i++) {
+		for(size_t j(0); j<sizej(); j++) {
+			for(size_t k(0); k<sizek(); k++) {
+				speed = wind_speed(i,j,k);
+				out << "(" << iToX(i) << ", " << jToY(j) << ", " << kToZ(k) << ") " << _d(i,j,k).potential() << " " << speed << " " speed.norm() << endl;
+			}
+			out << endl;
+		}
+	}
 }
