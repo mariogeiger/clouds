@@ -90,6 +90,10 @@ private:
 };
 
 // DOM
+/* La partie DOM est très minimaliste.
+ * L'ordre des elements au sein d'une balise n'est pas pris en compte
+ * <a><b/>texte<a> est indissociable à <a>texte<b/><a>
+ */
 class DOMXmlElement
 {
 public:
@@ -105,7 +109,11 @@ public:
 	
 	std::string attribute(const std::string& name, bool* ok = nullptr) const;
 	bool attributeValue(const std::string& name, double* val1) const;
+	
+	// lit deux valeurs dans un attribut séparées par un point-virgule
 	bool attributeValue(const std::string& name, double* val1, double* val2) const;
+	
+	// lit trois valeurs séparées par des points-virgules
 	bool attributeValue(const std::string& name, double* val1, double* val2, double* val3) const;
 	bool attributeValue(const std::string& name, int* val1) const;
 	bool attributeValue(const std::string& name, int* val1, int* val2) const;
@@ -117,14 +125,19 @@ public:
 	const std::string& cdsect(size_t i) const;
 	size_t cdsectCount() const;
 	
+	const std::string& content(size_t i) const;
+	size_t contentCount() const;
+	
 	void addChild(const DOMXmlElement& elem);
 	void addChild(DOMXmlElement&& elem);
 	void addCDSect(const std::string& data);
+	void addContent(const std::string& content);
 private:
 	std::string m_tagname;
 	std::map<std::string, std::string> m_attribs;
 	std::vector<DOMXmlElement*> m_children;
 	std::vector<std::string> m_CDSect;
+	std::vector<std::string> m_content;
 };
 
 class DOMXmlReader : public SAXXmlReader

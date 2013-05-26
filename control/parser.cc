@@ -66,6 +66,11 @@ bool Parser::parse(std::string fileName)
 	} else {
 		cerr << "warning : no humidity attribute given" << endl;
 	}
+	if (e.attributeValue("rockLimit", &d1)) {
+		m_sys->set_rock_limit(d1);
+	} else {
+		cerr << "warning : no rockLimit attribute given" << endl;
+	}
 	if (e.attributeValue("epsilon", &d1)) {
 		m_sys->set_epsilon(d1);
 	} else {
