@@ -11,7 +11,7 @@
 	
          Projet d'Informatique section de physique 2013
 
-------------------------------------------------------------------------
+---------------------------------------------------------------------------
 1. jusqu'où avez-vous été ? qu'est-ce que vous avez fait/pas fait ?
 	Nous avons été jusqu'à la fin du projet. Nous n'avons pas géré de
 	fonctions permettant l'affichage de la température, de la pression,
@@ -26,7 +26,7 @@
 3. combien d'heures en moyenne par personne estimez vous avoir passé par
 semaine sur le projet ?
 	6 à 7 heures en moyenne.
-------------------------------------------------------------------------
+---------------------------------------------------------------------------
 
 =====================
      RAPIDEMENT
@@ -45,7 +45,6 @@ semaine sur le projet ?
 	
 	Pour produire les graphiques gnuplot : make graphs.
 	Les graphiques sont enregistrés au format pdf.
-
 
 =====================
      UTILISATION

@@ -2,6 +2,7 @@ On a décidé d'écrire en anglais dans le code sauf exeption des commentaire.
  En anglais y a pas d'acents le vocabulaire est plus riche et les mots sont gobalement plus courts et c'est la frime
 	ChampPotentiels -> PotentialField
 	Ciel -> Sky
+	etc.
 
 La classe Ciel ici nommée Sky:
 	+ ajout d'un constructeur qui n'initialise pas la vitesse du vent Sky::Sky(size_t nx, size_t ny, size_t nz, double lambda);

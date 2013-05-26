@@ -11,9 +11,9 @@
 	De sorte d'empecher a l'utilisateur d'utiliser le constructeur Vecteur2D(double x) qui n'a pas de sens.
 
 [Question P3.3] Si l'on souhaitait ajouter un constructeur par coordonnées polaires (un angle et une longueur), 
-	a] que cela impliquerait-il au niveau des attributs de la classe ?
+             a] que cela impliquerait-il au niveau des attributs de la classe ?
 		On ne les modifierait pas (on garde _x et _y), mais on calculerait les composantes cartésiennes à partir des coordonnées polaires dans le constructeur.
-	b] quelle serait la difficulté majeure (voire l'impossibilité) de sa réalisation en C++ ?
+             b] quelle serait la difficulté majeure (voire l'impossibilité) de sa réalisation en C++ ?
 		On aurait alors un second constructeur de même prototype ( Vec2(double, double) ) et on ne pourrait pas les différentier -> erreur signalée par le compilateur.
 	
 [Question P3.4] Quels opérateurs avez vous introduits ?
@@ -21,8 +21,8 @@
 
 
 [Question P6.1] A ce stade, quels sont les attributs, méthodes et constructeurs de votre classe ChampPotentiel ?
-	Cette classe comprend 2 attributs (privés bien sûr) : le tableau en 3D (Array3D) de Potentiels et la longueur de l'arrête de ces cubes. Cela permet l'utilisation de la classe Array3D. On implémente un constructeur qui prend 4 arguments pour les trois dimensions en cubes unité de notre champ et la largeur le ces cubes (lambda). On ne met pas de constructeur par défaut, et on supprime le constructeur de copie et l'opérateur d'affectation, qui sont superflus. On ajoute trois méthodes qui permettent de passer des coordonnées en cubes unité aux dimensions réelles : double x(size_t i), double y(size_t j), double z(size_t k).
-	
+	Cette classe comprend 2 attributs (privés bien sûr) : le tableau en 3D (Array3D) de Potentiels et la longueur de l'arrête de ces cubes. On implémente un constructeur qui prend 4 arguments pour les trois dimensions en cubes unité de notre champ et la largeur le ces cubes (lambda). On ne met pas de constructeur par défaut, et on supprime le constructeur de copie et l'opérateur d'affectation, qui sont superflus. On ajoute trois méthodes qui permettent de passer des coordonnées en cubes unité aux dimensions réelles : double x(size_t i), double y(size_t j), double z(size_t k).
+	// Note : cette conception a évolué avec l'avancement du projet : maintenant, la classe PotentialField hérite de WorldCube<Potential>.
 
 [Question P7.1] ? Dans votre conception, la méthode iteration est-elle public, protected ou private ?
 	Elle est private : on n'aura pas besoin de l'utiliser depuis l'extérieur de la classe, on ne l'appelle que dans la méthode solve. Aucune classe n'hérite de PotentialField, donc il ne sert à rien de la mettre en protected.
@@ -35,14 +35,14 @@
 
 
 [Question P8.1]  ? Que vous inspire le paragraphe précédent ? Cela introduit-il d'autres classe ? Cela modifie-t-il votre conception précédente ? Si oui, comment et pourquoi ?
-	Les classes ChampPotentiels et Ciel sont des points communs, il serait aventageux de créer une super classe dont les deux hériteraient. 
+	Les classes ChampPotentiels et Ciel ont des points communs, il serait aventageux de créer une super classe dont les deux hériteraient. 
 	WorldCube<T> a deux attributs protected, un conteneur 3d (Array3D) et lambda, un constructeur (nx,ny,nz,lambda) et trois methodes iToX, jToY et kToZ
 
 [Question P8.2] Parmi les grandeurs citées ci-dessus, lesquelles représentez vous sous forme d'attributs et lesquelles sous forme de méthodes ?
-	En en ayant un maximum en attribut sela évite de devoir en recalculer au fur et à mesure. Pour l'instant elles sont toutes en attribut et accéssibles à l'aide de getters
+	En en ayant un maximum en attribut cela évite de devoir en recalculer au fur et à mesure. Elles sont toutes en attribut et accéssibles à l'aide de getters.
 
 
-NOTE : Les réponses pour l'exercice 10 données ici correspontent à la conception final de la class System, pas au contenu du fichier rendu/exerciceP10.cc
+NOTE : Les réponses pour l'exercice 10 données ici correspontent à la conception finale de la class System, pas au contenu du fichier rendu/exerciceP10.cc
 [Question P10.1] Comment représentez vous la classe Systeme ?
 	Cette classe contient en attributs privés un champ de potentiels et un ciel, ainsi qu'un pointeur sur une montagne (afin d'utiliser le polymorphisme). On donne aussi des attributs pour tous les paramètres de la simulation.
 	Il est prévu que le système sera créé et initialisé par le parser XML en fonction des données que ce dernier lira.
@@ -73,9 +73,9 @@ NOTE : Les réponses pour l'exercice 10 données ici correspontent à la concept
 [Question P12.1] Comment représentez vous ces nouveaux objets «chaînes de montagnes» ? 
 	Les chaînes de montagnes contiennent des montagnes. Par contre les montagnes simples ne sont pas des chaines de montagnes chez nous.
 	Les chaînes de montagnes peuvent contenir d'autres chaînes de montagnes.
-				 Où s'incrivent-ils dans votre conception ? Quelle(s) classe(s) avez vous ajoutée(s) ? 
+                 Où s'incrivent-ils dans votre conception ? Quelle(s) classe(s) avez vous ajoutée(s) ? 
 	MountRange, qui hérite de Mount et qui contient des Mount* dans une std::list
-				 Cela change-t-il quelques choses aux montagnes que vous avez conçues jusqu'ici ? 
+                 Cela change-t-il quelques choses aux montagnes que vous avez conçues jusqu'ici ? 
 	Oui, Les montagnes construites jusqu'ici sont devenue des MountSimple
 	On rend la méthode alt polymorphique. Les méthodes qui l'appellent doivent donc maintenant recevoir un pointeur sur une montagne pour avoir ce fonctionnement polymorphique.
 	

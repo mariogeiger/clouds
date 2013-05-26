@@ -6,11 +6,10 @@ LDLIBS   = -O3 -Werror -Wall -W -g `wx-config --libs gl,core,base` -lGL -lGLU -l
 
 VPATH=opengl math rsc util physics view control gnuplot
 
-MAIN   = clouds clouds_view
-TESTS  = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_wind test_sky test_xml test_system test_mountrange test_parser test_progressbar test_color test_ground test_forest test_random test_system2
+EXEC   = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_wind test_sky test_xml test_system test_mountrange test_parser test_progressbar test_color test_ground test_forest test_random test_system2 clouds clouds_view
 GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf graph_wind.pdf
 
-all: $(MAIN)
+all: $(EXEC)
 graphs: $(GRAPHS)
 
 clean:
