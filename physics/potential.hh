@@ -6,6 +6,7 @@
 #include "vec3.hh"
 #include "mount.hh"
 #include "worldcube.hh"
+#include "textdrawable.hh"
 
 		/* Classe pour les champs de potentiels.
 		 * N.B. : Certaines méthodes d'affichages sont superflues pour la 

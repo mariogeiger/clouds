@@ -6,15 +6,18 @@
 #include "ground.hh"
 #include "textdrawable.hh"
 #include "random.hh"
+#include "textdrawable.hh"
 #include <vector>
 #include <list>
 #include <random>
 #include <string>
 #include <map>
 
+		/* Une classe supplémentaire pour avoir des arbres qui se développent suivant la végétation */
+
 class Forest;
 
-class Plant
+class Plant	: TextDrawable	// classe abstraite
 {
 public:
 	Plant(Forest* forest, double x, double y);
@@ -38,6 +41,8 @@ public:
 	inline double x() const { return m_x; }
 	inline double y() const { return m_y; }
 	inline Vec3d soil() const { return m_soil; }
+	
+	virtual void draw(std::ostream& out) const override;
 protected:
 	double m_x;
 	double m_y;
