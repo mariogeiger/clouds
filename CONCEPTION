@@ -28,17 +28,21 @@ Les liens d'héritages sont représentés par les flèches.
 
  + Classes pour la lecture du XML : XmlReader (lecteur de Xml), XmlElement (correspond à une balise XML), Parser (le parser).
   
-  +=============+    +==============+
-  |  XmlReader  |    |  XmlElement  |
-  +=============+    +==============+
-         ∧
-         |
-         |
-  +=====================+
-  |       Parser        |
-  |---------------------|
-  |  stack<XmlElement>  |
-  +=====================+
+      +================+
+      |  SAXXmlReader  |
+      +================+
+              ∧
+              |
+  +========================+    +=================+
+  |      DOMXmlReader      |    |  DOMXmlElement  |
+  |------------------------|    +=================+
+  |  stack<DOMXmlElement>  |
+  +========================+    
+              ∧
+              |
+    +=====================+
+    |       Parser        |
+    +=====================+
 
  + Classes utilitaires ou mathématiques : Matrix4 (matrice 4x4), Vec2 (vecteur 2D), Vec3<T> (template, vecteur 3D), Array3D<T> (template, tableau 3D).
   
@@ -67,7 +71,7 @@ Les liens d'héritages sont représentés par les flèches.
  | |   +==================+      +=============+                     |  |  |  |  |  |     | list<Mount*> |
  | |   //! WorldCube<Potential>                                      |  |  |  |  |  |     +==============+
  | |                                                                 |  |  |  |  |  |
- | |______     ______________________________________________________|  |  |  |  |  |___________
+ | |______     _____________________________________________________/   |  |  |  |   \__________
  |        \   /                                                         |  |  |  |              |
  |     +=========+               +===========+                          |  |  |  |    +================+        *~~~~~~~~~~~*
  |     |   Sky   |               |  AirCube  |--------------------------'  |  |  |    |     Forest     |        §   Plant   §      
@@ -77,9 +81,9 @@ Les liens d'héritages sont représentés par les flèches.
  |________      ___________________________________________________________|  |  |                          ____/     |     \____
           \    /                                                              |  |                         /          |          \
        +==========+              *~~~~~~~~~~~~~~*                             |  |                    +=========+ +========+ +========+
-       |  Ground  |              §  GroundCell  §-----------------------------'  |                    |  Beech  | |  Bush  | |  Palm  |
-       +==========+              *~~~~~~~~~~~~~~*                                |                    +=========+ +========+ +========+
-       //! WorldCube<GroundCell*>  ∧    ∧    ∧                                   |____________
+       |  Ground  |              §  GroundCell  §-----------------------------'   \                   |  Beech  | |  Bush  | |  Palm  |
+       +==========+              *~~~~~~~~~~~~~~*                                  \                  +=========+ +========+ +========+
+       //! WorldCube<GroundCell*>  ∧    ∧    ∧                                      \_________
                                   /     |     \                                               |
                             _____/      |      \_____                              +==================+
                            /            |            \                             |      System      |
@@ -91,26 +95,26 @@ Les liens d'héritages sont représentés par les flèches.
                                                                                    |      Forest      |
                                                                                    +==================+
 
+
+ + Les classes utilitaires pour OpenGL.
+   +=========+  +========+  +========+
+   |GlTexture|  |GLBuffer|  |GLShader|
+   +=========+  +========+  +========+
+ 
+ + La vue (fenêtre).
+   +==========+
+   |wxGLCanvas|                                        
+   +==========+
+        ∧                                            
+        |         
+   +==========+                                              
+   |  GLView  |
+   +==========+
+   
  + Les classes qui implémentent la vue pour chaque élément.
-   
-   wxGLCanvas                                        vector<GLBillBoard>
-       ∧                                                       ∧
-       |                                                       |
-     GLView, GLBuffer, GLShader, GLSkybox, GLBillBoard, GLBillBoards, GlCloud, GlVolumic, GLMount, GlTexture, GLPlant.
-   
-   
-   
-   
-   
-   
-   
-   
-   
-   
-   
-   
-   
-   
-   
-   
+   +===================+   +========+   +=========+    +=======+    +=======+
+   |   GLBillBoards    |   |GLSkybox|   |GlVolumic|    |GLMount|    |GLPlant|
+   |-------------------|   +========+   +=========+    +=======+    +=======+
+   |vector<GLBillBoard>| 
+   +===================+
    

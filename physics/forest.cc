@@ -71,7 +71,7 @@ double Beech::probability_of_surviving()
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
 	double f1 = linear_fit(m_age, 0.0, 1.0, 0.9, 1.0);
 	f1 = f1 * f1;
-	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.8, 1.0);
+	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.9, 1.0);
 	// dans l'ordre : rocky , arid, fertile
 	return f1 * f2 * dot(m_soil, Vec3d(0.9, 0.9, 0.9999));
 }
@@ -84,7 +84,7 @@ double Beech::rate_of_growth()
 int Beech::number_of_seeds()
 {
 	// dans l'ordre : rocky , arid, fertile
-	return 2; //rdm::uniformi(0, std::round(dot(m_soil, Vec3d(1, 2, 3))));
+	return 4; //rdm::uniformi(0, std::round(dot(m_soil, Vec3d(1, 2, 3))));
 }
 
 Vec2 Beech::random_seed_throw()
@@ -93,9 +93,9 @@ Vec2 Beech::random_seed_throw()
 }
 
 double Beech::initial_number() const { return 0.2; }
-double Beech::width() const { return 1.0; }
-double Beech::height() const { return 1.5; }
-double Beech::mass() const { return 1.0/3.0; }
+double Beech::width() const          { return 1.0; }
+double Beech::height() const         { return 1.5; }
+double Beech::mass() const           { return 1.0/3.0; }
 
 Beech* Beech::kid(double x, double y) const 
 {
@@ -111,9 +111,9 @@ Palm::Palm(Forest* forest, double x, double y) :
 double Palm::probability_of_surviving()
 {
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
-	double f1 = linear_fit(m_age, 0.0, 1.0, 0.75, 1.0);
+	double f1 = linear_fit(m_age, 0.0, 1.0, 0.8, 1.0);
 	f1 = f1 * f1;
-	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.8, 1.0);
+	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.9, 1.0);
 	// dans l'ordre : rocky , arid, fertile
 	return dot(m_soil, Vec3d(0.9, 0.999, 0.9)) * f1 * f2;
 }
@@ -126,7 +126,7 @@ double Palm::rate_of_growth()
 
 int Palm::number_of_seeds()
 {
-	return rdm::uniformi(1, 3);
+	return rdm::uniformi(1, 4);
 }
 
 Vec2 Palm::random_seed_throw()
@@ -153,7 +153,7 @@ Bush::Bush(Forest* forest, double x, double y) :
 double Bush::probability_of_surviving()
 {
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
-	double f1 = linear_fit(m_age, 0.0, 1.0, 0.7, 1.0);
+	double f1 = linear_fit(m_age, 0.0, 1.0, 0.8, 1.0);
 	f1 = f1 * f1;
 	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.9, 1.0);
 	// dans l'ordre : rocky , arid, fertile
@@ -169,7 +169,7 @@ double Bush::rate_of_growth()
 int Bush::number_of_seeds()
 {
 	// dans l'ordre : rocky , arid, fertile
-	return 1;
+	return 2;
 }
 
 Vec2 Bush::random_seed_throw()

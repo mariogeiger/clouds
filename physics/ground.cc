@@ -140,10 +140,10 @@ Vec3d Ground::soil(double i, double j) const
 	i -= fi; // in [0,1[
 	j -= fj; // in [0,1[
 
-	Vec3d a = at(ci, cj).soil();
-	Vec3d b = at(fi, cj).soil();
-	Vec3d c = at(fi, fj).soil();
-	Vec3d d = at(ci, fj).soil();
+	Vec3d a = at(fi, fj).soil();
+	Vec3d b = at(ci, fj).soil();
+	Vec3d c = at(ci, cj).soil();
+	Vec3d d = at(fi, cj).soil();
 
 	return (1.0-i)*(1.0-j) * a
 	     +    i   *(1.0-j) * b
@@ -184,10 +184,10 @@ double Ground::vegetation(double i, double j) const
 	i -= fi; // in [0,1[
 	j -= fj; // in [0,1[
 
-	double a = at(ci, cj).get_vegetation();
-	double b = at(fi, cj).get_vegetation();
-	double c = at(fi, fj).get_vegetation();
-	double d = at(ci, fj).get_vegetation();
+	double a = at(fi, fj).get_vegetation();
+	double b = at(ci, fj).get_vegetation();
+	double c = at(ci, cj).get_vegetation();
+	double d = at(fi, cj).get_vegetation();
 
 	return (1.0-i)*(1.0-j) * a
 	     +    i   *(1.0-j) * b

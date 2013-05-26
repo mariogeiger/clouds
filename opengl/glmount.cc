@@ -100,15 +100,19 @@ void GLMount::init(const Mount& mount, const Ground& ground, float x, float y, i
 	m_prog.setUniformValue("tex2", 2);
 	m_prog.release();
 
+	float morepoints = 8.0;
+	nx *= morepoints;
+	ny *= morepoints;
+
 	// précalcule les sommets de la montagne une fois pour toute
 	std::vector<float> vertices;
-	for (int i = 0; i <= nx; ++i) {
-	for (int j = 0; j <= ny; ++j) {
-		addVertex(vertices, mount, ground, x + i - 0.5, y + j - 0.5);
+	for (float i = 0; i <= nx; ++i) {
+	for (float j = 0; j <= ny; ++j) {
+		addVertex(vertices, mount, ground, x + (i - 0.5) / morepoints, y + (j - 0.5) / morepoints);
 	}}
-	for (int i = 0; i < nx; ++i) {
-	for (int j = 0; j < ny; ++j) {
-		addVertex(vertices, mount, ground, x + i, y + j);
+	for (float i = 0; i < nx; ++i) {
+	for (float j = 0; j < ny; ++j) {
+		addVertex(vertices, mount, ground, x + i / morepoints, y + j / morepoints);
 	}}
 	
 	GLuint mid = (nx + 1) * (ny + 1);
