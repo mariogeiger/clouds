@@ -28,6 +28,7 @@ public:
 
 	void timer1Elapsed(wxTimerEvent& event);
 	void timer2Elapsed(wxTimerEvent& event);
+	void mousePress(wxMouseEvent& event);
 	void mouseMoved(wxMouseEvent& event);
 	void keyPressed(wxKeyEvent& event);
 	void keyReleased(wxKeyEvent& event);

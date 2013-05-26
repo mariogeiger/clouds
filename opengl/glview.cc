@@ -15,6 +15,7 @@ BEGIN_EVENT_TABLE(GLView, wxGLCanvas)
 EVT_TIMER(TIMER1_ID, GLView::timer1Elapsed)
 EVT_TIMER(TIMER2_ID, GLView::timer2Elapsed)
 EVT_MOTION(GLView::mouseMoved)
+EVT_LEFT_DOWN(GLView::mousePress)
 EVT_SIZE(GLView::resized)
 EVT_KEY_DOWN(GLView::keyPressed)
 EVT_KEY_UP(GLView::keyReleased)
@@ -133,9 +134,9 @@ void GLView::initGL()
 	cout << "ok" << endl;
 }
 	
-void GLView::resized(wxSizeEvent& evt)
+void GLView::resized(wxSizeEvent& event)
 {
-	wxGLCanvas::OnSize(evt);
+	wxGLCanvas::OnSize(event);
 	if (m_context) {
 		int w, h;
 		GetClientSize(&w, &h);
@@ -146,6 +147,7 @@ void GLView::resized(wxSizeEvent& evt)
 		glLoadIdentity();
 		gluPerspective(75.0, float(w) / float(h?h:1), 0.01, 1000);
 	}
+	event.Skip();
 }
 
 void GLView::render(wxPaintEvent& )
@@ -243,6 +245,15 @@ void GLView::timer2Elapsed(wxTimerEvent& event)
 	Refresh(false);
 }
 
+void GLView::mousePress(wxMouseEvent& event)
+{
+	long x, y;
+	event.GetPosition(&x, &y);
+	m_mouseLastX = x;
+	m_mouseLastY = y;
+	event.Skip();
+}
+
 void GLView::mouseMoved(wxMouseEvent& event)
 {
 	int dx, dy;
@@ -263,7 +274,7 @@ void GLView::mouseMoved(wxMouseEvent& event)
 		m_viewMatrix = Matrix4::rotate(dx * 0.2, 0.0, 0.0, 1.0) * m_viewMatrix;
 		Refresh(false);
 	}
-	//event.Skip();
+	event.Skip();
 }
 
 void GLView::keyPressed(wxKeyEvent& event)
@@ -306,7 +317,6 @@ void GLView::keyPressed(wxKeyEvent& event)
 		}
 		break;
 	}
-
 	event.Skip();
 }
 
@@ -338,7 +348,6 @@ void GLView::keyReleased(wxKeyEvent& event)
 		m_pressed &= ~(uint)Key::F;
 		break;
 	}
-
 	event.Skip();
 }
 
