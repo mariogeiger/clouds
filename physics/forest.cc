@@ -69,11 +69,11 @@ Beech::Beech(Forest* forest, double x, double y) :
 double Beech::probability_of_surviving()
 {
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
-	double f1 = linear_fit(m_age, 0.0, 1.0, 0.9, 1.0);
+	double f1 = linear_fit(std::min(m_age, 1.0), 0.0, 1.0, 0.9, 1.0);
 	f1 = f1 * f1;
-	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.9, 1.0);
+	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.97, 1.0);
 	// dans l'ordre : rocky , arid, fertile
-	return f1 * f2 * dot(m_soil, Vec3d(0.9, 0.9, 0.9999));
+	return f1 * f2 * dot(m_soil, Vec3d(0.9, 0.9, 0.99999));
 }
 
 double Beech::rate_of_growth()
@@ -84,18 +84,18 @@ double Beech::rate_of_growth()
 int Beech::number_of_seeds()
 {
 	// dans l'ordre : rocky , arid, fertile
-	return 4; //rdm::uniformi(0, std::round(dot(m_soil, Vec3d(1, 2, 3))));
+	return 3; //rdm::uniformi(0, std::round(dot(m_soil, Vec3d(1, 2, 3))));
 }
 
 Vec2 Beech::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(7.0, 4.0), rdm::uniformd(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::uniformd(1.0, 7.0), rdm::uniformd(0, 2.0 * M_PI));
 }
 
 double Beech::initial_number() const { return 0.2; }
 double Beech::width() const          { return 1.0; }
 double Beech::height() const         { return 1.5; }
-double Beech::mass() const           { return 1.0/3.0; }
+double Beech::mass() const           { return 1.0/2.0; }
 
 Beech* Beech::kid(double x, double y) const 
 {
@@ -111,11 +111,11 @@ Palm::Palm(Forest* forest, double x, double y) :
 double Palm::probability_of_surviving()
 {
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
-	double f1 = linear_fit(m_age, 0.0, 1.0, 0.8, 1.0);
+	double f1 = linear_fit(std::min(m_age, 1.0), 0.0, 1.0, 0.8, 1.0);
 	f1 = f1 * f1;
-	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.9, 1.0);
+	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.97, 1.0);
 	// dans l'ordre : rocky , arid, fertile
-	return dot(m_soil, Vec3d(0.9, 0.999, 0.9)) * f1 * f2;
+	return dot(m_soil, Vec3d(0.9, 0.9999, 0.9)) * f1 * f2;
 }
 
 double Palm::rate_of_growth()
@@ -131,7 +131,7 @@ int Palm::number_of_seeds()
 
 Vec2 Palm::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(3.0, 1.0), rdm::uniformd(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::uniformd(0.0, 5.0), rdm::uniformd(0, 2.0 * M_PI));
 }
 
 double Palm::initial_number() const { return 0.2; }
@@ -153,11 +153,11 @@ Bush::Bush(Forest* forest, double x, double y) :
 double Bush::probability_of_surviving()
 {
 	// fit l'age de l'échelle [0,1] -> [0.5,1]
-	double f1 = linear_fit(m_age, 0.0, 1.0, 0.8, 1.0);
+	double f1 = linear_fit(std::min(m_age, 1.0), 0.0, 1.0, 0.8, 1.0);
 	f1 = f1 * f1;
-	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.9, 1.0);
+	double f2 = linear_fit(m_veg, 0.0, 1.0, 0.99, 1.0);
 	// dans l'ordre : rocky , arid, fertile
-	return dot(m_soil, Vec3d(0.999, 0.9, 0.9)) * f1 * f2;
+	return dot(m_soil, Vec3d(0.999, 0.85, 0.8)) * f1 * f2;
 }
 
 double Bush::rate_of_growth()
@@ -174,10 +174,10 @@ int Bush::number_of_seeds()
 
 Vec2 Bush::random_seed_throw()
 {
-	return Vec2::polar(rdm::normal(1.5, 0.3), rdm::uniformd(0, 2.0 * M_PI));
+	return Vec2::polar(rdm::uniformd(0.0, 3.0), rdm::uniformd(0, 2.0 * M_PI));
 }
 
-double Bush::initial_number() const { return 0.3; }
+double Bush::initial_number() const { return 0.5; }
 double Bush::width() const { return 0.4; }
 double Bush::height() const { return 0.4; }
 double Bush::mass() const { return 1.0/5.0; }

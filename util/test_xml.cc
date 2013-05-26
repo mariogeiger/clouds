@@ -5,7 +5,7 @@
 
 using namespace std;
 
-class Test : public XmlReader {
+class Test : public SAXXmlReader {
 public:
 	virtual bool startTagParsed(const std::string& tagname, const std::map<std::string, std::string>& attribs) {
 		cout << "start tag : \"" << tagname << "\"" << endl;
