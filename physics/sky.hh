@@ -62,7 +62,7 @@ public:
 	
 	void evolve(double dt);
 	void draw(std::ostream& out) const override;
-
+	void data(std::ostream& out) const;		// pour les tests
 private:
 	double _bernouilliConstant;
 };

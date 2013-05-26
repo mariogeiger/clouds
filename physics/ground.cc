@@ -205,7 +205,7 @@ void Ground::draw(ostream& out) const {
 	out << "A ground; for each point, position (x,y), soil type and vegetation level :" << endl;
 	for(size_t i(0); i<sizei(); i++) {
 		for(size_t j(0); j<sizej(); j++) {
-			out << "( " << iToX(i) << ", " << jToY(j) << ") " << at(i,j) << endl; // Y a moyen d'utiliser le polymorphisme ici ?
+			out << position(i,j) << " " << at(i,j) << endl;
 		}
 		out << endl;
 	}

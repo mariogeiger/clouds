@@ -20,6 +20,6 @@ int main()
 	//               v         v      v       v------------- humidite
 	sky.initialize(284.5, 101325.0, 20.0, 8.0e-3);
 
-	cout << sky;
+	sky.data(cout);
 	return 0;
 }

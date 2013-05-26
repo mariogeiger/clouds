@@ -97,6 +97,7 @@ class Ground : public WorldCube<GroundCell*>, public TextDrawable { //Used as 2D
 	private:
 		// accesseur pour la grille seulement 2D.
 		const GroundCell& at(size_t i, size_t j) const { return *WorldCube::at(i,j,0); }
+		Vec2 position(size_t i, size_t j) const { return Vec2(iToX(i),jToY(j)); }
 };
 
 #endif
