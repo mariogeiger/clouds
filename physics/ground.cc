@@ -4,8 +4,9 @@ using namespace std;
 
 GroundCell::GroundCell(Ground* soil) : _vegetation(0.), _soil(soil) {}
 
-// méthode pour changer la végétation; vérifie que le paramètre est dans le bon intervalle [0,1]
+// modification du taux de végétation.
 void GroundCell::set_vegetation(float vege) {
+	// vérification que le paramètre est dans le bon intervalle [0,1]
 	if(vege <= 0.) _vegetation = 0;
 	else if(vege >= 1.) _vegetation = 1;
 	else _vegetation = vege;
@@ -39,6 +40,7 @@ void AridGround::evolve_vegetation(double nb_rain, size_t i, size_t j, double dt
 		double sides(0.);
 		double sum(0.);
 		
+		// prise en compte que l'on peut se trouver en bordure du monde.
 		if(i > 0) { sides++; sum += _soil->vegetation(i-1,j); }
 		if(i+1 < _soil->sizei()) { sides++; sum += _soil->vegetation(i+1,j); }
 		if(j > 0) { sides++; sum += _soil->vegetation(i,j-1); }

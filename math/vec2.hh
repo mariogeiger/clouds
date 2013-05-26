@@ -4,6 +4,10 @@
 #include <iostream>
 #include <cmath>
 
+		/* Nouvelle classe pour les vecteurs en deux dimensions, avec surcharge
+		 * d'oppérateurs.
+		 */
+
 class Vec2 {
 	public:
 			//Constructeurs (dont par défaut, et de copie)
@@ -11,6 +15,7 @@ class Vec2 {
 		Vec2();
 		Vec2(const Vec2& other);
 		
+			//Conversion coordonnées polaires -> cartésiennes
 		inline static Vec2 polar(double rho, double theta = 0.0);
 		
 			//Méthodes "get"

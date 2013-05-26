@@ -1,6 +1,8 @@
 #ifndef __CONSTANTS_H__
 #define __CONSTANTS_H__
 
+		/* Namespace pour les constantes physiques. */
+
 namespace Physique {
 constexpr double g = 9.81;
 constexpr double R = 8.3144621;

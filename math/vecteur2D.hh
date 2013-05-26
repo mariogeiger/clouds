@@ -1,6 +1,11 @@
 #ifndef _VECTEUR2D_
 #define _VECTEUR2D_
 
+		/* Remarque : cette classe a été la toute première classe des vecteurs en deux
+		 * dimension (exercice [P1]. Elle a été abandonnée et complêtement réécrite 
+		 * pour l'exercice [P3] : voir classe Vec2.
+		 */
+
 class Vecteur2D {
 	private:
 		//attributs : les 2 composantes x et y

@@ -3,6 +3,7 @@
 #include <iostream>
 using namespace std;
 
+// Constructeur par défaut. Donne des valeurs par défaut aux attributs du système et crée des conteneurs vides.
 System::System() : 
 	_potentialField(0.0, 0.0, 0.0, 0.0),
 	_sky(0.0, 0.0, 0.0, 0.0), 
@@ -26,7 +27,7 @@ System::~System()
 	delete _mount;
 }
 
-
+// getters
 const PotentialField& System::potential_field() const
 {
 	return _potentialField;
@@ -76,7 +77,7 @@ void System::set_mount(Mount&& mountain)
 	_mount = mountain.move();
 }
 
-
+// setters pour les attributs du système
 void System::set_lambda(const double lambda) { _lambda = lambda; }
 void System::set_size(const size_t nx, const size_t ny, const size_t nz) { _nx = nx; _ny = ny; _nz = nz; }
 void System::set_plain_wind_speed(const double speed) { _plainWindSpeed = speed; }
@@ -86,8 +87,9 @@ void System::set_humidity(const double humidity) { _humidity = humidity; }
 void System::set_epsilon(const double epsilon) { _epsilon = epsilon; }
 void System::set_precision(const double precision) { _precision = precision; }
 void System::set_max_iter(const unsigned int maxIter) { _maxIter = maxIter; }
+void System::set_rock_limit(const double limit) { _rockLimit = limit; }
 
-
+// initialisation du système : redimensionne les conteneurs et fait appel à leurs processus d'initalisation respectifs
 void System::init(bool verbal) {
 	_potentialField.setSize(_nx, _ny, _nz);
 	_potentialField.setLambda(_lambda);
@@ -103,12 +105,14 @@ void System::init(bool verbal) {
 	_forest.init();
 }
 
+// evolution du système sur un pas de temps dt : évolution de ses composants
 void System::evolve(double dt) {
 	_sky.evolve(dt);
 	_ground.evolve(_sky, dt);
 	_forest.grow(dt);
 }
 
+// méthode pour l'affichage en mode texte
 void System::draw(ostream& out) const {
 	out << endl << "\tParameters of the simulation :" << endl << endl
 	<< "size of the world (x,y,z) : " << (_nx-1)*_lambda << " " << (_ny-1)*_lambda << " " << (_nz-1)*_lambda << " " << endl

@@ -3,6 +3,7 @@
 #include <iostream>
 using namespace std;
 
+// méthodes setter et getter
 Vec2 Potential::potential() const {
 	return _potential;
 }
@@ -16,8 +17,10 @@ void Potential::laplacian(const Vec2& other) {
 	_laplacian = other;
 }
 
+// constructeur
 PotentialField::PotentialField(size_t nx, size_t ny, size_t nz, double lambda) : WorldCube<Potential>(nx, ny, nz, lambda), _v(0.0) {};
 
+// méthode d'initialisation
 void PotentialField::init(const double v, const Mount* mountain) {
 	_v = v;
 	for(size_t i(0); i<_d.sizex(); i++) {
@@ -33,6 +36,7 @@ void PotentialField::init(const double v, const Mount* mountain) {
 		}
 	}
 }
+// calcul des laplaciens
 void PotentialField::calculate_laplacian(const Mount* mountain) {
 	for(size_t i(1); i<_d.sizex()-1; i++) {
 		for(size_t j(1); j<_d.sizey()-1; j++) {
@@ -46,6 +50,7 @@ void PotentialField::calculate_laplacian(const Mount* mountain) {
 		}
 	}
 }
+// erreur totale = somme des normes des laplaciens (doit tendre vers zéro)
 double PotentialField::error() const {
 	double sum(0.0);
 	for(size_t i(0); i<_d.sizex(); i++) {
@@ -57,6 +62,7 @@ double PotentialField::error() const {
 	}
 	return sum;
 }
+// une itération du processus de convergence
 void PotentialField::iteration(const double epsilon, const Mount* mountain) {
 	calculate_laplacian(mountain);
 	for(size_t i(0); i<_d.sizex(); i++) {
@@ -67,10 +73,12 @@ void PotentialField::iteration(const double epsilon, const Mount* mountain) {
 		}
 	}
 }
+// approximation du laplacien à la position (i,j,k) par une méthode de différences finies centrée
 Vec2 PotentialField::finite_diff(const size_t i, const size_t j, const size_t k) const {
 	return _d(i-1,j,k).potential() + _d(i,j-1,k).potential() + _d(i,j,k-1).potential() -6*_d(i,j,k).potential() + _d(i+1,j,k).potential() + _d(i,j+1,k).potential() + _d(i,j,k+1).potential();
 }
 
+// résolution des équations de Laplace pour les vents
 void PotentialField::solve(const double epsilon, const double precision, const int max_iter, const Mount* mountain, const bool verbal) {
 	int counter(1);
 	calculate_laplacian(mountain);
@@ -81,7 +89,7 @@ void PotentialField::solve(const double epsilon, const double precision, const i
 	pb.setMaximum(-std::log(precision));
 	while(err > precision && counter <= max_iter) {
 		if(verbal) {
-			pb.display(-std::log(err));
+			pb.display(-std::log(err));			// affichage de la barre de chargement
 			//cout << counter << " " << error() << endl;
 			/*cout << counter << " : Potentiel" << endl << endl;
 			aff_potential();
@@ -97,6 +105,7 @@ void PotentialField::solve(const double epsilon, const double precision, const i
 		pb.clearline();
 }
 
+// retourne la vitesse du vent à la position (i,j,k)
 Vec3d PotentialField::wind_speed(const size_t i, const size_t j, const size_t k) const {
 	Vec3d speed(0.0, 0.0, 0.0);
 	if(i==0 || j==0 || k==0 || i==_d.sizex()-1 || j==_d.sizey()-1 || k==_d.sizez()-1) {
@@ -115,6 +124,7 @@ Vec3d PotentialField::wind_speed(const size_t i, const size_t j, const size_t k)
 	return speed;
 }
 
+// méthodes d'affichage
 void PotentialField::aff_potential() const {
 	for(size_t i(0); i<_d.sizex(); i++) {
 		for(size_t j(0); j<_d.sizey(); j++) {
@@ -152,6 +162,7 @@ void PotentialField::aff_all(ostream& out) const {
 	}
 }
 
+// méthode d'affichage pour la simulation mode texte
 void PotentialField::draw(ostream& out) const {
 	out << "A potential field; for each point, position(x,y,z), potential (x,y), wind speed (x,y,z) and wind speed norm :" << endl;
 	aff_all(out);
