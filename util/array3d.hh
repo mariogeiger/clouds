@@ -67,7 +67,7 @@ public:
 
 private:
 	inline constexpr size_t xyz2i(size_t x, size_t y, size_t z, size_t sx, size_t sy) const;
-	inline constexpr void i2xyz(size_t i, size_t sx, size_t sy, size_t sz, size_t &x, size_t &y, size_t &z) const;
+	inline void i2xyz(size_t i, size_t sx, size_t sy, size_t sz, size_t &x, size_t &y, size_t &z) const;
 	
 	void checkI(size_t i, size_t si) const;
 	void checkXYZ(size_t x, size_t y, size_t z, size_t sx, size_t sy, size_t sz) const;
@@ -286,7 +286,7 @@ inline constexpr size_t Array3D<T>::xyz2i(size_t x, size_t y, size_t z, size_t s
 }
 
 template<typename T>
-inline constexpr void Array3D<T>::i2xyz(size_t i, size_t sx, size_t sy, size_t sz, size_t &x, size_t &y, size_t &z) const
+inline void Array3D<T>::i2xyz(size_t i, size_t sx, size_t sy, size_t sz, size_t &x, size_t &y, size_t &z) const
 {
 	x = i % sx;
 	i /= sx;
