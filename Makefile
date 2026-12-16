@@ -2,6 +2,7 @@
 #
 #   make             clouds (mode texte), clouds_view (SDL2 et OpenGL ES 3) et les tests
 #   make web         clouds_view pour le navigateur (WebAssembly et WebGL 2), dans build/web
+#   ./publish        make web, puis la page en ligne : https://clouds-2013.geiger.ink/
 #   make graphs      les graphiques gnuplot, en pdf
 #
 # clouds_view trouve SDL2 et OpenGL ES 3 par pkg-config (paquets libsdl2-dev et libgles-dev) ;
@@ -60,7 +61,9 @@ wasm_objects   = $(patsubst %,build/wasm/%.o,$(1))
 # ------------------------------------------------------------------------------
 
 all: $(PROGRAMS)
-web: build/web/index.html build/web/clouds_view.js
+PAGE     = $(patsubst web/%,build/web/%,$(wildcard web/*))
+
+web: $(PAGE) build/web/clouds_view.js
 graphs: $(GRAPHS)
 
 clean:
@@ -88,7 +91,7 @@ build/wasm/%.o: %.cc
 	@mkdir -p $(@D)
 	$(EMXX) $(FLAGS) -sUSE_SDL=2 $(WEB_CXXFLAGS) -c $< -o $@
 
-build/web/index.html: web/index.html
+build/web/%: web/%
 	@mkdir -p $(@D)
 	cp $< $@
 

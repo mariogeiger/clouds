@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# publish: builds the web version and puts it online as clouds-2013.geiger.ink.
+# Caddy serves geiger's sites/clouds-2013/ (its block is in ~/git/geiger-server/Caddyfile).
+# Needs Emscripten's em++, on PATH or in $EMSDK (~/.local/share/emsdk by default). Run as mario.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+if ! command -v em++ >/dev/null; then
+	source "${EMSDK:-$HOME/.local/share/emsdk}/emsdk_env.sh" >/dev/null 2>&1
+fi
+make -C "$here" -j"$(nproc)" web
+rsync -a --delete --chmod=D755,F644 "$here/build/web/" geiger@localhost:sites/clouds-2013/
+echo "published to https://clouds-2013.geiger.ink/"

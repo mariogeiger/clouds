@@ -41,6 +41,8 @@ semaine sur le projet ?
 	python3 -m http.server -d build/web
 	puis http://localhost:8000/?scene=cervin (ou simple, example ; &layers=60 pour le rendu volumique)
 
+	En ligne : https://clouds-2013.geiger.ink/, que ./publish construit et met à jour.
+
 =====================
      COMPILATION
 =====================

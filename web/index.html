@@ -4,24 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>clouds</title>
-<style>
-	html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #fff;
-	             font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-	canvas { display: block; width: 100vw; height: 100vh; outline: none; }
-	#panel { position: fixed; top: 12px; left: 12px; max-width: 330px; padding: 12px 16px;
-	         background: rgba(10, 14, 22, 0.62); border-radius: 10px; backdrop-filter: blur(6px); }
-	#panel.hidden > :not(h1) { display: none; }
-	h1 { margin: 0; font-size: 18px; font-weight: 650; display: flex; justify-content: space-between; gap: 12px; }
-	h1 button { background: none; border: 0; color: #9cf; font: inherit; font-size: 13px; cursor: pointer; padding: 0; }
-	p { margin: 8px 0 0; }
-	.by { margin-top: 2px; color: #bcc6d4; font-size: 12.5px; }
-	a { color: #9cf; }
-	a.current { color: #fff; font-weight: 650; text-decoration: none; }
-	kbd { display: inline-block; min-width: 1.1em; padding: 0 4px; border: 1px solid #667; border-radius: 4px;
-	      font: 12px/1.5 ui-monospace, monospace; text-align: center; background: rgba(255, 255, 255, 0.08); }
-	#status { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none;
-	          font-size: 16px; color: #dde; text-align: center; padding: 0 24px; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="canvas" tabindex="-1"></canvas>
@@ -42,51 +25,7 @@
 
 <div id="status">Loading…</div>
 
-<script>
-	const scenes = { simple: "one mountain", example: "a range", cervin: "the Matterhorn" };
-	const modes = { 0: "billboards", 60: "volumetric" };
-	const params = new URLSearchParams(location.search);
-	const scene = params.get("scene") in scenes ? params.get("scene") : "cervin";
-	const layers = Math.max(0, parseInt(params.get("layers"), 10) || 0);
-
-	// les liens gardent l'autre paramètre : changer de scène recharge la simulation
-	function links(element, choices, key, current) {
-		for (const [value, label] of Object.entries(choices)) {
-			const a = document.createElement("a");
-			const next = new URLSearchParams(params);
-			next.set(key, value);
-			a.href = "?" + next;
-			a.textContent = label;
-			if (String(value) === String(current)) a.className = "current";
-			if (element.childNodes.length) element.append(" · ");
-			element.append(a);
-		}
-	}
-	links(document.getElementById("scenes"), scenes, "scene", scene);
-	links(document.getElementById("modes"), modes, "layers", layers === 0 ? 0 : 60);
-
-	const panel = document.getElementById("panel");
-	document.getElementById("toggle").onclick = (event) => {
-		panel.classList.toggle("hidden");
-		event.target.textContent = panel.classList.contains("hidden") ? "show" : "hide";
-	};
-
-	const status = document.getElementById("status");
-	status.textContent = "Computing the wind over " + scenes[scene] + "…";
-	const canvas = document.getElementById("canvas");
-	canvas.addEventListener("contextmenu", (event) => event.preventDefault());
-
-	var Module = {
-		canvas: canvas,
-		arguments: ["-l", String(layers), scene + ".xml"],
-		onSceneReady() { status.remove(); canvas.focus(); },
-		print(text) { console.log(text); },
-		printErr(text) { console.error(text); },
-		onAbort(what) { status.textContent = "The simulation stopped: " + what; },
-	};
-	if (!document.createElement("canvas").getContext("webgl2"))
-		status.textContent = "This browser has no WebGL 2.";
-</script>
+<script src="page.js"></script>
 <script async src="clouds_view.js"></script>
 </body>
 </html>

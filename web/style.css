@@ -1,0 +1,25 @@
+/* la page de clouds_view : le canvas remplit la fenêtre, le panneau flotte dessus */
+html, body {
+	margin: 0; height: 100%; overflow: hidden; background: #000; color: #fff;
+	font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+#panel {
+	position: fixed; top: 12px; left: 12px; max-width: 330px; padding: 12px 16px;
+	background: rgba(10, 14, 22, 0.62); border-radius: 10px; backdrop-filter: blur(6px);
+}
+#panel.hidden > :not(h1) { display: none; }
+h1 { margin: 0; font-size: 18px; font-weight: 650; display: flex; justify-content: space-between; gap: 12px; }
+h1 button { background: none; border: 0; color: #9cf; font: inherit; font-size: 13px; cursor: pointer; padding: 0; }
+p { margin: 8px 0 0; }
+.by { margin-top: 2px; color: #bcc6d4; font-size: 12.5px; }
+a { color: #9cf; }
+a.current { color: #fff; font-weight: 650; text-decoration: none; }
+kbd {
+	display: inline-block; min-width: 1.1em; padding: 0 4px; border: 1px solid #667; border-radius: 4px;
+	font: 12px/1.5 ui-monospace, monospace; text-align: center; background: rgba(255, 255, 255, 0.08);
+}
+#status {
+	position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none;
+	font-size: 16px; color: #dde; text-align: center; padding: 0 24px;
+}
