@@ -1,30 +1,22 @@
 #ifndef __TEXTURE_HH__
 #define __TEXTURE_HH__
 
-#include <GL/gl.h>
-#include <wx/wx.h>
+#include "gl.hh"
 
 class GLTexture
 {
 public:
 	enum Options {
 		Nothing         = 0x00,
-		InvertedY       = 0x01,
-		Mipmap          = 0x02,
+		InvertedY       = 0x01, // la première ligne de l'image devient le bas de la texture (t = 0 en haut sinon)
+		Mipmap          = 0x02, // textures 2D seulement
 		LinearFiltering = 0x04,
 		Default         = InvertedY | Mipmap | LinearFiltering,
 	};
 
-	static void loadTexture(const wxString &path, GLenum target = GL_TEXTURE_2D, int option = Default);
-
-	static void loadTexture(wxInputStream &inputStream, GLenum target = GL_TEXTURE_2D, int option = Default);
-
-	static void loadTexture(const wxImage &image, GLenum target = GL_TEXTURE_2D, int option = Default);
-private:
-	static bool handlersInitialized;
+	// décode une image PNG ou JPEG en mémoire et la charge dans la texture liée à target
+	// (GL_TEXTURE_2D ou une face GL_TEXTURE_CUBE_MAP_*) ; retourne false si l'image est illisible
+	static bool loadTexture(const unsigned char *data, unsigned int size, GLenum target = GL_TEXTURE_2D, int option = Default);
 };
-
-//constexpr inline Texture::Options operator|(Texture::Options f, Texture::Options g) { return static_cast<Texture::Options>(static_cast<int>(f) | static_cast<int>(g)); }
-//constexpr inline Texture::Options operator&(Texture::Options f, Texture::Options g) { return static_cast<Texture::Options>(static_cast<int>(f) & static_cast<int>(g)); }
 
 #endif

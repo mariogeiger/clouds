@@ -1,81 +1,122 @@
-CXX = g++-4.7
-CC = g++-4.7
-#CXX = clang
-#CC  = clang
+# clouds : formation des nuages et évolution de la végétation
+#
+#   make             clouds (mode texte), clouds_view (SDL2 et OpenGL ES 3) et les tests
+#   make web         clouds_view pour le navigateur (WebAssembly et WebGL 2), dans build/web
+#   make graphs      les graphiques gnuplot, en pdf
+#
+# clouds_view trouve SDL2 et OpenGL ES 3 par pkg-config (paquets libsdl2-dev et libgles-dev) ;
+# make web demande em++ d'Emscripten.
 
-CXXFLAGS = -O3 -Werror -Wall -W -g `wx-config --cxxflags` -std=c++11 -I math -I opengl -I rsc -I util -I physics -I view -I control
-LDLIBS   = -O3 -Werror -Wall -W -g `wx-config --libs gl,core,base` -std=c++11 -lGL -lGLU -lGLEW -lstdc++ -lm
+CXXFLAGS     ?= -O3 -g
+WEB_CXXFLAGS ?= -O3
+FLAGS         = -std=c++17 -Wall -W -Werror -MMD -MP $(addprefix -I ,math opengl rsc util physics view control) -isystem third_party
+SDL_CFLAGS    = $(shell pkg-config --cflags sdl2 glesv2)
+SDL_LIBS      = $(shell pkg-config --libs sdl2 glesv2)
+EMXX         ?= em++
+SCENES        = simple.xml example.xml cervin.xml
+WEB_LINK      = -sUSE_SDL=2 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 \
+                -sENVIRONMENT=web $(addprefix --embed-file ,$(SCENES))
 
-VPATH=opengl math rsc util physics view control gnuplot
+# ------------------------------------------------------------------------------
+# les objets de chaque programme
 
-EXEC   = test_vecteur2D test_vec2 test_array3d test_mount test_potential test_wind test_sky test_xml test_system test_mountrange test_parser test_progressbar test_color test_ground test_forest test_random test_system2 clouds clouds_view
-GRAPHS = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf graph_wind.pdf
+SIM   = physics/system physics/potential physics/sky physics/mountsimple physics/ground physics/forest view/progressbar
+SCENE = control/parser util/xml physics/mountrange physics/mountraw
+GL    = opengl/glscene opengl/glskybox opengl/glmount opengl/glforest opengl/glbillboard opengl/glvolumic \
+        opengl/glshader opengl/glbuffer opengl/gltexture math/matrix4 \
+        rsc/texground rsc/sky30 rsc/oasisday rsc/vegtex
 
-all: $(EXEC)
+clouds_OBJ           = view/clouds $(SIM) $(SCENE)
+clouds_view_OBJ      = opengl/clouds_view $(SIM) $(SCENE) $(GL)
+test_vecteur2D_OBJ   = math/test_vecteur2D math/vecteur2D
+test_vec2_OBJ        = math/test_vec2
+test_vec3_OBJ        = math/test_vec3
+test_matrix4_OBJ     = math/test_matrix4 math/matrix4
+test_array3d_OBJ     = util/test_array3d
+test_mount_OBJ       = physics/test_mount physics/mountsimple
+test_potential_OBJ   = physics/test_potential physics/potential physics/mountsimple view/progressbar
+test_wind_OBJ        = physics/test_wind physics/potential physics/mountsimple view/progressbar
+test_sky_OBJ         = physics/test_sky physics/sky physics/potential physics/mountsimple view/progressbar
+test_xml_OBJ         = util/test_xml util/xml
+test_system_OBJ      = physics/test_system $(SIM)
+test_system2_OBJ     = physics/test_system2 $(SIM) $(SCENE)
+test_mountrange_OBJ  = physics/test_mountrange physics/mountsimple physics/mountrange physics/mountraw
+test_parser_OBJ      = control/test_parser $(SIM) $(SCENE)
+test_progressbar_OBJ = view/test_progressbar view/progressbar
+test_color_OBJ       = opengl/test_color
+test_ground_OBJ      = physics/test_ground $(SIM)
+test_forest_OBJ      = physics/test_forest physics/ground physics/forest physics/sky physics/potential view/progressbar
+test_random_OBJ      = util/test_random
+
+TESTS    = test_vecteur2D test_vec2 test_vec3 test_matrix4 test_array3d test_mount test_potential test_wind \
+           test_sky test_xml test_system test_system2 test_mountrange test_parser test_progressbar test_color \
+           test_ground test_forest test_random
+PROGRAMS = clouds clouds_view $(TESTS)
+GRAPHS   = graph_potential.pdf graph_sky.pdf graph_mountrange.pdf graph_wind.pdf
+
+native_objects = $(patsubst %,build/native/%.o,$(1))
+wasm_objects   = $(patsubst %,build/wasm/%.o,$(1))
+
+# ------------------------------------------------------------------------------
+
+all: $(PROGRAMS)
+web: build/web/index.html build/web/clouds_view.js
 graphs: $(GRAPHS)
 
 clean:
-	rm -f *.o *.dat $(EXEC) $(GRAPHS) resource/Makefile resource/resource
+	rm -rf build $(PROGRAMS) $(GRAPHS) *.dat
 
-test_vecteur2D: test_vecteur2D.o vecteur2D.o
+.PHONY: all web graphs clean
 
-test_vec2: test_vec2.o
+.SECONDEXPANSION:
+$(filter-out clouds_view,$(PROGRAMS)): $$(call native_objects,$$($$@_OBJ))
+	$(CXX) $(LDFLAGS) $^ -o $@
 
-test_vec3: test_vec3.o
+clouds_view: $(call native_objects,$(clouds_view_OBJ))
+	$(CXX) $(LDFLAGS) $^ $(SDL_LIBS) -o $@
 
-test_array3d: test_array3d.o
+$(call native_objects,opengl/clouds_view $(GL)): FLAGS += $(SDL_CFLAGS)
 
-test_mount: test_mount.o mountsimple.o
+build/native/%.o: %.cc
+	@mkdir -p $(@D)
+	$(CXX) $(FLAGS) $(CXXFLAGS) -c $< -o $@
 
-test_potential: test_potential.o potential.o mountsimple.o progressbar.o
+build/web/clouds_view.js: $(call wasm_objects,$(clouds_view_OBJ)) $(SCENES)
+	$(EMXX) $(WEB_CXXFLAGS) $(call wasm_objects,$(clouds_view_OBJ)) $(WEB_LINK) -o $@
 
-test_wind: test_wind.o potential.o mountsimple.o progressbar.o 
+build/wasm/%.o: %.cc
+	@mkdir -p $(@D)
+	$(EMXX) $(FLAGS) -sUSE_SDL=2 $(WEB_CXXFLAGS) -c $< -o $@
 
-test_sky: test_sky.o sky.o potential.o mountsimple.o progressbar.o
+build/web/index.html: web/index.html
+	@mkdir -p $(@D)
+	cp $< $@
 
-clouds: clouds.o system.o potential.o sky.o mountsimple.o progressbar.o ground.o forest.o parser.o mountrange.o mountraw.o xml.o
+-include $(wildcard build/*/*/*.d)
 
-clouds_view: clouds_view.o glview.o glvolumic.o glshader.o matrix4.o glskybox.o gltexture.o texground.o sky30.o mountsimple.o mountrange.o mountraw.o glbuffer.o glmount.o system.o parser.o xml.o sky.o potential.o progressbar.o oasisday.o glbillboard.o ground.o vegtex.o glplant.o forest.o
-
-test_xml: test_xml.o xml.o
-
-test_system: test_system.o system.o potential.o sky.o mountsimple.o progressbar.o ground.o forest.o
-test_system2: test_system2.o system.o potential.o sky.o mountsimple.o progressbar.o ground.o forest.o parser.o mountrange.o mountraw.o xml.o
-
-test_mountrange: test_mountrange.o mountsimple.o mountrange.o mountraw.o
-
-test_progressbar: test_progressbar.o progressbar.o
-
-test_parser: test_parser.o parser.o xml.o mountrange.o mountsimple.o mountraw.o system.o sky.o potential.o progressbar.o ground.o forest.o
-
-test_color: test_color.o
-
-test_ground: test_ground.o ground.o system.o potential.o sky.o mountsimple.o progressbar.o forest.o
-
-test_forest: ground.o forest.o sky.o potential.o progressbar.o
-
-test_random: test_random.o
+# ------------------------------------------------------------------------------
+# les graphiques
 
 potential.dat: test_potential
 	./test_potential -mount > potential.dat
 
-graph_potential.pdf: graph_potential.gnu potential.dat
+graph_potential.pdf: gnuplot/graph_potential.gnu potential.dat
 	gnuplot gnuplot/graph_potential.gnu
 
 sky.dat: test_sky
 	./test_sky > sky.dat
 
-graph_sky.pdf: graph_sky.gnu sky.dat
+graph_sky.pdf: gnuplot/graph_sky.gnu sky.dat
 	gnuplot gnuplot/graph_sky.gnu
 
 mountrange.dat: test_mountrange
 	./test_mountrange > mountrange.dat
-	
-graph_mountrange.pdf: graph_mountrange.gnu mountrange.dat
+
+graph_mountrange.pdf: gnuplot/graph_mountrange.gnu mountrange.dat
 	gnuplot gnuplot/graph_mountrange.gnu
 
 wind.dat: test_wind
 	./test_wind -mount > wind.dat
-	
-graph_wind.pdf: graph_wind.gnu wind.dat
+
+graph_wind.pdf: gnuplot/graph_wind.gnu wind.dat
 	gnuplot gnuplot/graph_wind.gnu

@@ -13,7 +13,6 @@ class Vec2 {
 			//Constructeurs (dont par défaut, et de copie)
 		Vec2(double x, double y);
 		Vec2();
-		Vec2(const Vec2& other);
 		
 			//Conversion coordonnées polaires -> cartésiennes
 		inline static Vec2 polar(double rho, double theta = 0.0);
@@ -56,7 +55,6 @@ class Vec2 {
 
 inline Vec2::Vec2(double x, double y) : _x(x), _y(y) {}
 inline Vec2::Vec2() : Vec2(0.0,0.0) {}
-inline Vec2::Vec2(const Vec2& other) : Vec2(other._x, other._y) {}
 
 inline Vec2 Vec2::polar(double rho, double theta)
 {

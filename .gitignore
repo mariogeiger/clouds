@@ -2,3 +2,9 @@
 *~
 *.o
 test/*
+/build/
+/clouds
+/clouds_view
+/test_*
+*.dat
+*.pdf

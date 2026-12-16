@@ -51,6 +51,61 @@ Matrix4 Matrix4::rotate(float angle, float x, float y, float z)
 	return rot;
 }
 
+Matrix4 Matrix4::perspective(float fovy, float aspect, float zNear, float zFar)
+{
+	const float f = 1.0 / std::tan(fovy * M_PI / 360.0);
+	Matrix4 per;
+	per.m[0][0] = f / aspect;
+	per.m[1][1] = f;
+	per.m[2][2] = (zFar + zNear) / (zNear - zFar);
+	per.m[3][2] = 2.0f * zFar * zNear / (zNear - zFar);
+	per.m[2][3] = -1.0f;
+	per.m[3][3] = 0.0f;
+	return per;
+}
+
+Matrix4 Matrix4::lookAt(const Vec3f &eye, const Vec3f &center, const Vec3f &up)
+{
+	// the rows of the rotation are the camera axes in world coordinates
+	const Vec3f f = (center - eye).normalized();
+	const Vec3f s = cross(f, up).normalized();
+	const Vec3f u = cross(s, f);
+	Matrix4 view;
+	view.m[0][0] =  s.x(); view.m[1][0] =  s.y(); view.m[2][0] =  s.z(); view.m[3][0] = -dot(s, eye);
+	view.m[0][1] =  u.x(); view.m[1][1] =  u.y(); view.m[2][1] =  u.z(); view.m[3][1] = -dot(u, eye);
+	view.m[0][2] = -f.x(); view.m[1][2] = -f.y(); view.m[2][2] = -f.z(); view.m[3][2] =  dot(f, eye);
+	return view;
+}
+
+Matrix4 Matrix4::inverse() const
+{
+	// a[4 * column + row]; the adjugate of the transpose is the transpose of the adjugate,
+	// so the same cofactor formulas hold in either storage order
+	const float *a = data();
+	float b[16];
+	b[0]  =  a[5] * a[10] * a[15] - a[5] * a[11] * a[14] - a[9] * a[6] * a[15] + a[9] * a[7] * a[14] + a[13] * a[6] * a[11] - a[13] * a[7] * a[10];
+	b[4]  = -a[4] * a[10] * a[15] + a[4] * a[11] * a[14] + a[8] * a[6] * a[15] - a[8] * a[7] * a[14] - a[12] * a[6] * a[11] + a[12] * a[7] * a[10];
+	b[8]  =  a[4] * a[9]  * a[15] - a[4] * a[11] * a[13] - a[8] * a[5] * a[15] + a[8] * a[7] * a[13] + a[12] * a[5] * a[11] - a[12] * a[7] * a[9];
+	b[12] = -a[4] * a[9]  * a[14] + a[4] * a[10] * a[13] + a[8] * a[5] * a[14] - a[8] * a[6] * a[13] - a[12] * a[5] * a[10] + a[12] * a[6] * a[9];
+	b[1]  = -a[1] * a[10] * a[15] + a[1] * a[11] * a[14] + a[9] * a[2] * a[15] - a[9] * a[3] * a[14] - a[13] * a[2] * a[11] + a[13] * a[3] * a[10];
+	b[5]  =  a[0] * a[10] * a[15] - a[0] * a[11] * a[14] - a[8] * a[2] * a[15] + a[8] * a[3] * a[14] + a[12] * a[2] * a[11] - a[12] * a[3] * a[10];
+	b[9]  = -a[0] * a[9]  * a[15] + a[0] * a[11] * a[13] + a[8] * a[1] * a[15] - a[8] * a[3] * a[13] - a[12] * a[1] * a[11] + a[12] * a[3] * a[9];
+	b[13] =  a[0] * a[9]  * a[14] - a[0] * a[10] * a[13] - a[8] * a[1] * a[14] + a[8] * a[2] * a[13] + a[12] * a[1] * a[10] - a[12] * a[2] * a[9];
+	b[2]  =  a[1] * a[6]  * a[15] - a[1] * a[7]  * a[14] - a[5] * a[2] * a[15] + a[5] * a[3] * a[14] + a[13] * a[2] * a[7]  - a[13] * a[3] * a[6];
+	b[6]  = -a[0] * a[6]  * a[15] + a[0] * a[7]  * a[14] + a[4] * a[2] * a[15] - a[4] * a[3] * a[14] - a[12] * a[2] * a[7]  + a[12] * a[3] * a[6];
+	b[10] =  a[0] * a[5]  * a[15] - a[0] * a[7]  * a[13] - a[4] * a[1] * a[15] + a[4] * a[3] * a[13] + a[12] * a[1] * a[7]  - a[12] * a[3] * a[5];
+	b[14] = -a[0] * a[5]  * a[14] + a[0] * a[6]  * a[13] + a[4] * a[1] * a[14] - a[4] * a[2] * a[13] - a[12] * a[1] * a[6]  + a[12] * a[2] * a[5];
+	b[3]  = -a[1] * a[6]  * a[11] + a[1] * a[7]  * a[10] + a[5] * a[2] * a[11] - a[5] * a[3] * a[10] - a[9]  * a[2] * a[7]  + a[9]  * a[3] * a[6];
+	b[7]  =  a[0] * a[6]  * a[11] - a[0] * a[7]  * a[10] - a[4] * a[2] * a[11] + a[4] * a[3] * a[10] + a[8]  * a[2] * a[7]  - a[8]  * a[3] * a[6];
+	b[11] = -a[0] * a[5]  * a[11] + a[0] * a[7]  * a[9]  + a[4] * a[1] * a[11] - a[4] * a[3] * a[9]  - a[8]  * a[1] * a[7]  + a[8]  * a[3] * a[5];
+	b[15] =  a[0] * a[5]  * a[10] - a[0] * a[6]  * a[9]  - a[4] * a[1] * a[10] + a[4] * a[2] * a[9]  + a[8]  * a[1] * a[6]  - a[8]  * a[2] * a[5];
+	const float det = a[0] * b[0] + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
+	Matrix4 inv;
+	for (int i = 0; i < 16; ++i)
+		inv.m[i / 4][i % 4] = b[i] / det;
+	return inv;
+}
+
 Matrix4 &Matrix4::operator *=(const Matrix4 &other)
 {
 	float m0, m1, m2;

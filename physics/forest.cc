@@ -2,18 +2,19 @@
 #include <iterator>
 #include <iostream>
 #include <cmath>
+#include <cstdint>
 
 constexpr double linear_fit(double input, double input_min, double input_max, double output_min, double output_max)
 {
 	return (input - input_min) / (input_max - input_min) * (output_max - output_min) + output_min;
 }
 
-unsigned long hash_vec2d(double x, double y)
+// la case arrondie de (x, y) en une clé : 32 bits pour y, 32 pour x (en complément à deux)
+std::uint64_t cell_key(double x, double y)
 {
-	unsigned long ulx = std::round(x);
-	unsigned long uly = std::round(y);
-	// 64 bit (32 pour uly, 32 pour ulx)
-	return (uly << 32) | (ulx & 0x00000000FFFFFFFF);
+	const std::uint32_t ux = static_cast<std::int32_t>(std::lround(x));
+	const std::uint32_t uy = static_cast<std::int32_t>(std::lround(y));
+	return std::uint64_t(uy) << 32 | ux;
 }
 
 ///============ Plant ============
@@ -220,7 +221,7 @@ void Forest::grow(double dt)
 	std::back_insert_iterator<std::list<Plant*>> back_it(m_plants);
 	for (auto it = m_plants.begin(); it != m_plants.end(); ) {
 		if (!(*it)->grow(dt, back_it)) {
-			m_density[hash_vec2d((*it)->x(), (*it)->y())] -= (*it)->mass();
+			m_density[cell_key((*it)->x(), (*it)->y())] -= (*it)->mass();
 			delete *it;
 			it = m_plants.erase(it);
 		} else {
@@ -231,7 +232,7 @@ void Forest::grow(double dt)
 
 bool Forest::check_density(double x, double y, double mass)
 {
-	double &d = m_density[hash_vec2d(x, y)];
+	double &d = m_density[cell_key(x, y)];
 	if (d + mass > 1.0)
 		return false;
 	d += mass;

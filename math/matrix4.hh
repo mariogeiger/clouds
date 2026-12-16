@@ -10,6 +10,12 @@ public:
 	static Matrix4 scale(float x, float y, float z);
 	static Matrix4 translate(float x, float y, float z);
 	static Matrix4 rotate(float angle, float x, float y, float z);
+	// the projection of gluPerspective, fovy in degrees
+	static Matrix4 perspective(float fovy, float aspect, float zNear, float zFar);
+	// the view of gluLookAt : the eye at the origin, looking down -z, up along +y
+	static Matrix4 lookAt(const Vec3f &eye, const Vec3f &center, const Vec3f &up);
+	// the inverse matrix, by the adjugate over the determinant
+	Matrix4 inverse() const;
 	float &operator ()(int i, int j);
 	float operator ()(int i, int j) const;
 	const Vec3f operator *(const Vec3f &v) const;

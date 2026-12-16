@@ -322,6 +322,7 @@ bool SAXXmlReader::parseElement()
 				}
 				if (!endTagParsed(eTag))
 					return false;
+				[[fallthrough]];
 			case statDone:
 				// ici on est sur le ">" du endtag ou du emptytag
 				getNext();
@@ -413,6 +414,7 @@ bool SAXXmlReader::parseContent()
 				return false;
 			case statWs:
 				con.push_back(' ');
+				[[fallthrough]];
 			case statWsR:
 				getNext();
 				break;
@@ -533,6 +535,7 @@ bool SAXXmlReader::parseComment()
 			case statCom:
 			case statComD:
 				com.push_back(_c);
+				[[fallthrough]];
 			case statDash1:
 				getNext();
 				break;
@@ -610,6 +613,7 @@ bool SAXXmlReader::parseCDSect()
 					_errorString += "' readed";
 					return false;
 				}
+				[[fallthrough]];
 			case statData:
 			case statEnd1:
 			case statEnd2:

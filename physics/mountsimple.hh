@@ -1,4 +1,4 @@
-#ifndef __MOUNTSIMPlE_HH__
+#ifndef __MOUNTSIMPLE_HH__
 #define __MOUNTSIMPLE_HH__
 
 #include "mount.hh"

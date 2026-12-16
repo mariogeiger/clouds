@@ -11,6 +11,7 @@
 #include <list>
 #include <random>
 #include <string>
+#include <cstdint>
 #include <map>
 
 		/* Une classe supplémentaire pour avoir des arbres qui se développent suivant la végétation */
@@ -120,7 +121,7 @@ public:
 private:
 	std::list<Plant*> m_plants;
 	const Ground* m_ground;
-	std::map<unsigned long, double> m_density;
+	std::map<std::uint64_t, double> m_density;
 };
 
 #endif

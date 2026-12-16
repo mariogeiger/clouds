@@ -36,9 +36,18 @@ semaine sur le projet ?
 	./clouds_view example.xml
 	./clouds_view cervin.xml
 
+	Dans le navigateur (WebAssembly et WebGL 2) :
+	make web
+	python3 -m http.server -d build/web
+	puis http://localhost:8000/?scene=cervin (ou simple, example ; &layers=60 pour le rendu volumique)
+
 =====================
      COMPILATION
 =====================
+
+	clouds_view utilise SDL2 et OpenGL ES 3, trouvés par pkg-config (paquets libsdl2-dev
+	et libgles-dev). Le même code devient une page web avec Emscripten : make web compile
+	avec em++ : la page est build/web (index.html, clouds_view.js et clouds_view.wasm).
 
 	La liste des tests est visible dans le Makefile. Tous les tests commencent
 	par "test_". Tous les tests compilent et fonctionnent.

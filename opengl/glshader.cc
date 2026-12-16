@@ -1,13 +1,39 @@
 #include "glshader.hh"
 #include <iostream>
-#include <cstring>
+#include <vector>
 using namespace std;
 
+namespace {
+const GLchar *header =
+	"#version 300 es\n"
+	"precision highp float;\n"
+	"precision highp sampler3D;\n";
+
+// compile un étage ; retourne 0 et affiche le journal en cas d'erreur
+GLuint compile(GLenum type, const GLchar *source)
+{
+	GLuint shader = glCreateShader(type);
+	const GLchar *sources[] = { header, source };
+	glShaderSource(shader, 2, sources, nullptr);
+	glCompileShader(shader);
+
+	GLint compiled = GL_FALSE;
+	glGetShaderiv(shader, GL_COMPILE_STATUS, &compiled);
+	if (compiled == GL_TRUE)
+		return shader;
+
+	GLint length = 0;
+	glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &length);
+	vector<GLchar> log(length > 1 ? length : 1, '\0');
+	glGetShaderInfoLog(shader, log.size(), nullptr, log.data());
+	cerr << (type == GL_VERTEX_SHADER ? "vertex" : "fragment") << " shader compilation failed:\n" << log.data() << endl;
+	glDeleteShader(shader);
+	return 0;
+}
+}
+
 GLShader::GLShader()
-	: _vertex(0)
-	, _fragment(0)
-	, _program(0)
-	, _init(false)
+	: _program(0)
 {
 }
 
@@ -16,107 +42,45 @@ GLShader::~GLShader()
 	free();
 }
 
-void GLShader::init()
+bool GLShader::build(const GLchar *vertexSource, const GLchar *fragmentSource)
 {
-	if (_init)
-		cerr << "shader already initialized" << endl;
-	_vertex = glCreateShader(GL_VERTEX_SHADER);
-	_fragment = glCreateShader(GL_FRAGMENT_SHADER);
+	free();
+	GLuint vertex = compile(GL_VERTEX_SHADER, vertexSource);
+	GLuint fragment = compile(GL_FRAGMENT_SHADER, fragmentSource);
+	if (vertex == 0 || fragment == 0) {
+		glDeleteShader(vertex);
+		glDeleteShader(fragment);
+		return false;
+	}
+
 	_program = glCreateProgram();
-	glAttachShader(_program, _vertex);
-	glAttachShader(_program, _fragment);
-	_init = true;
+	glAttachShader(_program, vertex);
+	glAttachShader(_program, fragment);
+	glLinkProgram(_program);
+	// le programme garde les étages liés ; ils seront détruits avec lui
+	glDeleteShader(vertex);
+	glDeleteShader(fragment);
+
+	GLint linked = GL_FALSE;
+	glGetProgramiv(_program, GL_LINK_STATUS, &linked);
+	if (linked == GL_TRUE)
+		return true;
+
+	GLint length = 0;
+	glGetProgramiv(_program, GL_INFO_LOG_LENGTH, &length);
+	vector<GLchar> log(length > 1 ? length : 1, '\0');
+	glGetProgramInfoLog(_program, log.size(), nullptr, log.data());
+	cerr << "program link failed:\n" << log.data() << endl;
+	free();
+	return false;
 }
 
 void GLShader::free()
 {
-	if (_init) {
-		glDetachShader(_program, _vertex);
-		glDetachShader(_program, _fragment);
-		glDeleteObjectARB(_vertex);
-		glDeleteObjectARB(_fragment);
-		glDeleteShader(_program);
+	if (_program != 0) {
+		glDeleteProgram(_program);
+		_program = 0;
 	}
-}
-
-bool GLShader::addVertexSourceCode(const GLchar *src)
-{
-	if (!_init) {
-		cerr << "shader not initialized" << endl;
-		return false;
-	}
-	
-	GLint len = strlen(src);
-	glShaderSourceARB(_vertex, 1, &src, &len);
-	glCompileShaderARB(_vertex);
-	
-	GLint compiled = 0;
-	glGetShaderiv(_vertex, GL_COMPILE_STATUS, &compiled);
-
-	if (compiled == GL_TRUE)
-		return true;
-
-	GLint blen = 0;
-	GLsizei slen = 0;
-
-	glGetShaderiv(_vertex, GL_INFO_LOG_LENGTH , &blen);       
-	if (blen > 1)
-	{
-		GLchar* compiler_log = new GLchar[blen];
-		glGetInfoLogARB(_vertex, blen, &slen, compiler_log);
-		cout << "vertex_compiler_log:\n" << compiler_log << endl;
-		delete[] compiler_log;
-	}
-	return false;
-}
-
-bool GLShader::addFragmentSourceCode(const GLchar *src)
-{
-	if (!_init) {
-		cerr << "shader not initialized" << endl;
-		return false;
-	}
-
-	GLint len = strlen(src);
-	glShaderSourceARB(_fragment, 1, &src, &len);
-	glCompileShaderARB(_fragment);
-	
-	GLint compiled = 0;
-	glGetShaderiv(_fragment, GL_COMPILE_STATUS, &compiled);
-
-	if (compiled == GL_TRUE)
-		return true;
-
-	GLint blen = 0;
-	GLsizei slen = 0;
-
-	glGetShaderiv(_fragment, GL_INFO_LOG_LENGTH , &blen);       
-	if (blen > 1)
-	{
-		GLchar* compiler_log = new GLchar[blen];
-		glGetInfoLogARB(_fragment, blen, &slen, compiler_log);
-		cerr << "fragment_compiler_log:\n" << compiler_log << endl;
-		delete[] compiler_log;
-	}
-	return false;
-}
-
-bool GLShader::link()
-{
-	if (!_init) {
-		cerr << "shader not initialized" << endl;
-		return false;
-	}
-	
-	glLinkProgram(_program);
-
-	GLint linked;
-	glGetProgramiv(_program, GL_LINK_STATUS, &linked);
-	
-	if (linked == GL_FALSE)
-		cerr << "program_link_error" << endl;
-
-	return linked == GL_TRUE;
 }
 
 void GLShader::bind()
@@ -141,7 +105,7 @@ void GLShader::setUniformValue(const GLchar *name, GLfloat value)
 
 void GLShader::setUniformValue(GLint location, GLfloat value)
 {
-	glUniform1fv(location, 1, &value);
+	glUniform1f(location, value);
 }
 
 void GLShader::setUniformValue(const GLchar *name, GLint value)
@@ -162,4 +126,14 @@ void GLShader::setUniformValue(const GLchar *name, GLfloat value0, GLfloat value
 void GLShader::setUniformValue(GLint location, GLfloat value0, GLfloat value1, GLfloat value2)
 {
 	glUniform3f(location, value0, value1, value2);
+}
+
+void GLShader::setUniformValue(const GLchar *name, const Matrix4 &value)
+{
+	setUniformValue(uniformLocation(name), value);
+}
+
+void GLShader::setUniformValue(GLint location, const Matrix4 &value)
+{
+	glUniformMatrix4fv(location, 1, GL_FALSE, value.data());
 }

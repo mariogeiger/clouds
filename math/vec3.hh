@@ -168,7 +168,7 @@ Vec3<T> Vec3<T>::normalized() const
 {
 	T l = length();
 	if (l == 0.0)
-		return Vec3d(0.0, 0.0, 0.0);
+		return Vec3<T>(0.0, 0.0, 0.0);
 	else
 		return *this / l;
 }
