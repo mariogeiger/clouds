@@ -6,10 +6,12 @@
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <string>
+#include <vector>
 
 using namespace std;
 
@@ -24,7 +26,8 @@ const char *usage =
 	"  -v, --verbose       prints the duration of each step\n"
 	"\n"
 	"  W,A,S,D,R,F move the camera, Q,E turn it, K,L remove or add a layer of the clouds;\n"
-	"  drag with the left button to turn the camera, with the right button to roll it.\n";
+	"  drag with the left button to turn the camera, with the right button to roll it.\n"
+	"  On a touch screen: drag one finger to turn, two to slide, pinch to go forward or back, twist to roll.\n";
 
 struct Options
 {
@@ -81,10 +84,11 @@ public:
 		, m_running(true)
 		, m_last(SDL_GetPerformanceCounter())
 		, m_simulationClock(0.0)
+		, m_center(0.5 * system->nx(), 0.5 * system->ny(), 0.2 * system->nz())
 	{
 		// au sud du domaine, en hauteur, face au vent qui monte sur la montagne
 		const float nx = system->nx(), ny = system->ny(), nz = system->nz();
-		m_view = Matrix4::lookAt(Vec3f(0.5 * nx, -0.75 * ny, 0.6 * nz), Vec3f(0.5 * nx, 0.5 * ny, 0.2 * nz), Vec3f(0.0, 0.0, 1.0));
+		m_view = Matrix4::lookAt(Vec3f(0.5 * nx, -0.75 * ny, 0.6 * nz), m_center, Vec3f(0.0, 0.0, 1.0));
 		resized();
 	}
 
@@ -148,6 +152,11 @@ private:
 				m_view = Matrix4::rotate(dx * 0.2, 0.0, 0.0, 1.0) * m_view;
 			break;
 		}
+		case SDL_FINGERDOWN:
+		case SDL_FINGERMOTION:
+		case SDL_FINGERUP:
+			touched(event.type, event.tfinger);
+			break;
 		case SDL_KEYDOWN:
 			if (event.key.keysym.scancode == SDL_SCANCODE_L) {
 				m_scene->setLayerCount(m_scene->layerCount() + 1);
@@ -160,6 +169,54 @@ private:
 			}
 			break;
 		}
+	}
+
+	// les doigts, en pixels de la fenêtre : un doigt tourne la caméra comme la souris ; deux la font
+	// glisser avec leur centre, avancer ou reculer quand ils s'écartent ou se rapprochent,
+	// et rouler quand ils tournent l'un autour de l'autre
+	void touched(Uint32 type, const SDL_TouchFingerEvent &finger)
+	{
+		int width, height;
+		SDL_GetWindowSize(m_window, &width, &height);
+		const float x = finger.x * width, y = finger.y * height;
+		auto it = m_fingers.begin();
+		while (it != m_fingers.end() && it->id != finger.fingerId)
+			++it;
+		if (type == SDL_FINGERDOWN) {
+			if (it == m_fingers.end())
+				m_fingers.push_back(Finger{finger.fingerId, x, y});
+			return;
+		}
+		if (it == m_fingers.end())
+			return;
+		if (type == SDL_FINGERUP) {
+			m_fingers.erase(it);
+			return;
+		}
+
+		const std::vector<Finger> before = m_fingers;
+		it->x = x;
+		it->y = y;
+		if (m_fingers.size() == 1) {
+			const float dx = x - before[0].x, dy = y - before[0].y;
+			if (dx != 0.0f || dy != 0.0f)
+				m_view = Matrix4::rotate(std::sqrt(dx*dx + dy*dy) * 0.2, dy, dx, 0.0) * m_view;
+			return;
+		}
+		if (it - m_fingers.begin() >= 2)
+			return; // un troisième doigt ne fait rien
+		const Finger &a0 = before[0], &b0 = before[1], &a1 = m_fingers[0], &b1 = m_fingers[1];
+		const float d0 = std::hypot(b0.x - a0.x, b0.y - a0.y), d1 = std::hypot(b1.x - a1.x, b1.y - a1.y);
+		if (d0 < 1.0f || d1 < 1.0f)
+			return;
+		// à la distance du centre de la scène, un pixel vaut 2 D tan(fovy / 2) / hauteur : la scène y suit
+		// les doigts ; les écarter d'un facteur r rapproche l'oeil du centre d'autant, de D à D / r
+		const float distance = std::max((m_view.inverse() * Vec3f(0.0, 0.0, 0.0) - m_center).length(), 1.0f); // au moins un voxel
+		const float slide = 2.0 * distance * std::tan(GLScene::fovy * M_PI / 360.0) / height;
+		const float cx = 0.5f * (a1.x + b1.x - a0.x - b0.x), cy = 0.5f * (a1.y + b1.y - a0.y - b0.y);
+		const float turn = std::atan2(b1.y - a1.y, b1.x - a1.x) - std::atan2(b0.y - a0.y, b0.x - a0.x);
+		m_view = Matrix4::translate(cx * slide, -cy * slide, distance * (1.0f - d0 / d1)) * m_view;
+		m_view = Matrix4::rotate(-std::remainder(turn, 2.0 * M_PI) * 180.0 / M_PI, 0.0, 0.0, 1.0) * m_view;
 	}
 
 	// déplace la caméra selon les touches enfoncées : une unité, ou 5 degrés, toutes les 40 ms
@@ -185,6 +242,12 @@ private:
 			m_view = Matrix4::rotate(speed * 5.0, 0.0, 0.0, 1.0) * m_view;
 	}
 
+	struct Finger
+	{
+		SDL_FingerID id;
+		float x, y;
+	};
+
 	SDL_Window *m_window;
 	System *m_system;
 	GLScene *m_scene;
@@ -193,6 +256,8 @@ private:
 	Matrix4 m_view;
 	Uint64 m_last;
 	double m_simulationClock;
+	Vec3f m_center; // le centre de la scène, que la caméra regarde au départ et dont le pincement rapproche
+	std::vector<Finger> m_fingers; // dans l'ordre où ils se sont posés
 };
 
 #ifdef __EMSCRIPTEN__
@@ -217,6 +282,8 @@ int main(int argc, char *argv[])
 	system.init(true);
 
 	cout << "SDL Initialisation ....................." << flush;
+	// les doigts sont traités comme des doigts, pas comme une souris
+	SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
 	if (SDL_Init(SDL_INIT_VIDEO) != 0) {
 		cerr << "SDL_Init: " << SDL_GetError() << endl;
 		return EXIT_FAILURE;

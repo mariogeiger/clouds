@@ -90,6 +90,10 @@ semaine sur le projet ?
 	 - K,L : diminue / augmente le nombre de couches du rendu volumique des nuages
 	La souris
 	 - cliquer glisser: tourne la caméra
+	L'écran tactile
+	 - un doigt : tourne la caméra
+	 - deux doigts : la font glisser, avancer ou reculer en les écartant ou en les rapprochant,
+	   rouler en les tournant
 
 
 ====================

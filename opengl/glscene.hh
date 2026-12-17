@@ -15,6 +15,9 @@ class GLScene
 public:
 	explicit GLScene(const System* system);
 
+	// l'angle de vue vertical de la projection, en degrés
+	static constexpr float fovy = 75.0;
+
 	void initGL();
 	void resize(int width, int height);
 	// view : du repère du monde (z vers le haut) à celui de la caméra

@@ -22,10 +22,14 @@ links(document.getElementById("scenes"), scenes, "scene", scene);
 links(document.getElementById("modes"), modes, "layers", layers === 0 ? 0 : 60);
 
 const panel = document.getElementById("panel");
-document.getElementById("toggle").onclick = (event) => {
-	panel.classList.toggle("hidden");
-	event.target.textContent = panel.classList.contains("hidden") ? "show" : "hide";
-};
+const toggle = document.getElementById("toggle");
+function fold(hidden) {
+	panel.classList.toggle("hidden", hidden);
+	toggle.textContent = hidden ? "show" : "hide";
+}
+toggle.onclick = () => fold(!panel.classList.contains("hidden"));
+// sur un petit écran, le panneau commence replié : la scène d'abord
+fold(matchMedia("(max-width: 600px)").matches);
 
 const status = document.getElementById("status");
 status.textContent = "Computing the wind over " + scenes[scene] + "…";

@@ -7,8 +7,6 @@
 using namespace std;
 
 namespace {
-const float fovy = 75.0;
-
 float clamp(float x, float min, float max)
 {
 	return std::max(std::min(x, max), min);
